@@ -1,0 +1,46 @@
+import { Badge } from "@/components/ui/badge";
+import { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
+
+export const companyMsisdnColumns: ColumnDef<any>[] = [
+	{
+		accessorKey: "msisdn",
+		header: "Number",
+	},
+	{
+		accessorKey: "iccid",
+		header: "ICCID",
+	},
+	{
+		accessorKey: "imsi",
+		header: "IMSI",
+	},
+	{
+		accessorKey: "type",
+		header: "Type",
+		cell: ({ row }) => <Badge variant="outline">{row.original.type}</Badge>,
+	},
+	{
+		accessorKey: "status",
+		header: "Status",
+		cell: ({ row }) => {
+			const status = row.original.status;
+			let badgeClass = "bg-gray-100 text-gray-800";
+
+			if (status === "ACTIVE") {
+				badgeClass = "bg-green-100 text-green-800";
+			} else if (status === "INACTIVE") {
+				badgeClass = "bg-red-100 text-red-800";
+			} else if (status === "PENDING") {
+				badgeClass = "bg-yellow-100 text-yellow-800";
+			}
+
+			return <Badge className={badgeClass}>{status}</Badge>;
+		},
+	},
+	{
+		accessorKey: "CreatedAt",
+		header: "Creation Date",
+		cell: ({ row }) => format(new Date(row.original.CreatedAt), "MMM dd, yyyy"),
+	},
+];
