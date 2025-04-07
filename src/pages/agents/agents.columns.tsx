@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { Link } from "react-router-dom";
 
-export const columns: ColumnDef<SalesAgentsData>[] = [
+export const agentsColumns: ColumnDef<SalesAgentsData>[] = [
 	{
 		accessorKey: "firstName",
 		header: "First Name",

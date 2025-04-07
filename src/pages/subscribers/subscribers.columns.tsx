@@ -21,7 +21,7 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		},
 	},
 	{
-		accessorKey: "subscriberMSISDN",
+		accessorKey: "subscriberMsisdn",
 		header: "Phone Number",
 	},
 	{

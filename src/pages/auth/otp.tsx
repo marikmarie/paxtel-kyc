@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
@@ -35,10 +35,13 @@ const otpSchema = z.object({
 
 export default function OtpVerification() {
 	const navigate = useNavigate();
+	const location = useLocation();
 	const { getOtp, verifyOtp } = useAuth();
 	const [otpSent, setOtpSent] = useState(false);
-	const [resendDisabled, setResendDisabled] = useState(false);
+	const [_, setResendDisabled] = useState(false);
 	const [timeLeft, setTimeLeft] = useState(0);
+
+	const role = location.state?.role || "admin";
 
 	const form = useForm({
 		resolver: zodResolver(otpSent ? otpSchema : phoneSchema),
@@ -102,7 +105,7 @@ export default function OtpVerification() {
 						<CardDescription className="text-center">
 							{otpSent
 								? "Enter the OTP sent to your phone"
-								: "Verify your phone number to continue"}
+								: `Verify your phone number to continue as ${role}`}
 						</CardDescription>
 					</CardHeader>
 

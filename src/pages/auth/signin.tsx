@@ -8,18 +8,32 @@ import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import { FaSpinner } from "react-icons/fa";
 import { Phone } from "lucide-react";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+
+type UserRole = "admin" | "distributor";
+
 export default function Signin() {
 	const navigate = useNavigate();
 	const { login } = useAuth();
 	const [credentials, setCredentials] = useState({
 		phone: "",
 		password: "",
+		role: "admin" as UserRole,
 	});
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		await login.mutateAsync({ msisdn: credentials.phone, password: credentials.password });
+		await login.mutateAsync({
+			msisdn: credentials.phone,
+			password: credentials.password,
+		});
 		navigate("/");
 	};
 
@@ -41,7 +55,7 @@ export default function Signin() {
 					</div>
 
 					<CardHeader className="space-y-1">
-						<CardTitle className="text-2xl text-center">Admin Login</CardTitle>
+						<CardTitle className="text-2xl text-center">Welcome Back</CardTitle>
 						<CardDescription className="text-center">
 							Sign in to access the KYC and SIM card registration system
 						</CardDescription>
@@ -54,12 +68,33 @@ export default function Signin() {
 								</div>
 								<div className="relative flex justify-center text-xs uppercase">
 									<span className="bg-background px-2 text-muted-foreground">
-										Agent credentials
+										Login credentials
 									</span>
 								</div>
 							</div>
 
 							<div className="grid gap-4">
+								<div className="grid gap-2">
+									<Label>Role</Label>
+									<Select
+										value={credentials.role}
+										onValueChange={(value: UserRole) =>
+											setCredentials((prev) => ({
+												...prev,
+												role: value,
+											}))
+										}
+									>
+										<SelectTrigger>
+											<SelectValue placeholder="Select your role" />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value="admin">Admin</SelectItem>
+											<SelectItem value="distributor">Distributor</SelectItem>
+										</SelectContent>
+									</Select>
+								</div>
+
 								<div className="grid gap-2">
 									<Label>Phone</Label>
 									<div className="relative">
@@ -107,6 +142,16 @@ export default function Signin() {
 							</div>
 						</form>
 					</CardContent>
+
+					<div className="text-center text-sm text-muted-foreground">
+						Don't have an account?{" "}
+						<Link
+							to="/signup"
+							className="underline underline-offset-4 hover:text-primary"
+						>
+							Sign up
+						</Link>
+					</div>
 				</motion.div>
 			</div>
 		</div>

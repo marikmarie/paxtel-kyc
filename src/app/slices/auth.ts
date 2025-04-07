@@ -1,6 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../store';
 
+export type UserRole = "DISTRIBUTOR" | "SUPER_ADMIN"
+
 export interface User {
 	firstName: string
 	id: string
@@ -8,8 +10,8 @@ export interface User {
 	lastName: string
 	msisdn: string
 	password: string
-	role: string
-	status: string
+	role: UserRole
+	status: "ACTIVE" | "INACTIVE"
 }
 
 interface Auth {

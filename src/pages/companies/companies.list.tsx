@@ -18,7 +18,7 @@ export default function CompanyList() {
 	const { companies, isLoadingCompanies } = useCompanies();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, setView] = useState("all");
+	const [view, ] = useState("all");
 
 	console.log(companies);
 

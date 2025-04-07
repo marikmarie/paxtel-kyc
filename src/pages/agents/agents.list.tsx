@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { columns } from "@/pages/agents/agents.columns";
+import { agentsColumns } from "@/pages/agents/agents.columns";
 import {
 	Select,
 	SelectContent,
@@ -21,7 +21,6 @@ export default function AgentsList() {
 	const { agents, isLoadingAllAgents } = useAgents();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, setView] = useState("all");
 
 	// Demo for status counts - in real implementation, derive from actual data
 	const statusCounts = {
@@ -51,20 +50,7 @@ export default function AgentsList() {
 
 		const matchesSearch = searchContent.includes(searchQuery.toLowerCase());
 
-		// Apply status filter
-		const matchesStatus = statusFilter === "all" || agent.status === statusFilter.toUpperCase();
-
-		// Apply view filter
-		let matchesView = true;
-		if (view === "recent") {
-			// Logic for recent agents - this is a placeholder, replace with actual logic
-			const createdDate = new Date(agent.createdAt);
-			const oneWeekAgo = new Date();
-			oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-			matchesView = createdDate >= oneWeekAgo;
-		}
-
-		return matchesSearch && matchesStatus && matchesView;
+		return matchesSearch;
 	});
 
 	const statCards = [
@@ -212,7 +198,7 @@ export default function AgentsList() {
 				{filteredAgents && filteredAgents.length > 0 ? (
 					<DataTable
 						data={filteredAgents}
-						columns={columns}
+						columns={agentsColumns}
 						isLoading={isLoadingAllAgents}
 					/>
 				) : (

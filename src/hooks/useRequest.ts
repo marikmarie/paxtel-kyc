@@ -2,7 +2,6 @@ import axios, { AxiosInstance, AxiosError } from 'axios';
 import { __prod__ } from '@/utils/__prod__';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/app/store';
-import { toast } from 'sonner';
 
 const BASE_URL = __prod__
 	? import.meta.env.VITE_APP_BASE_URL_PROD
@@ -39,7 +38,7 @@ export default function useRequest( _requireAuth: boolean = false ): AxiosInstan
 				return;
 			}
 			// @ts-ignore
-			toast.error( error.response.data?.message );
+			// toast.error( error.response.data?.message );
 
 			return Promise.reject( error );
 		}

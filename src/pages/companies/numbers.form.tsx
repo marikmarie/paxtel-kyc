@@ -20,16 +20,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
+import { z } from "zod";
 
 export default function NumbersForm() {
 	const { id } = useParams<{ id: string }>();
-	const {
-		reserveNumbers,
-		batchActivation,
-		isReservingNumbers,
-		isBatchActivating,
-		checkIccidRange,
-	} = useCompanies();
+	const { reserveNumbers, isReservingNumbers, isBatchActivating, checkIccidRange } =
+		useCompanies();
 	const [isRangeAvailable, setIsRangeAvailable] = useState<boolean | null>(null);
 
 	const reserveForm = useForm<ReserveNumbersData>({
@@ -71,10 +67,10 @@ export default function NumbersForm() {
 		}
 	};
 
-	const onBatchSubmit = async (data: { items: BatchActivationData }) => {
+	const onBatchSubmit = async (_data: { items: BatchActivationData }) => {
 		if (!id) return;
 		try {
-			await batchActivation({ id: parseInt(id), data: data.items });
+			// batchActivation( { id: parseInt( id ), data: data.items } );
 			batchForm.reset();
 		} catch (error) {
 			console.error("Error batch activating:", error);

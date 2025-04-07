@@ -15,16 +15,25 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { FaUser, FaSpinner } from "react-icons/fa";
 import { Phone, Mail, User } from "lucide-react";
 import useRequest from "@/hooks/useRequest";
+import { UserRole } from "@/app/slices/auth";
 
 const formSchema = z.object({
 	msisdn: z.string().min(10, "Phone number must be at least 10 digits"),
 	firstName: z.string().min(2, "First name must be at least 2 characters"),
 	lastName: z.string().min(2, "Last name must be at least 2 characters"),
 	emailAddress: z.string().email("Please enter a valid email address"),
+	role: z.enum(["admin", "distributor"]),
 });
 
 export default function CreateAccount() {
@@ -39,6 +48,7 @@ export default function CreateAccount() {
 			firstName: "",
 			lastName: "",
 			emailAddress: "",
+			role: "admin" as UserRole,
 		},
 	});
 
@@ -84,7 +94,7 @@ export default function CreateAccount() {
 					<CardHeader className="space-y-1">
 						<CardTitle className="text-2xl text-center">Create Account</CardTitle>
 						<CardDescription className="text-center">
-							Register as a new agent for KYC and SIM card registration
+							Register as a new admin or distributor for KYC and SIM card registration
 						</CardDescription>
 					</CardHeader>
 
@@ -92,6 +102,33 @@ export default function CreateAccount() {
 						<Form {...form}>
 							<form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6">
 								<div className="grid gap-4">
+									<FormField
+										control={form.control}
+										name="role"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Role</FormLabel>
+												<Select
+													onValueChange={field.onChange}
+													defaultValue={field.value}
+												>
+													<FormControl>
+														<SelectTrigger>
+															<SelectValue placeholder="Select your role" />
+														</SelectTrigger>
+													</FormControl>
+													<SelectContent>
+														<SelectItem value="admin">Admin</SelectItem>
+														<SelectItem value="distributor">
+															Distributor
+														</SelectItem>
+													</SelectContent>
+												</Select>
+												<FormMessage />
+											</FormItem>
+										)}
+									/>
+
 									<FormField
 										control={form.control}
 										name="msisdn"

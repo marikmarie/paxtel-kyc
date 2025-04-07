@@ -18,6 +18,7 @@ import {
 import { motion } from "framer-motion";
 import { FaLock, FaSpinner } from "react-icons/fa";
 import useRequest from "@/hooks/useRequest";
+import { useLocation } from "react-router-dom";
 
 const passwordSchema = z
 	.object({
@@ -36,8 +37,11 @@ const passwordSchema = z
 
 export default function CreatePassword() {
 	const navigate = useNavigate();
+	const location = useLocation();
 	const request = useRequest();
 	const [isLoading, setIsLoading] = useState(false);
+
+	const role = location.state?.role || "admin";
 
 	const form = useForm({
 		resolver: zodResolver(passwordSchema),
@@ -50,7 +54,10 @@ export default function CreatePassword() {
 	const onSubmit = async () => {
 		setIsLoading(true);
 		try {
-			await request.post("/api/register", form.getValues());
+			await request.post("/api/register", {
+				...form.getValues(),
+				role,
+			});
 			navigate("/signin");
 		} catch (error) {
 			toast.error("Error creating account", {
@@ -88,7 +95,7 @@ export default function CreatePassword() {
 					<CardHeader className="space-y-1">
 						<CardTitle className="text-2xl text-center">Create Password</CardTitle>
 						<CardDescription className="text-center">
-							Set a secure password for your account
+							Set a secure password for your {role} account
 						</CardDescription>
 					</CardHeader>
 

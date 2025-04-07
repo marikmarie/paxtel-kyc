@@ -59,15 +59,6 @@ export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) 
 			],
 		},
 		{
-			label: "Admins",
-			icon: IdCard,
-			href: "/admins",
-			subItems: [
-				{ label: "All Admins", href: "/admins/list", icon: List },
-				{ label: "New Admin", href: "/admins/new", icon: KanbanSquare },
-			],
-		},
-		{
 			label: "Sims",
 			icon: IdCard,
 			href: "/sims",

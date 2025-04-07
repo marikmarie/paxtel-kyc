@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useAgents } from "@/hooks/useAgents";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,12 +16,78 @@ import {
 	ActivityIcon,
 	FileText,
 	Download,
+	Users,
+	TrendingUp,
 } from "lucide-react";
 import { format } from "date-fns";
+import { DataTable } from "@/components/ui/data-table";
+import { ColumnDef } from "@tanstack/react-table";
+
+const subscriberColumns: ColumnDef<any>[] = [
+	{
+		accessorKey: "subscriberMsisdn",
+		header: "Phone Number",
+		cell: ({ row }) => {
+			return (
+				<Link
+					to={`/subscribers/${row.original.id}`}
+					className="text-primary hover:underline"
+				>
+					{row.original.subscriberMsisdn}
+				</Link>
+			);
+		},
+	},
+	{
+		accessorKey: "nationality",
+		header: "Nationality",
+	},
+	{
+		accessorKey: "idType",
+		header: "ID Type",
+	},
+	{
+		accessorKey: "status",
+		header: "Status",
+		cell: ({ row }) => {
+			const status = row.getValue("status") as string;
+			return (
+				<Badge
+					className={
+						status.toLowerCase() === "active"
+							? "bg-green-100 text-green-800"
+							: status.toLowerCase() === "pending"
+							? "bg-yellow-100 text-yellow-800"
+							: "bg-red-100 text-red-800"
+					}
+				>
+					{status}
+				</Badge>
+			);
+		},
+	},
+	{
+		accessorKey: "createdAt",
+		header: "Registered On",
+		cell: ({ row }) => {
+			const date = row.getValue("createdAt") as string;
+			return format(new Date(date), "MMM d, yyyy");
+		},
+	},
+];
 
 export default function AgentDetailsPage() {
 	const { id } = useParams<{ id: string }>();
-	const { agent, isLoadingAgent, deactivateAgent, activateAgent } = useAgents(Number(id));
+	const {
+		agent,
+		isLoadingAgent,
+		deactivateAgent,
+		activateAgent,
+		agentPerformance,
+		isLoadingAgentPerformance,
+	} = useAgents(Number(id));
+
+	console.log(agentPerformance);
 
 	const { agentFiles, isLoadingFiles } = useAgents(Number(id), agent?.result[0]?.msisdn || "");
 
@@ -102,6 +168,112 @@ export default function AgentDetailsPage() {
 					</Button>
 				</div>
 			</div>
+
+			{/* Performance Stats */}
+			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+				{isLoadingAgentPerformance ? (
+					Array(4)
+						.fill(0)
+						.map((_, index) => <Skeleton key={index} className="h-24 w-full" />)
+				) : (
+					<>
+						<Card className="overflow-hidden border-gray-200">
+							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
+								<CardTitle className="text-sm font-medium text-gray-500">
+									Today
+								</CardTitle>
+								<Users className="h-4 w-4 text-blue-500" />
+							</CardHeader>
+							<CardContent className="pt-4">
+								<div className="text-2xl font-bold">
+									{agentPerformance?.data?.registeredToday || 0}
+								</div>
+								<p className="text-xs mt-1 text-gray-500">New Subscribers</p>
+							</CardContent>
+						</Card>
+
+						<Card className="overflow-hidden border-gray-200">
+							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
+								<CardTitle className="text-sm font-medium text-gray-500">
+									This Week
+								</CardTitle>
+								<TrendingUp className="h-4 w-4 text-green-500" />
+							</CardHeader>
+							<CardContent className="pt-4">
+								<div className="text-2xl font-bold">
+									{agentPerformance?.data?.registeredThisWeek || 0}
+								</div>
+								<p className="text-xs mt-1 text-gray-500">New Subscribers</p>
+							</CardContent>
+						</Card>
+
+						<Card className="overflow-hidden border-gray-200">
+							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
+								<CardTitle className="text-sm font-medium text-gray-500">
+									This Month
+								</CardTitle>
+								<TrendingUp className="h-4 w-4 text-purple-500" />
+							</CardHeader>
+							<CardContent className="pt-4">
+								<div className="text-2xl font-bold">
+									{agentPerformance?.data?.registeredThisMonth || 0}
+								</div>
+								<p className="text-xs mt-1 text-gray-500">New Subscribers</p>
+							</CardContent>
+						</Card>
+
+						<Card className="overflow-hidden border-gray-200">
+							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
+								<CardTitle className="text-sm font-medium text-gray-500">
+									Total
+								</CardTitle>
+								<Users className="h-4 w-4 text-gray-500" />
+							</CardHeader>
+							<CardContent className="pt-4">
+								<div className="text-2xl font-bold">
+									{agentPerformance?.data?.totalSold || 0}
+								</div>
+								<p className="text-xs mt-1 text-gray-500">Total Subscribers</p>
+							</CardContent>
+						</Card>
+					</>
+				)}
+			</div>
+
+			<Card>
+				<CardHeader className="pb-2">
+					<CardTitle className="text-lg font-medium flex items-center">
+						<Users className="w-5 h-5 mr-2 text-blue-500" />
+						Subscribers
+					</CardTitle>
+				</CardHeader>
+				<CardContent>
+					{isLoadingAgentPerformance ? (
+						<div className="space-y-4">
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+						</div>
+					) : agentPerformance?.data?.subscribers &&
+					  agentPerformance.data.subscribers.length > 0 ? (
+						<DataTable
+							data={agentPerformance.data.subscribers}
+							columns={subscriberColumns}
+							isLoading={isLoadingAgentPerformance}
+						/>
+					) : (
+						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
+							<Users className="h-12 w-12 mx-auto text-gray-300" />
+							<h3 className="mt-4 text-lg font-medium text-gray-900">
+								No subscribers found
+							</h3>
+							<p className="mt-2 text-sm text-gray-500">
+								This agent hasn't registered any subscribers yet.
+							</p>
+						</div>
+					)}
+				</CardContent>
+			</Card>
 
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<Card className="md:col-span-2">
