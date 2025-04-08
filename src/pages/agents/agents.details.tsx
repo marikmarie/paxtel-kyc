@@ -25,6 +25,10 @@ import { ColumnDef } from "@tanstack/react-table";
 
 const subscriberColumns: ColumnDef<any>[] = [
 	{
+		accessorKey: "id",
+		header: "ID",
+	},
+	{
 		accessorKey: "subscriberMsisdn",
 		header: "Phone Number",
 		cell: ({ row }) => {
@@ -44,28 +48,23 @@ const subscriberColumns: ColumnDef<any>[] = [
 		header: "Nationality",
 	},
 	{
+		accessorKey: "agentFirstName",
+		header: "Agent",
+		cell: ({ row }) => {
+			return (
+				<>
+					{row.original.agentFirstName} {row.original.agentLastName}
+				</>
+			);
+		},
+	},
+	{
 		accessorKey: "idType",
 		header: "ID Type",
 	},
 	{
 		accessorKey: "status",
 		header: "Status",
-		cell: ({ row }) => {
-			const status = row.getValue("status") as string;
-			return (
-				<Badge
-					className={
-						status.toLowerCase() === "active"
-							? "bg-green-100 text-green-800"
-							: status.toLowerCase() === "pending"
-							? "bg-yellow-100 text-yellow-800"
-							: "bg-red-100 text-red-800"
-					}
-				>
-					{status}
-				</Badge>
-			);
-		},
 	},
 	{
 		accessorKey: "createdAt",
@@ -149,7 +148,9 @@ export default function AgentDetailsPage() {
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
-				<h1 className="text-2xl font-bold">Agent Profile</h1>
+				<h1 className="text-2xl font-bold">
+					Agent Profile: {details?.firstName} {details?.lastName}
+				</h1>
 				<div className="flex gap-2">
 					<Button
 						variant="outline"
@@ -170,7 +171,6 @@ export default function AgentDetailsPage() {
 				</div>
 			</div>
 
-			{/* Performance Stats */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
 				{isLoadingAgentPerformance ? (
 					Array(4)
@@ -308,9 +308,13 @@ export default function AgentDetailsPage() {
 							<div className="space-y-2">
 								<div className="flex items-center">
 									<span className="w-32 text-gray-500 font-medium">Status:</span>
-									<Badge className={`${getStatusColor(details?.status || "")}`}>
+									<div
+										className={`p-2 rounded-sm ${getStatusColor(
+											details?.status || ""
+										)}`}
+									>
 										{details?.status}
-									</Badge>
+									</div>
 								</div>
 								<div className="flex items-center">
 									<span className="w-32 text-gray-500 font-medium">ID:</span>

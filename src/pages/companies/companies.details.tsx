@@ -59,7 +59,6 @@ export default function CompanyDetails() {
 
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
-			{/* Header with company name and actions */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b">
 				<div>
 					<h1 className="text-2xl font-bold flex items-center">
@@ -87,7 +86,6 @@ export default function CompanyDetails() {
 				</div>
 			</div>
 
-			{/* Stats cards */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 				<Card>
 					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
@@ -95,7 +93,7 @@ export default function CompanyDetails() {
 						<Phone className="h-4 w-4 text-blue-600" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{company.msisdns.totalNumbers}</div>
+						<div className="text-2xl font-bold">{company.Msisdns.totalNumbers}</div>
 					</CardContent>
 				</Card>
 				<Card>
@@ -104,12 +102,12 @@ export default function CompanyDetails() {
 						<Badge className="bg-green-100 text-green-800">Active</Badge>
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{company.msisdns.activeNumbers}</div>
+						<div className="text-2xl font-bold">{company.Msisdns.activeNumbers}</div>
 						<p className="text-xs text-gray-500 mt-1">
-							{company.msisdns.totalNumbers > 0
+							{company.Msisdns.totalNumbers > 0
 								? `${(
-										(company.msisdns.activeNumbers /
-											company.msisdns.totalNumbers) *
+										(company.Msisdns.activeNumbers /
+											company.Msisdns.totalNumbers) *
 										100
 								  ).toFixed(1)}%`
 								: "0%"}{" "}
@@ -123,12 +121,12 @@ export default function CompanyDetails() {
 						<Badge className="bg-red-100 text-red-800">Inactive</Badge>
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{company.msisdns.inActiveNumbers}</div>
+						<div className="text-2xl font-bold">{company.Msisdns.inActiveNumbers}</div>
 						<p className="text-xs text-gray-500 mt-1">
-							{company.msisdns.totalNumbers > 0
+							{company.Msisdns.totalNumbers > 0
 								? `${(
-										(company.msisdns.inActiveNumbers /
-											company.msisdns.totalNumbers) *
+										(company.Msisdns.inActiveNumbers /
+											company.Msisdns.totalNumbers) *
 										100
 								  ).toFixed(1)}%`
 								: "0%"}{" "}
@@ -138,7 +136,6 @@ export default function CompanyDetails() {
 				</Card>
 			</div>
 
-			{/* Tabs */}
 			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
 				<TabsList className="grid w-full grid-cols-3">
 					<TabsTrigger value="overview">Company Overview</TabsTrigger>
@@ -146,7 +143,6 @@ export default function CompanyDetails() {
 					<TabsTrigger value="documents">Documents</TabsTrigger>
 				</TabsList>
 
-				{/* Overview Tab */}
 				<TabsContent value="overview" className="space-y-6">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 						{/* Company Information */}
@@ -297,15 +293,9 @@ export default function CompanyDetails() {
 							<CardContent className="space-y-4">
 								<div className="flex items-center justify-between">
 									<span className="text-sm">Verification Status</span>
-									<Badge
-										className={
-											company.bio.isVerified === "VERIFIED"
-												? "bg-green-100 text-green-800"
-												: "bg-yellow-100 text-yellow-800"
-										}
-									>
-										{company.bio.isVerified || "PENDING"}
-									</Badge>
+									<div className="text-sm">
+										{company.bio.isVerified.toUpperCase() || "PENDING"}
+									</div>
 								</div>
 								<div className="space-y-1">
 									<p className="text-sm text-gray-500">Registration Date</p>
@@ -328,7 +318,6 @@ export default function CompanyDetails() {
 					</div>
 				</TabsContent>
 
-				{/* Numbers Tab */}
 				<TabsContent value="numbers" className="space-y-4">
 					<div className="flex justify-between items-center">
 						<h3 className="text-lg font-medium">Company Numbers</h3>
@@ -363,7 +352,6 @@ export default function CompanyDetails() {
 					)}
 				</TabsContent>
 
-				{/* Documents Tab */}
 				<TabsContent value="documents" className="space-y-4">
 					<h3 className="text-lg font-medium">Company Documents</h3>
 

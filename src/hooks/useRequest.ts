@@ -30,6 +30,9 @@ export default function useRequest( _requireAuth: boolean = false ): AxiosInstan
 			return response;
 		},
 		( error: AxiosError ) => {
+			if ( !error.response?.data ) {
+				return
+			}
 			// @ts-ignore
 			if ( error.response?.status === 401 ) {
 				dispatch( signout() );

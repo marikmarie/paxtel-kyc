@@ -3,18 +3,18 @@ import { useDistributors } from "@/hooks/useDistributors";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, CheckCircle, XCircle, Users, UserCheck } from "lucide-react";
-import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { agentsColumns } from "@/pages/agents/agents.columns";
 import { DataTable } from "@/components/ui/data-table";
 import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
 
 export default function DistributorDetails() {
 	const { id } = useParams();
 	const {
-		distributor,
+		distributors,
 		isLoadingDistributor,
 		distributorReport,
 		isLoadingReport,
@@ -23,7 +23,23 @@ export default function DistributorDetails() {
 	} = useDistributors(id);
 	const [activeTab, setActiveTab] = useState("agents");
 
-	console.log(distributorReport);
+	if (isLoadingDistributor) {
+		return (
+			<div className="space-y-6 p-6">
+				<div className="flex items-center gap-4">
+					<Skeleton className="h-8 w-8 rounded-full" />
+					<Skeleton className="h-8 w-32" />
+				</div>
+				<div className="grid gap-4 md:grid-cols-2">
+					<Skeleton className="h-32" />
+					<Skeleton className="h-32" />
+				</div>
+			</div>
+		);
+	}
+	const distributor = distributors?.data?.find(
+		(distributor) => distributor.distributorId === Number(id)
+	);
 
 	const handleToggleStatus = (action: "activate" | "deactivate") => {
 		if (!distributor?.id) return;
@@ -42,21 +58,6 @@ export default function DistributorDetails() {
 		);
 	};
 
-	if (isLoadingDistributor) {
-		return (
-			<div className="space-y-6 p-6">
-				<div className="flex items-center gap-4">
-					<Skeleton className="h-8 w-8 rounded-full" />
-					<Skeleton className="h-8 w-32" />
-				</div>
-				<div className="grid gap-4 md:grid-cols-2">
-					<Skeleton className="h-32" />
-					<Skeleton className="h-32" />
-				</div>
-			</div>
-		);
-	}
-
 	if (!distributor) {
 		return (
 			<div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
@@ -71,8 +72,6 @@ export default function DistributorDetails() {
 			</div>
 		);
 	}
-
-	console.log(distributor);
 
 	return (
 		<div className="space-y-6 p-6">

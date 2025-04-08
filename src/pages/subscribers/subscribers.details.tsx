@@ -24,7 +24,6 @@ import { Image } from "@/components/ui/image";
 import axios from "axios";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PDFViewer } from "@/components/pdf-viewer";
-import { Badge } from "@/components/ui/badge";
 
 const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
 	try {
@@ -179,7 +178,9 @@ export default function SubscriberDetails() {
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
-				<h1 className="text-2xl font-bold">Subscriber Profile</h1>
+				<h1 className="text-2xl font-bold">
+					Subscriber Profile: {subscriber.givenName} {subscriber.surname}
+				</h1>
 				<div className="flex gap-2">
 					<Button
 						variant="outline"
@@ -239,9 +240,13 @@ export default function SubscriberDetails() {
 										<span className="w-32 text-gray-500 font-medium">
 											Status:
 										</span>
-										<Badge className={`${getStatusColor(subscriber.status)}`}>
+										<div
+											className={`p-2 rounded-sm ${getStatusColor(
+												subscriber.status || ""
+											)}`}
+										>
 											{subscriber.status}
-										</Badge>
+										</div>
 									</div>
 								)}
 								<div className="flex items-center">

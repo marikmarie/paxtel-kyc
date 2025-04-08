@@ -4,19 +4,18 @@ import { Link } from "react-router-dom";
 
 export const columns: ColumnDef<Distributor>[] = [
 	{
-		accessorKey: "id",
-		header: "ID",
+		accessorKey: "distributorId",
+		header: "Distributor ID",
 	},
 	{
 		accessorKey: "firstName",
 		header: "First Name",
 		cell: ({ row }) => {
 			const firstName = row.getValue("firstName") as string;
-			console.log(row.original.id)
 			return (
 				<div className="flex items-center gap-2">
 					<Link
-						to={`/distributors/${row.original.id}`}
+						to={`/distributors/${row.original.distributorId}`}
 						className="hover:underline text-primary"
 					>
 						<p className="text-sm font-medium">{firstName}</p>

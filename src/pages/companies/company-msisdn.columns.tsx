@@ -4,6 +4,10 @@ import { format } from "date-fns";
 
 export const companyMsisdnColumns: ColumnDef<any>[] = [
 	{
+		accessorKey: "id",
+		header: "ID",
+	},
+	{
 		accessorKey: "msisdn",
 		header: "Number",
 	},
@@ -18,7 +22,7 @@ export const companyMsisdnColumns: ColumnDef<any>[] = [
 	{
 		accessorKey: "type",
 		header: "Type",
-		cell: ({ row }) => <Badge variant="outline">{row.original.type}</Badge>,
+		cell: ({ row }) => <Badge variant="outline">{row.original.type || "N/A"}</Badge>,
 	},
 	{
 		accessorKey: "status",
@@ -35,12 +39,21 @@ export const companyMsisdnColumns: ColumnDef<any>[] = [
 				badgeClass = "bg-yellow-100 text-yellow-800";
 			}
 
-			return <Badge className={badgeClass}>{status}</Badge>;
+			return (
+				<Badge variant="outline" className={badgeClass}>
+					{status.toUpperCase()}
+				</Badge>
+			);
 		},
 	},
 	{
 		accessorKey: "CreatedAt",
-		header: "Creation Date",
+		header: "Created At",
 		cell: ({ row }) => format(new Date(row.original.CreatedAt), "MMM dd, yyyy"),
+	},
+	{
+		accessorKey: "UpdatedAt",
+		header: "Updated At",
+		cell: ({ row }) => format(new Date(row.original.UpdatedAt), "MMM dd, yyyy"),
 	},
 ];

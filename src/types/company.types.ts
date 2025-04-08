@@ -87,7 +87,7 @@ export interface CompanyDetails {
         position: string;
         nin: string;
     };
-    msisdns: {
+    Msisdns: {
         totalNumbers: number;
         activeNumbers: number;
         inActiveNumbers: number;
@@ -126,3 +126,4 @@ export interface ICompanyListResponse {
         files: CompanyFiles[] | null;
     }[];
 }
+
