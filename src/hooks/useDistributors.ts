@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useRequest from "./useRequest";
 import { toast } from "sonner";
-import { useNavigate } from 'react-router-dom';
 import { SalesAgentsData, SubscriberDataDto } from '@/hooks/types';
 
 export interface Distributor {
@@ -98,7 +97,6 @@ export interface AgentPerformanceResponse {
 export const useDistributors = ( distributorId?: string ) => {
     const queryClient = useQueryClient();
     const request = useRequest();
-    const navigate = useNavigate();
 
     const {
         data: distributors,
@@ -198,7 +196,6 @@ export const useDistributors = ( distributorId?: string ) => {
         onSuccess: () => {
             queryClient.invalidateQueries( { queryKey: ["distributors"] } );
             toast.success( "Distributor created successfully" );
-            navigate( "/distributors" );
         },
         onError: ( error: any ) => {
             toast.error( error.response?.data?.message || "Failed to create distributor" );

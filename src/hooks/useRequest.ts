@@ -2,6 +2,7 @@ import axios, { AxiosInstance, AxiosError } from 'axios';
 import { __prod__ } from '@/utils/__prod__';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/app/store';
+import { toast } from 'sonner';
 
 const BASE_URL = __prod__
 	? import.meta.env.VITE_APP_BASE_URL_PROD
@@ -34,11 +35,15 @@ export default function useRequest( _requireAuth: boolean = false ): AxiosInstan
 				dispatch( signout() );
 			}
 			// @ts-ignore
+			if ( error.response?.data?.message === "File Does Not exist" ) {
+				return;
+			}
+			// @ts-ignore
 			if ( error.response?.data?.message === "Token not found" ) {
 				return;
 			}
 			// @ts-ignore
-			// toast.error( error.response.data?.message );
+			toast.error( error.response.data?.message );
 
 			return Promise.reject( error );
 		}

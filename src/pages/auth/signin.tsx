@@ -8,15 +8,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import { FaSpinner } from "react-icons/fa";
 import { Phone } from "lucide-react";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
-
-type UserRole = "admin" | "distributor";
 
 export default function Signin() {
 	const navigate = useNavigate();
@@ -24,7 +15,6 @@ export default function Signin() {
 	const [credentials, setCredentials] = useState({
 		phone: "",
 		password: "",
-		role: "admin" as UserRole,
 	});
 
 	const handleSubmit = async (e: React.FormEvent) => {
@@ -74,27 +64,6 @@ export default function Signin() {
 							</div>
 
 							<div className="grid gap-4">
-								<div className="grid gap-2">
-									<Label>Role</Label>
-									<Select
-										value={credentials.role}
-										onValueChange={(value: UserRole) =>
-											setCredentials((prev) => ({
-												...prev,
-												role: value,
-											}))
-										}
-									>
-										<SelectTrigger>
-											<SelectValue placeholder="Select your role" />
-										</SelectTrigger>
-										<SelectContent>
-											<SelectItem value="admin">Admin</SelectItem>
-											<SelectItem value="distributor">Distributor</SelectItem>
-										</SelectContent>
-									</Select>
-								</div>
-
 								<div className="grid gap-2">
 									<Label>Phone</Label>
 									<div className="relative">

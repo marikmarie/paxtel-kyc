@@ -138,29 +138,21 @@ export default function SubscribersList() {
 								label: "Today",
 								value: allSubscribers?.data.totalDaily || 0,
 								icon: <Users className="h-4 w-4 text-blue-500" />,
-								change: "+2",
-								changeType: "increase",
 							},
 							{
 								label: "This Week",
 								value: allSubscribers?.data.totalWeekly || 0,
 								icon: <Users className="h-4 w-4 text-green-500" />,
-								change: "+8",
-								changeType: "increase",
 							},
 							{
 								label: "This Month",
 								value: allSubscribers?.data.totalMonthly || 0,
 								icon: <Users className="h-4 w-4 text-purple-500" />,
-								change: "+12",
-								changeType: "increase",
 							},
 							{
 								label: "Total",
 								value: allSubscribers?.data.totalSubscribers || 0,
 								icon: <Users className="h-4 w-4 text-gray-500" />,
-								change: "+5%",
-								changeType: "increase",
 							},
 					  ].map((stat, index) => (
 							<Card key={index} className="overflow-hidden border-gray-200">
@@ -172,15 +164,6 @@ export default function SubscribersList() {
 								</CardHeader>
 								<CardContent className="pt-4">
 									<div className="text-2xl font-bold">{stat.value}</div>
-									<p
-										className={`text-xs mt-1 ${
-											stat.changeType === "increase"
-												? "text-green-600"
-												: "text-red-600"
-										}`}
-									>
-										{stat.change} from previous period
-									</p>
 								</CardContent>
 							</Card>
 					  ))}

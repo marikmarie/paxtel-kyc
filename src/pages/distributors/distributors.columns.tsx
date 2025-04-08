@@ -12,6 +12,7 @@ export const columns: ColumnDef<Distributor>[] = [
 		header: "First Name",
 		cell: ({ row }) => {
 			const firstName = row.getValue("firstName") as string;
+			console.log(row.original.id)
 			return (
 				<div className="flex items-center gap-2">
 					<Link

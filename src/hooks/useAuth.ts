@@ -43,6 +43,9 @@ export function useAuth() {
 	const verifyOtp = useMutation( {
 		mutationFn: ( { msisdn, otp }: VerifyOtpPayload ) =>
 			request.post( `/users/${msisdn}/verifyOtp?otp=${otp}` ),
+		onSuccess: () => {
+			navigate( "/password" )
+		}
 	} );
 
 	const register = useMutation( {
@@ -51,6 +54,9 @@ export function useAuth() {
 
 	const createPassword = useMutation( {
 		mutationFn: ( data: CreatePasswordPayload ) => request.post( '/users/createPassword', data ),
+		onSuccess: () => {
+			navigate( "/password" )
+		}
 	} );
 
 	const login = useMutation( {

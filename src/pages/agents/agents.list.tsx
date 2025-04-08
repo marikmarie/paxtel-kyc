@@ -119,15 +119,6 @@ export default function AgentsList() {
 								</CardHeader>
 								<CardContent className="pt-4">
 									<div className="text-2xl font-bold">{stat.value}</div>
-									<p
-										className={`text-xs mt-1 ${
-											stat.changeType === "increase"
-												? "text-green-600"
-												: "text-red-600"
-										}`}
-									>
-										{stat.change} from previous period
-									</p>
 								</CardContent>
 							</Card>
 					  ))}
