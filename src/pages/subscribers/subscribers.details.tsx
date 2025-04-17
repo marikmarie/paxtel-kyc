@@ -180,7 +180,7 @@ export default function SubscriberDetails() {
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
 				<h1 className="text-2xl font-bold">
-					Subscriber Profile: {subscriber.givenName} {subscriber.surname}
+					{subscriber.givenName} {subscriber.surname}
 				</h1>
 				<div className="flex gap-2">
 					<Button

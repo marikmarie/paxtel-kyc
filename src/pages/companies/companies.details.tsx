@@ -17,13 +17,14 @@ import {
 	Edit,
 	Download,
 } from "lucide-react";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTable } from "@/components/ui/data-table";
 import { companyMsisdnColumns } from "./company-msisdn.columns";
+import { Viewer } from "@react-pdf-viewer/core";
 
 export default function CompanyDetails() {
 	const { id } = useParams<{ id: string }>();
@@ -313,16 +314,6 @@ export default function CompanyDetails() {
 				</TabsContent>
 
 				<TabsContent value="numbers" className="space-y-4">
-					<div className="flex justify-between items-center">
-						<h3 className="text-lg font-medium">Company Numbers</h3>
-						<div className="flex gap-2">
-							<Button variant="outline" size="sm">
-								Reserve Numbers
-							</Button>
-							<Button size="sm">Batch Activation</Button>
-						</div>
-					</div>
-
 					{companyMsisdns && companyMsisdns.length > 0 ? (
 						<Card>
 							<CardContent className="p-0">
@@ -340,7 +331,6 @@ export default function CompanyDetails() {
 								<p className="mt-2 text-sm text-gray-500">
 									This company doesn't have any assigned numbers yet.
 								</p>
-								<Button className="mt-4">Reserve Numbers</Button>
 							</div>
 						</Card>
 					)}
@@ -351,38 +341,65 @@ export default function CompanyDetails() {
 
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 						{company.files &&
-							company.files.map((file, index) => (
-								<Card key={index} className="overflow-hidden">
-									<div className="h-32 bg-gray-100 flex items-center justify-center">
-										<FileText className="h-12 w-12 text-gray-400" />
-									</div>
-									<CardContent className="p-4">
-										<h4 className="font-medium mb-1">
-											{formatFileType(file.fileType)}
-										</h4>
-										<p className="text-sm text-gray-500">
-											Uploaded with company registration
-										</p>
-									</CardContent>
-									<CardFooter className="bg-gray-50 border-t p-2">
-										<Button
-											variant="ghost"
-											size="sm"
-											className="w-full"
-											asChild
-										>
-											<a
-												href={file.fileUrl}
-												target="_blank"
-												rel="noopener noreferrer"
+							company.files
+								.filter((file) => file.fileUrl.endsWith(".pdf"))
+								.map((file, index) => (
+									<div key={index} className="overflow-hidden">
+										<div className="p-4">
+											<h4 className="font-medium mb-1">
+												{formatFileType(file.fileType)}
+											</h4>
+											{file.fileUrl.endsWith(".pdf") && (
+												<Viewer fileUrl={file.fileUrl} plugins={[]} />
+											)}
+											<p className="text-sm text-gray-500">
+												Uploaded with company registration
+											</p>
+										</div>
+										<div className="bg-gray-50 border-t p-2">
+											<Button
+												variant="ghost"
+												size="sm"
+												className="w-full"
+												asChild
 											>
-												<Download className="h-4 w-4 mr-2" />
-												Download
-											</a>
-										</Button>
-									</CardFooter>
-								</Card>
-							))}
+												<a
+													href={file.fileUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													<Download className="h-4 w-4 mr-2" />
+													Download
+												</a>
+											</Button>
+										</div>
+									</div>
+								))}
+					</div>
+
+					{/* PDF Image documents */}
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+						{company.files &&
+							company.files
+								.filter(
+									(file) =>
+										file.fileUrl.endsWith(".jpg") ||
+										file.fileUrl.endsWith(".png")
+								)
+								.map((file, index) => (
+									<div key={index} className="overflow-hidden">
+										<div className="p-4">
+											<h4 className="font-medium mb-1">
+												{formatFileType(file.fileType)}
+											</h4>
+											<img
+												src={file.fileUrl}
+												alt={file.fileType}
+												className="w-full h-auto"
+											/>
+										</div>
+									</div>
+								))}
 					</div>
 
 					{(!company.files || company.files.length === 0) && (

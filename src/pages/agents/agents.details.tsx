@@ -23,6 +23,8 @@ import { format } from "date-fns";
 import { DataTable } from "@/components/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
 import { changeCase } from "@/utils/change-case";
+import { Viewer } from "@react-pdf-viewer/core";
+
 const subscriberColumns: ColumnDef<any>[] = [
 	{
 		accessorKey: "subscriberMsisdn",
@@ -148,7 +150,7 @@ export default function AgentDetailsPage() {
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
 				<h1 className="text-2xl font-bold">
-					Agent Profile: {details?.firstName} {details?.lastName}
+					{details?.firstName} {details?.lastName}
 				</h1>
 				<div className="flex gap-2">
 					<Button
@@ -353,33 +355,42 @@ export default function AgentDetailsPage() {
 							<Skeleton className="h-12 w-full" />
 						</div>
 					) : agentFiles?.data && agentFiles.data.length > 0 ? (
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							{agentFiles.data.map((file, index) => (
-								<div
-									key={index}
-									className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
-								>
-									<div className="flex items-center gap-3">
-										<FileText className="w-5 h-5 text-gray-500" />
-										<div>
-											<p className="font-medium">
-												{getFileTypeLabel(file.fileType)}
-											</p>
-											<p className="text-sm text-gray-500">
-												{file.fileUrl.split("/").pop()}
-											</p>
+						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+							{agentFiles.data &&
+								agentFiles.data
+									.filter((file) => file.fileUrl.endsWith(".pdf"))
+									.map((file, index) => (
+										<div key={index} className="overflow-hidden">
+											<div className="p-4">
+												<h4 className="font-medium mb-1">
+													{getFileTypeLabel(file.fileType)}
+												</h4>
+												{file.fileUrl.endsWith(".pdf") && (
+													<Viewer fileUrl={file.fileUrl} plugins={[]} />
+												)}
+												<p className="text-sm text-gray-500">
+													Uploaded with agent registration
+												</p>
+											</div>
+											<div className="bg-gray-50 border-t p-2">
+												<Button
+													variant="ghost"
+													size="sm"
+													className="w-full"
+													asChild
+												>
+													<a
+														href={file.fileUrl}
+														target="_blank"
+														rel="noopener noreferrer"
+													>
+														<Download className="h-4 w-4 mr-2" />
+														Download
+													</a>
+												</Button>
+											</div>
 										</div>
-									</div>
-									<a
-										href={file.fileUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-									>
-										<Download className="w-4 h-4 text-gray-500" />
-									</a>
-								</div>
-							))}
+									))}
 						</div>
 					) : (
 						<p className="text-gray-500 italic">No documents available</p>
