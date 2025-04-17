@@ -74,7 +74,7 @@ export const useSubscribers = ( id?: number, phone?: string ) => {
             if ( !allSubscribers?.data?.subscriberDataDto ) return;
 
             const filtered = allSubscribers.data.subscriberDataDto.filter( ( subscriber ) => {
-                const createdDate = new Date( subscriber.created_at );
+                const createdDate = new Date( subscriber.createdAt );
                 const normalizeDate = ( date: Date ) =>
                     new Date( date.getFullYear(), date.getMonth(), date.getDate() );
                 const fromDate = options?.date?.fromDate ? new Date( options.date.fromDate ) : null;

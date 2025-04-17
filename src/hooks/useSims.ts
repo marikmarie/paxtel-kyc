@@ -6,8 +6,8 @@ export interface Sim {
     id: number;
     imsi: string;
     phoneNumber: string;
-    created_at: string;
-    updated_at: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface ISimsResponse {

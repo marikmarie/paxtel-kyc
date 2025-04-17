@@ -32,7 +32,7 @@ export default function App() {
 			<Provider store={store}>
 				<PersistGate loading={null} persistor={persistor}>
 					<RouterProvider router={router} />
-					<Toaster duration={5000} position="top-right" expand={true} richColors />
+					<Toaster duration={5000} position="bottom-right" expand={false} richColors />
 				</PersistGate>
 			</Provider>
 			<ReactQueryDevtools initialIsOpen={false} />

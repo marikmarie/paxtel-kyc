@@ -22,12 +22,8 @@ import {
 import { format } from "date-fns";
 import { DataTable } from "@/components/ui/data-table";
 import { ColumnDef } from "@tanstack/react-table";
-
+import { changeCase } from "@/utils/change-case";
 const subscriberColumns: ColumnDef<any>[] = [
-	{
-		accessorKey: "id",
-		header: "ID",
-	},
 	{
 		accessorKey: "subscriberMsisdn",
 		header: "Phone Number",
@@ -46,6 +42,7 @@ const subscriberColumns: ColumnDef<any>[] = [
 	{
 		accessorKey: "nationality",
 		header: "Nationality",
+		cell: ({ row }) => changeCase(row.original.nationality, "upper"),
 	},
 	{
 		accessorKey: "agentFirstName",
@@ -61,10 +58,12 @@ const subscriberColumns: ColumnDef<any>[] = [
 	{
 		accessorKey: "idType",
 		header: "ID Type",
+		cell: ({ row }) => changeCase(row.original.idType, "upper"),
 	},
 	{
 		accessorKey: "status",
 		header: "Status",
+		cell: ({ row }) => changeCase(row.original.status, "split"),
 	},
 	{
 		accessorKey: "createdAt",
@@ -241,41 +240,6 @@ export default function AgentDetailsPage() {
 				)}
 			</div>
 
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<Users className="w-5 h-5 mr-2 text-blue-500" />
-						Subscribers
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					{isLoadingAgentPerformance ? (
-						<div className="space-y-4">
-							<Skeleton className="h-12 w-full" />
-							<Skeleton className="h-12 w-full" />
-							<Skeleton className="h-12 w-full" />
-						</div>
-					) : agentPerformance?.data?.subscribers &&
-					  agentPerformance.data.subscribers.length > 0 ? (
-						<DataTable
-							data={agentPerformance.data.subscribers}
-							columns={subscriberColumns}
-							isLoading={isLoadingAgentPerformance}
-						/>
-					) : (
-						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-							<Users className="h-12 w-12 mx-auto text-gray-300" />
-							<h3 className="mt-4 text-lg font-medium text-gray-900">
-								No subscribers found
-							</h3>
-							<p className="mt-2 text-sm text-gray-500">
-								This agent hasn't registered any subscribers yet.
-							</p>
-						</div>
-					)}
-				</CardContent>
-			</Card>
-
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<Card className="md:col-span-2">
 					<CardHeader className="pb-2">
@@ -432,7 +396,7 @@ export default function AgentDetailsPage() {
 						</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 							{details?.handlers.map((handler, index) => (
 								<Card key={index} className="overflow-hidden border-gray-200">
 									<div className="bg-gray-50 px-4 py-2 border-b">
@@ -470,6 +434,40 @@ export default function AgentDetailsPage() {
 					</CardContent>
 				</Card>
 			)}
+			<Card>
+				<CardHeader className="pb-2">
+					<CardTitle className="text-lg font-medium flex items-center">
+						<Users className="w-5 h-5 mr-2 text-blue-500" />
+						Subscribers
+					</CardTitle>
+				</CardHeader>
+				<CardContent>
+					{isLoadingAgentPerformance ? (
+						<div className="space-y-4">
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+						</div>
+					) : agentPerformance?.data?.subscribers &&
+					  agentPerformance.data.subscribers.length > 0 ? (
+						<DataTable
+							data={agentPerformance.data.subscribers}
+							columns={subscriberColumns}
+							isLoading={isLoadingAgentPerformance}
+						/>
+					) : (
+						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
+							<Users className="h-12 w-12 mx-auto text-gray-300" />
+							<h3 className="mt-4 text-lg font-medium text-gray-900">
+								No subscribers found
+							</h3>
+							<p className="mt-2 text-sm text-gray-500">
+								This agent hasn't registered any subscribers yet.
+							</p>
+						</div>
+					)}
+				</CardContent>
+			</Card>
 		</div>
 	);
 }

@@ -42,7 +42,7 @@ export default function DistributorsList() {
 	];
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			{/* Header Section */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 				<div>
@@ -82,7 +82,7 @@ export default function DistributorsList() {
 			</div>
 
 			{/* Search and Filters */}
-			<div className="bg-white p-4 rounded-lg border shadow-sm">
+			<div className="bg-white rounded-lg shadow-sm">
 				<div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-4 gap-4">
 					<div className="relative w-full md:w-64">
 						<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />

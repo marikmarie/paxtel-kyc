@@ -23,6 +23,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useEffect } from "react";
+import { DatePicker } from "@/components/ui/date-picker";
 
 const businessTypes = [
 	"Limited Company",
@@ -241,10 +242,27 @@ export default function EditCompanyForm() {
 									name="dateOfRegistration"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>Date of Registration</FormLabel>
-											<FormControl>
-												<Input type="date" {...field} />
-											</FormControl>
+											<div className="flex flex-col gap-2">
+												<FormLabel>Date of Registration</FormLabel>
+												<FormControl>
+													<DatePicker
+														date={
+															field.value
+																? new Date(field.value)
+																: undefined
+														}
+														onSelect={(date) =>
+															field.onChange(
+																date
+																	? date
+																			.toISOString()
+																			.split("T")[0]
+																	: ""
+															)
+														}
+													/>
+												</FormControl>
+											</div>
 											<FormMessage />
 										</FormItem>
 									)}

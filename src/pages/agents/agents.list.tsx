@@ -20,7 +20,9 @@ import {
 export default function AgentsList() {
 	const { agents, isLoadingAllAgents } = useAgents();
 	const [searchQuery, setSearchQuery] = useState("");
-	const [statusFilter, setStatusFilter] = useState("all");
+	const [statusFilter, setStatusFilter] = useState<"all" | "active" | "pending" | "inactive">(
+		"all"
+	);
 
 	// Demo for status counts - in real implementation, derive from actual data
 	const statusCounts = {
@@ -44,13 +46,21 @@ export default function AgentsList() {
 			agent.status,
 			agent.businessName,
 		]
-			.filter(Boolean)
 			.join(" ")
 			.toLowerCase();
 
-		const matchesSearch = searchContent.includes(searchQuery.toLowerCase());
+		const matchesSearch =
+			searchContent.includes(searchQuery.toLowerCase()) ||
+			agent.status.toLowerCase().includes(searchQuery.toLowerCase());
 
-		return matchesSearch;
+		// Apply status filter
+		const matchesStatus =
+			statusFilter === "all" ||
+			(statusFilter === "active" && agent.status === "ACTIVE") ||
+			(statusFilter === "pending" && agent.status === "PENDING") ||
+			(statusFilter === "inactive" && agent.status === "INACTIVE");
+
+		return matchesSearch && matchesStatus;
 	});
 
 	const statCards = [
@@ -138,7 +148,12 @@ export default function AgentsList() {
 							/>
 						</div>
 
-						<Select value={statusFilter} onValueChange={setStatusFilter}>
+						<Select
+							value={statusFilter.toLowerCase()}
+							onValueChange={(value) =>
+								setStatusFilter(value as "all" | "active" | "pending" | "inactive")
+							}
+						>
 							<SelectTrigger className="w-full md:w-40">
 								<SelectValue placeholder="Filter by status" />
 							</SelectTrigger>

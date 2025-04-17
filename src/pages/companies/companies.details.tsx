@@ -274,12 +274,6 @@ export default function CompanyDetails() {
 									</div>
 								</div>
 							</CardContent>
-							<CardFooter className="border-t bg-gray-50 px-6 py-3">
-								<Button variant="outline" size="sm">
-									<Edit className="h-3 w-3 mr-1" />
-									Update Representative
-								</Button>
-							</CardFooter>
 						</Card>
 
 						{/* Registration Status */}

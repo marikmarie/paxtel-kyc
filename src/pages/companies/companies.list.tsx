@@ -4,23 +4,12 @@ import { PlusCircle, Search, Users } from "lucide-react";
 import { DataTable } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { useCompanies } from "@/hooks/useCompanies";
 import { companyColumns } from "@/pages/companies/companies.columns";
 
 export default function CompanyList() {
 	const { companies, isLoadingCompanies } = useCompanies();
 	const [searchQuery, setSearchQuery] = useState("");
-	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, ] = useState("all");
-
-	console.log(companies);
 
 	const filteredCompanys = companies?.data?.filter((company: any) => {
 		const searchContent = [
@@ -38,20 +27,11 @@ export default function CompanyList() {
 
 		const matchesSearch = searchContent.includes(searchQuery.toLowerCase());
 
-		let matchesView = true;
-		if (view === "recent") {
-			// Logic for recent companys - this is a placeholder, replace with actual logic
-			const createdDate = new Date(company.createdAt);
-			const oneWeekAgo = new Date();
-			oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-			matchesView = createdDate >= oneWeekAgo;
-		}
-
-		return matchesSearch && matchesView;
+		return matchesSearch;
 	});
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">Companies</h1>
@@ -69,29 +49,15 @@ export default function CompanyList() {
 			</div>
 
 			<div className="bg-white rounded-lg">
-				<div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-4 gap-4">
-					<div className="flex flex-col md:flex-row gap-2 w-full md:w-auto">
-						<div className="relative w-full md:w-64">
-							<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-							<Input
-								placeholder="Search companies..."
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-								className="pl-8"
-							/>
-						</div>
-
-						<Select value={statusFilter} onValueChange={setStatusFilter}>
-							<SelectTrigger className="w-full md:w-40">
-								<SelectValue placeholder="Filter by status" />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="all">All Statuses</SelectItem>
-								<SelectItem value="active">Active</SelectItem>
-								<SelectItem value="pending">Pending</SelectItem>
-								<SelectItem value="inactive">Inactive</SelectItem>
-							</SelectContent>
-						</Select>
+				<div className="flex flex-col md:flex-row mb-2 gap-2 w-full md:w-auto">
+					<div className="relative w-full md:w-64">
+						<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+						<Input
+							placeholder="Search companies..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							className="pl-8"
+						/>
 					</div>
 				</div>
 
