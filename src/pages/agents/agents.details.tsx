@@ -6,18 +6,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { BusinessLocation } from "@/types/agent.types";
 import {
-	Trash2,
 	MapPin,
 	User,
 	Briefcase,
 	Hash,
 	Phone,
 	Mail,
-	ActivityIcon,
 	FileText,
 	Download,
 	Users,
 	TrendingUp,
+	DotSquareIcon,
+	CircleCheckIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { DataTable } from "@/components/ui/data-table";
@@ -159,7 +159,7 @@ export default function AgentDetailsPage() {
 						className="flex items-center"
 						onClick={() => activateAgent(Number(id))}
 					>
-						<ActivityIcon className="w-4 h-4 mr-2" /> Activate
+						<CircleCheckIcon className="w-4 h-4 mr-2" /> Activate
 					</Button>
 					<Button
 						variant="destructive"
@@ -167,7 +167,7 @@ export default function AgentDetailsPage() {
 						className="flex items-center"
 						onClick={() => deactivateAgent(Number(id))}
 					>
-						<Trash2 className="w-4 h-4 mr-2" /> Deactivate
+						<DotSquareIcon className="w-4 h-4 mr-2" /> Deactivate
 					</Button>
 				</div>
 			</div>
@@ -182,7 +182,7 @@ export default function AgentDetailsPage() {
 						<Card className="overflow-hidden border-gray-200">
 							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
 								<CardTitle className="text-sm font-medium text-gray-500">
-									Today
+									Registered Today
 								</CardTitle>
 								<Users className="h-4 w-4 text-blue-500" />
 							</CardHeader>
@@ -197,7 +197,7 @@ export default function AgentDetailsPage() {
 						<Card className="overflow-hidden border-gray-200">
 							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
 								<CardTitle className="text-sm font-medium text-gray-500">
-									This Week
+									Registered This Week
 								</CardTitle>
 								<TrendingUp className="h-4 w-4 text-green-500" />
 							</CardHeader>
@@ -212,7 +212,7 @@ export default function AgentDetailsPage() {
 						<Card className="overflow-hidden border-gray-200">
 							<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
 								<CardTitle className="text-sm font-medium text-gray-500">
-									This Month
+									Registered This Month
 								</CardTitle>
 								<TrendingUp className="h-4 w-4 text-purple-500" />
 							</CardHeader>
@@ -233,7 +233,7 @@ export default function AgentDetailsPage() {
 							</CardHeader>
 							<CardContent className="pt-4">
 								<div className="text-2xl font-bold">
-									{agentPerformance?.data?.totalSold || 0}
+									{agentPerformance?.data?.registeredThisMonth || 0}
 								</div>
 								<p className="text-xs mt-1 text-gray-500">Total Subscribers</p>
 							</CardContent>

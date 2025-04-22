@@ -146,7 +146,9 @@ export default function DistributorDetails() {
 								</p>
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">This Month</p>
+								<p className="text-sm text-muted-foreground">
+									Registered This Month
+								</p>
 								<p className="text-2xl font-bold">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
@@ -189,7 +191,9 @@ export default function DistributorDetails() {
 								</p>
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">This Month</p>
+								<p className="text-sm text-muted-foreground">
+									Registered This Month
+								</p>
 								<p className="text-2xl font-bold">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />

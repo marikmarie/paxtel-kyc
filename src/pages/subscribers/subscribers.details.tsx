@@ -3,7 +3,6 @@ import { useSubscribers } from "@/hooks/useSubscribers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-	Trash2,
 	User,
 	FileText,
 	Phone,
@@ -15,6 +14,8 @@ import {
 	X,
 	Download,
 	Eye,
+	CircleCheckIcon,
+	CircleXIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -189,7 +190,7 @@ export default function SubscriberDetails() {
 						className="flex items-center"
 						onClick={() => activateSubscriber()}
 					>
-						<ActivityIcon className="w-4 h-4 mr-2" /> Activate
+						<CircleCheckIcon className="w-4 h-4 mr-2" /> Activate
 					</Button>
 					<Button
 						variant="destructive"
@@ -197,7 +198,7 @@ export default function SubscriberDetails() {
 						className="flex items-center"
 						onClick={() => deactivateSubscriber()}
 					>
-						<Trash2 className="w-4 h-4 mr-2" /> Deactivate
+						<CircleXIcon className="w-4 h-4 mr-2" /> Deactivate
 					</Button>
 				</div>
 			</div>

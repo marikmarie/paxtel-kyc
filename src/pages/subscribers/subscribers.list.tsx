@@ -207,17 +207,17 @@ export default function SubscribersList() {
 							.map((_, index) => <Skeleton key={index} className="h-24 w-full" />)
 					: [
 							{
-								label: "Today",
+								label: "Registered Today",
 								value: allSubscribers?.data.totalDaily || 0,
 								icon: <Users className="h-4 w-4 text-blue-500" />,
 							},
 							{
-								label: "This Week",
+								label: "Registered This Week",
 								value: allSubscribers?.data.totalWeekly || 0,
 								icon: <Users className="h-4 w-4 text-green-500" />,
 							},
 							{
-								label: "This Month",
+								label: "Registered This Month",
 								value: allSubscribers?.data.totalMonthly || 0,
 								icon: <Users className="h-4 w-4 text-purple-500" />,
 							},

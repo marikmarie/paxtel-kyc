@@ -65,21 +65,21 @@ export default function AgentsList() {
 
 	const statCards = [
 		{
-			label: "Today",
+			label: "Registered Today",
 			value: agents?.data.totalAgentsToday || 0,
 			icon: <Users className="h-4 w-4 text-blue-500" />,
 			change: "+2",
 			changeType: "increase",
 		},
 		{
-			label: "This Week",
+			label: "Registered This Week",
 			value: agents?.data.totalAgentsThisWeek || 0,
 			icon: <Users className="h-4 w-4 text-green-500" />,
 			change: "+8",
 			changeType: "increase",
 		},
 		{
-			label: "This Month",
+			label: "Registered This Month",
 			value: agents?.data.totalAgentsThisMonth || 0,
 			icon: <Users className="h-4 w-4 text-purple-500" />,
 			change: "+12",
