@@ -146,6 +146,8 @@ export default function AgentDetailsPage() {
 		}
 	}
 
+	console.log("agetn files:", agentFiles?.data);
+
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
@@ -357,40 +359,37 @@ export default function AgentDetailsPage() {
 					) : agentFiles?.data && agentFiles.data.length > 0 ? (
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 							{agentFiles.data &&
-								agentFiles.data
-									.filter((file) => file.fileUrl.endsWith(".pdf"))
-									.map((file, index) => (
-										<div key={index} className="overflow-hidden">
-											<div className="p-4">
-												<h4 className="font-medium mb-1">
-													{getFileTypeLabel(file.fileType)}
-												</h4>
-												{file.fileUrl.endsWith(".pdf") && (
-													<Viewer fileUrl={file.fileUrl} plugins={[]} />
-												)}
-												<p className="text-sm text-gray-500">
-													Uploaded with agent registration
-												</p>
-											</div>
-											<div className="bg-gray-50 border-t p-2">
-												<Button
-													variant="ghost"
-													size="sm"
-													className="w-full"
-													asChild
-												>
-													<a
-														href={file.fileUrl}
-														target="_blank"
-														rel="noopener noreferrer"
-													>
-														<Download className="h-4 w-4 mr-2" />
-														Download
-													</a>
-												</Button>
-											</div>
+								agentFiles.data.map((file, index) => (
+									<div key={index} className="overflow-hidden">
+										<div className="p-4">
+											<h4 className="font-medium mb-1">
+												{getFileTypeLabel(file.fileType)}
+											</h4>
+											{file.fileUrl.endsWith(".pdf") ? (
+												<Viewer fileUrl={file.fileUrl} plugins={[]} />
+											) : (
+												<img src={file.fileUrl} />
+											)}
 										</div>
-									))}
+										<div className="bg-gray-50 border-t p-2">
+											<Button
+												variant="ghost"
+												size="sm"
+												className="w-full"
+												asChild
+											>
+												<a
+													href={file.fileUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													<Download className="h-4 w-4 mr-2" />
+													Download
+												</a>
+											</Button>
+										</div>
+									</div>
+								))}
 						</div>
 					) : (
 						<p className="text-gray-500 italic">No documents available</p>
