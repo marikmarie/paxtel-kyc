@@ -76,7 +76,7 @@ export default function SubscribersList() {
 				: null,
 			endDate: filters.date.toDate ? filters.date.toDate.toISOString().split("T")[0] : null,
 			AgentName: filters.agentName || null,
-			UserId: "123", // Default user ID
+			UserId: filters.agentId || filters.userId,
 			Nationality: filters.nationality || null,
 			sex: filters.sex,
 			idType: filters.idType,
@@ -87,7 +87,6 @@ export default function SubscribersList() {
 	};
 
 	const filteredSubscribers = allSubscribers?.data?.subscriberDataDto?.filter((subscriber) => {
-		// Apply search filter
 		const searchContent = [
 			subscriber.surname,
 			subscriber.givenName,
