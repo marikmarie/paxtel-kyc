@@ -32,6 +32,7 @@ const distributorFormSchema = z.object({
 	TradingLicense: z.instanceof(File, { message: "Trading License is required" }),
 	CompanyForm20: z.instanceof(File, { message: "Company Form 20 is required" }),
 	BusinessOwnerPhoto: z.instanceof(File, { message: "Business Owner Photo is required" }),
+	LegalLetterOfUndertaking: z.instanceof(File, { message: "Legal letter of undertaking" }),
 	TaxRegistrationCertificate: z.instanceof(File, {
 		message: "Tax Registration Certificate is required",
 	}),
@@ -80,7 +81,7 @@ export default function AddNewDistributor() {
 			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 				<Card>
 					<CardHeader>
-						<CardTitle>Personal Information</CardTitle>
+						<CardTitle>Personal information</CardTitle>
 					</CardHeader>
 					<CardContent className="grid gap-4 md:grid-cols-2">
 						<div className="space-y-2">
@@ -156,7 +157,7 @@ export default function AddNewDistributor() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Business Information</CardTitle>
+						<CardTitle>Business information</CardTitle>
 					</CardHeader>
 					<CardContent className="grid gap-4 md:grid-cols-2">
 						<div className="space-y-2">
@@ -214,7 +215,7 @@ export default function AddNewDistributor() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Location Information</CardTitle>
+						<CardTitle>Location information</CardTitle>
 					</CardHeader>
 					<CardContent className="grid gap-4 md:grid-cols-2">
 						<div className="space-y-2">
@@ -281,9 +282,9 @@ export default function AddNewDistributor() {
 
 				<Card>
 					<CardHeader>
-						<CardTitle>Required Documents</CardTitle>
+						<CardTitle>Required documents</CardTitle>
 					</CardHeader>
-					<CardContent className="grid gap-4 md:grid-cols-2">
+					<CardContent className="grid gap-4 md:grid-cols-4">
 						<div className="space-y-2">
 							<FileUpload
 								label="Certificate of Incorporation"
@@ -366,6 +367,24 @@ export default function AddNewDistributor() {
 							{form.formState.errors.TaxRegistrationCertificate && (
 								<p className="text-sm text-red-500">
 									{form.formState.errors.TaxRegistrationCertificate.message}
+								</p>
+							)}
+						</div>
+
+						<div className="space-y-2">
+							<FileUpload
+								label="Legal letter of undertaking"
+								name="LegalLetterOfUndertaking"
+								value={form.watch("LegalLetterOfUndertaking")}
+								onChange={(file) =>
+									form.setValue("LegalLetterOfUndertaking", file as File)
+								}
+								maxSize={5 * 1024 * 1024}
+								accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+							/>
+							{form.formState.errors.LegalLetterOfUndertaking && (
+								<p className="text-sm text-red-500">
+									{form.formState.errors.LegalLetterOfUndertaking.message}
 								</p>
 							)}
 						</div>

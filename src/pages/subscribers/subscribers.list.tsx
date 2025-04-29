@@ -96,6 +96,7 @@ export default function SubscribersList() {
 			subscriber.idType,
 			subscriber.status,
 			subscriber.subscriberMSISDN,
+			subscriber.distributor,
 		]
 			.filter(Boolean)
 			.join(" ")
@@ -105,7 +106,6 @@ export default function SubscribersList() {
 			? searchContent.includes(searchQuery.toLowerCase())
 			: true;
 
-		// Apply filters
 		const matchesNationality = filters.nationality
 			? subscriber.nationality === filters.nationality
 			: true;
@@ -154,7 +154,6 @@ export default function SubscribersList() {
 		);
 	});
 
-	// Count active filters
 	const activeFilterCount =
 		(filters.date.fromDate ? 1 : 0) +
 		(filters.date.toDate ? 1 : 0) +
@@ -198,7 +197,6 @@ export default function SubscribersList() {
 				</div>
 			</div>
 
-			{/* Statistics Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
 				{isLoadingSubscribers
 					? Array(4)
@@ -241,7 +239,6 @@ export default function SubscribersList() {
 			</div>
 
 			<div className="bg-white rounded-lg">
-				{/* Search and Filters */}
 				<div className="flex flex-col md:flex-row items-start justify-between mb-4 gap-4">
 					<div className="relative w-full md:w-64">
 						<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
@@ -266,7 +263,6 @@ export default function SubscribersList() {
 					)}
 				</div>
 
-				{/* Applied filters display */}
 				{activeFilterCount > 0 && (
 					<div className="flex flex-wrap gap-2 mb-4">
 						{filters.date.fromDate && (
@@ -338,7 +334,6 @@ export default function SubscribersList() {
 					</div>
 				)}
 
-				{/* Expandable filter controls */}
 				{isFilterExpanded && (
 					<div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
 						<div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">

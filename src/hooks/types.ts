@@ -68,6 +68,7 @@ export interface SubscriberDataDto {
     agentFirstName: string;
     agentLastName: string;
     agentNumber: string;
+    distributor: string;
 }
 
 export interface Data {
