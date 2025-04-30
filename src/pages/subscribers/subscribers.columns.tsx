@@ -35,6 +35,11 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		},
 	},
 	{
+		accessorKey: "distributor",
+		header: "Distributor",
+		cell: ({ row }) => row.original.distributor || "N/A",
+	},
+	{
 		accessorKey: "agentNumber",
 		header: "Agent Number",
 	},

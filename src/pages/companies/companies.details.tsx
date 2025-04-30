@@ -13,7 +13,6 @@ import {
 	User,
 	Briefcase,
 	BarChart3,
-	FileCheck,
 	Edit,
 	Download,
 } from "lucide-react";
@@ -73,18 +72,12 @@ export default function CompanyDetails() {
 						{company.bio.industrySector} · {company.bio.typeOfBusiness}
 					</p>
 				</div>
-				<div className="flex gap-2">
-					<Button variant="outline" asChild>
-						<Link to={`/companies/${id}/edit`}>
-							<Edit className="mr-2 h-4 w-4" />
-							Edit Company
-						</Link>
-					</Button>
-					<Button>
-						<FileCheck className="mr-2 h-4 w-4" />
-						Verify
-					</Button>
-				</div>
+				<Button variant="outline" asChild>
+					<Link to={`/companies/${id}/edit`}>
+						<Edit className="mr-2 h-4 w-4" />
+						Edit Company
+					</Link>
+				</Button>
 			</div>
 
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
