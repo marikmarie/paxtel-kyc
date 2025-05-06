@@ -33,6 +33,7 @@ const agentFormSchema = z.object({
 	tradingLicense: z.instanceof(File).optional(),
 	lcLetter: z.instanceof(File).optional(),
 	siteVisitReport: z.instanceof(File).optional(),
+	Role: z.instanceof(File).optional(),
 });
 
 type AgentFormData = z.infer<typeof agentFormSchema>;
@@ -47,6 +48,7 @@ export default function AddNewAgent() {
 			FirstName: "",
 			LastName: "",
 			MSISDN: "",
+			// Role: "SALESAGENT" as "SUPERAGENT" | "SALESAGENT",
 			EmailAddress: "",
 			BusinessName: "",
 			TinNumber: "",
@@ -62,7 +64,6 @@ export default function AddNewAgent() {
 		try {
 			const formData = new FormData();
 
-			// Append form values
 			Object.entries(data).forEach(([key, value]) => {
 				if (value instanceof File) {
 					formData.append(key, value);
@@ -71,7 +72,6 @@ export default function AddNewAgent() {
 				}
 			});
 
-			// Append location data
 			formData.append("Location.District", data.District);
 			formData.append("Location.Parish", data.Parish);
 			formData.append("Location.Village", data.Village);
