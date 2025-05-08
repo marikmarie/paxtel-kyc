@@ -15,13 +15,6 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { FaUser, FaSpinner } from "react-icons/fa";
 import { Phone, Mail, User } from "lucide-react";
@@ -102,33 +95,6 @@ export default function CreateAccount() {
 						<Form {...form}>
 							<form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6">
 								<div className="grid gap-4">
-									<FormField
-										control={form.control}
-										name="role"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Role</FormLabel>
-												<Select
-													onValueChange={field.onChange}
-													defaultValue={field.value}
-												>
-													<FormControl>
-														<SelectTrigger>
-															<SelectValue placeholder="Select your role" />
-														</SelectTrigger>
-													</FormControl>
-													<SelectContent>
-														<SelectItem value="admin">Admin</SelectItem>
-														<SelectItem value="distributor">
-															Distributor
-														</SelectItem>
-													</SelectContent>
-												</Select>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
 									<FormField
 										control={form.control}
 										name="msisdn"
