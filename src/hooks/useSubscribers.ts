@@ -54,7 +54,7 @@ export const useSubscribers = ( id?: number, phone?: string ) => {
         enabled: !!phone,
     } );
 
-    const mutateSubscriberStatus = useMutation<
+    const updateSubscriberStatus = useMutation<
         void,
         AxiosError,
         { action: "activate" | "deactivate" }
@@ -75,13 +75,18 @@ export const useSubscribers = ( id?: number, phone?: string ) => {
 
             const filtered = allSubscribers.data.subscriberDataDto.filter( ( subscriber ) => {
                 const createdDate = new Date( subscriber.createdAt );
-                const normalizeDate = ( date: Date ) =>
-                    new Date( date.getFullYear(), date.getMonth(), date.getDate() );
-                const fromDate = options?.date?.fromDate ? new Date( options.date.fromDate ) : null;
-                const toDate = options?.date?.toDate ? new Date( options.date.toDate ) : null;
+
+                // Set fromDate to start of day, toDate to end of day
+                const fromDate = options?.date?.fromDate
+                    ? new Date( options.date.fromDate.setHours( 0, 0, 0, 0 ) )
+                    : null;
+                const toDate = options?.date?.toDate
+                    ? new Date( options.date.toDate.setHours( 23, 59, 59, 999 ) )
+                    : null;
+
                 return (
-                    ( !fromDate || normalizeDate( createdDate ) >= normalizeDate( fromDate ) ) &&
-                    ( !toDate || normalizeDate( createdDate ) <= normalizeDate( toDate ) ) &&
+                    ( !fromDate || createdDate >= fromDate ) &&
+                    ( !toDate || createdDate <= toDate ) &&
                     ( !options.agentName ||
                         new RegExp( options.agentName, "i" ).test( subscriber.agentFirstName ) ) &&
                     ( !options.nationality ||
@@ -117,8 +122,8 @@ export const useSubscribers = ( id?: number, phone?: string ) => {
         isLoadingSubscriberFiles,
         refetchSubscriber,
         refetchSubscriberFiles,
-        activateSubscriber: () => mutateSubscriberStatus.mutate( { action: "activate" } ),
-        deactivateSubscriber: () => mutateSubscriberStatus.mutate( { action: "deactivate" } ),
+        activateSubscriber: () => updateSubscriberStatus.mutate( { action: "activate" } ),
+        deactivateSubscriber: () => updateSubscriberStatus.mutate( { action: "deactivate" } ),
         filterSubscribers,
         resetFilters,
     };
