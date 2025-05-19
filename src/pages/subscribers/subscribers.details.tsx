@@ -144,11 +144,21 @@ export default function SubscriberDetails() {
 				);
 			case "NationalIds":
 			case "Images":
+			case "PassportBioPage":
+			case "PassportVisaPage":
 				return (
 					<div className="border rounded-md p-4">
 						<div className="flex items-center justify-between mb-2">
 							<h3 className="font-medium">
-								{file.fileType === "NationalIds" ? "National ID" : "Profile Image"}
+								{file.fileType === "NationalIds"
+									? "National ID"
+									: file.fileType === "Images"
+									? "Profile Image"
+									: file.fileType === "PassportBioPage"
+									? "Passport Bio Page"
+									: file.fileType === "PassportVisaPage"
+									? "Passport Visa Page"
+									: file.fileType}
 							</h3>
 							<Tooltip>
 								<TooltipTrigger>

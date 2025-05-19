@@ -331,20 +331,29 @@ export default function CompanyDetails() {
 
 				<TabsContent value="documents" className="space-y-4">
 					<h3 className="text-lg font-medium">Company Documents</h3>
-
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 						{company.files &&
-							company.files
-								.filter((file) => file.fileUrl.endsWith(".pdf"))
-								.map((file, index) => (
+							company.files.map((file, index) => {
+								const isPdf = file.fileUrl.endsWith(".pdf");
+								const isImage =
+									file.fileUrl.endsWith(".jpg") ||
+									file.fileUrl.endsWith(".jpeg") ||
+									file.fileUrl.endsWith(".png");
+								return (
 									<div key={index} className="overflow-hidden">
 										<div className="p-4">
 											<h4 className="font-medium mb-1">
 												{formatFileType(file.fileType)}
 											</h4>
-											{file.fileUrl.endsWith(".pdf") && (
+											{isPdf ? (
 												<Viewer fileUrl={file.fileUrl} plugins={[]} />
-											)}
+											) : isImage ? (
+												<img
+													src={file.fileUrl}
+													alt={file.fileType}
+													className="w-full h-auto"
+												/>
+											) : null}
 											<p className="text-sm text-gray-500">
 												Uploaded with company registration
 											</p>
@@ -367,34 +376,9 @@ export default function CompanyDetails() {
 											</Button>
 										</div>
 									</div>
-								))}
+								);
+							})}
 					</div>
-
-					{/* PDF Image documents */}
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-						{company.files &&
-							company.files
-								.filter(
-									(file) =>
-										file.fileUrl.endsWith(".jpg") ||
-										file.fileUrl.endsWith(".png")
-								)
-								.map((file, index) => (
-									<div key={index} className="overflow-hidden">
-										<div className="p-4">
-											<h4 className="font-medium mb-1">
-												{formatFileType(file.fileType)}
-											</h4>
-											<img
-												src={file.fileUrl}
-												alt={file.fileType}
-												className="w-full h-auto"
-											/>
-										</div>
-									</div>
-								))}
-					</div>
-
 					{(!company.files || company.files.length === 0) && (
 						<Card className="py-12">
 							<div className="text-center">
@@ -420,8 +404,11 @@ function formatFileType(fileType: string): string {
 		requestLetter: "Request Letter",
 		companyForm7: "Company Form 7",
 		companyForm18: "Company Form 18",
+		ApplicationForms: "Application Form",
+		PassportBioPage: "Passport Bio Page",
+		PassportVisaPage: "Passport Visa Page",
+		Images: "Profile Image",
 	};
-
 	return typeMap[fileType] || fileType;
 }
 
