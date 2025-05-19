@@ -21,7 +21,7 @@ export default function AgentsList() {
 	const { agents, isLoadingAllAgents } = useAgents();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, setView] = useState("all");
+	const [view, _] = useState("all");
 
 	// Demo for status counts - in real implementation, derive from actual data
 	const statusCounts = {

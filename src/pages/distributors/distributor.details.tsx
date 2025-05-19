@@ -294,7 +294,9 @@ export default function DistributorDetails() {
 										<p className="text-sm text-gray-500">
 											{key.replace(/([A-Z])/g, " $1").trim()}
 										</p>
-										<p className="text-xl font-bold">{value}</p>
+										<p className="text-xl font-bold">
+											{value as unknown as string}
+										</p>
 									</div>
 								))}
 							</div>

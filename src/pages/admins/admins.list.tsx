@@ -21,7 +21,7 @@ export default function AdminsList() {
 	const { admins, isLoadingAllAdmins } = useAdmins();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, setView] = useState("all");
+	const [view, _] = useState("all");
 
 	const statusCounts = {
 		active: admins?.data?.filter((admin) => admin.status === "ACTIVE").length || 0,

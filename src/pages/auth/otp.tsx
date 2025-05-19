@@ -37,7 +37,7 @@ export default function OtpVerification() {
 	const navigate = useNavigate();
 	const { getOtp, verifyOtp } = useAuth();
 	const [otpSent, setOtpSent] = useState(false);
-	const [resendDisabled, setResendDisabled] = useState(false);
+	const [_, setResendDisabled] = useState(false);
 	const [timeLeft, setTimeLeft] = useState(0);
 
 	const form = useForm({
