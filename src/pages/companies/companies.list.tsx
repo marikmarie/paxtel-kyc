@@ -20,8 +20,6 @@ export default function CompanyList() {
 	const [statusFilter, setStatusFilter] = useState("all");
 	const [view, _] = useState("all");
 
-	console.log(companies);
-
 	const filteredCompanys = companies?.data?.filter((company: any) => {
 		const searchContent = [
 			company.companyName,
