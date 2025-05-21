@@ -58,8 +58,8 @@ export function useAuth() {
 		onSuccess: ( res: AxiosResponse ) => {
 			console.log( res.data )
 			dispatch( signin( {
-				accessToken: res.data.authenticatedTokens.accessToken,
-				refreshToken: res.data.authenticatedTokens.refreshToken,
+				token: res.data.token,
+				refreshToken: "",
 				user: res.data.data,
 			} ) )
 			navigate( "/dashboard" )

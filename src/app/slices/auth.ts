@@ -14,14 +14,14 @@ export interface User {
 
 interface Auth {
 	user: User | null;
-	accessToken: string;
+	token: string;
 	refreshToken: string;
 	create_password_token: string;
 }
 
 const initialState: Auth = {
 	user: null,
-	accessToken: '',
+	token: '',
 	refreshToken: '',
 	create_password_token: '',
 };
@@ -32,9 +32,9 @@ const slice = createSlice( {
 	reducers: {
 		signin: (
 			state,
-			action: PayloadAction<{ accessToken: string; refreshToken: string; user: User }>
+			action: PayloadAction<{ token: string; refreshToken: string; user: User }>
 		) => {
-			state.accessToken = action.payload.accessToken;
+			state.token = action.payload.token;
 			state.refreshToken = action.payload.refreshToken;
 			state.user = action.payload.user;
 		},
@@ -42,14 +42,14 @@ const slice = createSlice( {
 			state.create_password_token = action.payload;
 		},
 		set_access_token: ( state, action: PayloadAction<string> ) => {
-			state.accessToken = action.payload;
+			state.token = action.payload;
 		},
 		set_refresh_token: ( state, action: PayloadAction<string> ) => {
 			state.refreshToken = action.payload;
 		},
 		signout: ( state ) => {
 			state.user = null;
-			state.accessToken = '';
+			state.token = '';
 			state.refreshToken = '';
 		},
 	},
@@ -58,7 +58,7 @@ const slice = createSlice( {
 export const { signin, signout, setCreate_password_token, set_access_token, set_refresh_token } =
 	slice.actions;
 export const user = ( state: RootState ) => state.auth.user;
-export const selectAccessToken = ( state: RootState ) => state.auth.accessToken;
+export const selectAccessToken = ( state: RootState ) => state.auth.token;
 export const selectRefreshToken = ( state: RootState ) => state.auth.refreshToken;
 
 export default slice.reducer;

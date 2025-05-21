@@ -9,7 +9,7 @@ const BASE_URL = __prod__
 	: import.meta.env.VITE_APP_BASE_URL_DEV;
 
 export default function useRequest( _requireAuth: boolean = false ): AxiosInstance {
-	const token = useSelector( ( state: RootState ) => state.auth.accessToken );
+	const token = useSelector( ( state: RootState ) => state.auth.token );
 
 	const dispatch = useDispatch();
 

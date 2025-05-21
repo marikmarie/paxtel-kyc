@@ -11,10 +11,10 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, requiredPermissions = [] }: ProtectedRouteProps) {
-	const accessToken = useSelector((state: RootState) => state.auth.accessToken);
+	const token = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
 
-	if (!accessToken) {
+	if (!token) {
 		return <Navigate to="/signin" state={{ from: location }} replace />;
 	}
 
