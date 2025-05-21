@@ -22,7 +22,7 @@ export interface SubscriberDetails {
     subcounty: string;
     parish: string;
     village: string;
-    subscriberMSISDN: string;
+    subscriberMsisdn: string;
     imsi: string;
     iccid: string;
     registrationType: string;
@@ -30,7 +30,7 @@ export interface SubscriberDetails {
     simType: string;
     status: string;
     expirydate: string | null;
-    created_at: string;
+    createdAt: string;
     agentFirstName: string;
     agentLastName: string;
     agentNumber: string;
@@ -51,23 +51,31 @@ export interface SubscriberDataDto {
     sex: string;
     idType: string;
     idNumber: string;
-    verificationStatus: string;
+    idIssuingDate: string;
+    idExpiryDate: string;
     district: string;
     county: string;
     subcounty: string;
     parish: string;
     village: string;
-    subscriberMSISDN: string;
+    subscriberMsisdn: string;
     imsi: string;
     iccid: string;
     registrationType: string;
+    categoryType: string;
     simType: string;
     status: string;
-    expirydate: string;
-    created_at: string;
+    expirydate: string | null;
+    createdAt: string;
     agentFirstName: string;
     agentLastName: string;
     agentNumber: string;
+    handlerFirstName: string | null;
+    handlerLastName: string | null;
+    handlerNumber: string | null;
+    oldImsi: string | null;
+    oldIccid: string | null;
+    oldMsisdn: string | null;
 }
 
 export interface Data {
@@ -140,7 +148,7 @@ export interface SalesAgent {
 }
 
 export interface SalesAgentsData {
-	createdAt: string | number | Date;
+    createdAt: string | number | Date;
     avatarUrl: string;
     id: number;
     firstName: string;

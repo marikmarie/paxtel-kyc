@@ -21,7 +21,6 @@ export default function AdminsList() {
 	const { admins, isLoadingAllAdmins } = useAdmins();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, _] = useState("all");
 
 	const statusCounts = {
 		active: admins?.data?.filter((admin) => admin.status === "ACTIVE").length || 0,
@@ -43,20 +42,9 @@ export default function AdminsList() {
 
 		const matchesSearch = searchContent.includes(searchQuery.toLowerCase());
 
-		// Apply status filter
 		const matchesStatus = statusFilter === "all" || admin.status === statusFilter.toUpperCase();
 
-		// Apply view filter
-		let matchesView = true;
-		if (view === "recent") {
-			// Logic for recent admins - this is a placeholder, replace with actual logic
-			const createdDate = new Date(admin.createdAt);
-			const oneWeekAgo = new Date();
-			oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-			matchesView = createdDate >= oneWeekAgo;
-		}
-
-		return matchesSearch && matchesStatus && matchesView;
+		return matchesSearch && matchesStatus;
 	});
 
 	const statCards = [

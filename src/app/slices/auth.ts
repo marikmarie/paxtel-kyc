@@ -1,15 +1,21 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../store';
 
+export type UserRole = "DISTRIBUTOR" | "SUPER_ADMIN"
+
 export interface User {
-	firstName: string
-	id: string
-	images: string
-	lastName: string
-	msisdn: string
-	password: string
-	role: string
-	status: string
+	id: string;
+	distributorId: number | null;
+	msisdn: string;
+	firstName: string;
+	lastName: string;
+	emailAddress: string | null;
+	idNumber: string | null;
+	role: UserRole;
+	status: "ACTIVE" | "INACTIVE";
+	createdAt: string | null;
+	updatedAt: string | null;
+	images: string;
 }
 
 interface Auth {
@@ -44,9 +50,6 @@ const slice = createSlice( {
 		set_access_token: ( state, action: PayloadAction<string> ) => {
 			state.token = action.payload;
 		},
-		set_refresh_token: ( state, action: PayloadAction<string> ) => {
-			state.refreshToken = action.payload;
-		},
 		signout: ( state ) => {
 			state.user = null;
 			state.token = '';
@@ -55,10 +58,9 @@ const slice = createSlice( {
 	},
 } );
 
-export const { signin, signout, setCreate_password_token, set_access_token, set_refresh_token } =
+export const { signin, signout, setCreate_password_token, set_access_token } =
 	slice.actions;
 export const user = ( state: RootState ) => state.auth.user;
 export const selectAccessToken = ( state: RootState ) => state.auth.token;
-export const selectRefreshToken = ( state: RootState ) => state.auth.refreshToken;
 
 export default slice.reducer;

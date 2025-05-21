@@ -1,13 +1,14 @@
 import useRequest from '@/hooks/useRequest';
 import { useQuery } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 
 export interface Sim {
     iccid: string;
     id: number;
     imsi: string;
     phoneNumber: string;
-    created_at: string;
-    updated_at: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface ISimsResponse {
@@ -47,5 +48,62 @@ export const useSimInformation = ( id?: string ) => {
         sim,
         isLoadingAllSims,
         isLoadingSim,
+    };
+};
+
+// MSISDN Report Types
+export interface MsisdnReportItem {
+    id: number;
+    msisdn: string;
+    type: string | null;
+    status: string;
+    expirydate: string | null;
+    companyId: number | null;
+    tenantId: number;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface MsisdnReportResponse {
+    data: {
+        totalNumbers: MsisdnReportItem[];
+        subscribersNumbers: number;
+        companyNumbers: number;
+        paxtelNumbers: number;
+        totalCount: number;
+    };
+    status: number;
+}
+
+// MSISDN Report Hook
+export const useMsisdnReport = ( initialPageNumber = 1, initialPageSize = 10 ) => {
+    const request = useRequest();
+    const [pageNumber, setPageNumber] = useState( initialPageNumber );
+    const [pageSize, setPageSize] = useState( initialPageSize );
+
+    const {
+        data: msisdnReport,
+        isLoading: isLoadingMsisdnReport,
+        refetch: refetchMsisdnReport,
+    } = useQuery<MsisdnReportResponse>( {
+        queryKey: ['msisdn-report', pageNumber, pageSize],
+        queryFn: async () => {
+            const response = await request.get( `/reports/msisdns?pageNumber=${pageNumber}&pageSize=${pageSize}` );
+            return response.data;
+        },
+    } );
+
+    const setPagination = useCallback( ( newPageNumber: number, newPageSize: number ) => {
+        setPageNumber( newPageNumber );
+        setPageSize( newPageSize );
+    }, [] );
+
+    return {
+        msisdnReport,
+        isLoadingMsisdnReport,
+        pageNumber,
+        pageSize,
+        setPagination,
+        refetchMsisdnReport,
     };
 };

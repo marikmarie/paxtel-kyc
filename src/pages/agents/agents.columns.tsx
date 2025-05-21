@@ -4,24 +4,23 @@ import { cn } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { Link } from "react-router-dom";
 
-export const columns: ColumnDef<SalesAgentsData>[] = [
+export const agentsColumns: ColumnDef<SalesAgentsData>[] = [
 	{
 		accessorKey: "firstName",
-		header: "First Name",
-		cell: ({ row }) => (
-			<Link to={`/agents/${row.original.id}`} className="text-primary hover:underline">
-				{row.getValue("firstName")}
-			</Link>
-		),
-	},
-	{
-		accessorKey: "lastName",
-		header: "Last Name",
-		cell: ({ row }) => (
-			<Link to={`/agents/${row.original.id}`} className="text-primary hover:underline">
-				{row.getValue("lastName")}
-			</Link>
-		),
+		header: "Agent Name",
+		cell: ({ row }) => {
+			const name = row.original.firstName
+				? row.original.firstName + " " + row.original.lastName
+				: row.original.lastName
+				? row.original.lastName
+				: row.original.msisdn;
+
+			return (
+				<Link to={`/agents/${row.original.id}`} className="text-primary hover:underline">
+					{name}
+				</Link>
+			);
+		},
 	},
 	{
 		accessorKey: "msisdn",

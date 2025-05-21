@@ -7,10 +7,11 @@ import {
 } from "@/schemas/company.schema";
 import useRequest from '@/hooks/useRequest';
 import { CompanyDetails, CompanyMsisdn } from '@/types/company.types';
-
+import { useNavigate } from "react-router-dom";
 export const useCompanies = ( companyId?: number ) => {
     const queryClient = useQueryClient();
     const request = useRequest();
+    const navigate = useNavigate();
 
     // Fetch all companies
     const { data: companies, isLoading: isLoadingCompanies, refetch: refetchCompanies } = useQuery( {
@@ -41,6 +42,7 @@ export const useCompanies = ( companyId?: number ) => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries( { queryKey: ["companies"] } );
+            navigate( "/companies" );
         },
     } );
 

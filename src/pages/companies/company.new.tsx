@@ -21,7 +21,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
+import { DatePicker } from "@/components/ui/date-picker";
 const businessTypes = [
 	"Limited Company",
 	"Partnership",
@@ -60,12 +60,7 @@ export default function AddCompanyForm() {
 	});
 
 	const onSubmit = async (data: CompanyFormData) => {
-		try {
-			await createCompany(data);
-			navigate("/companies");
-		} catch (error) {
-			console.error("Error creating company:", error);
-		}
+		createCompany(data);
 	};
 
 	return (
@@ -218,10 +213,27 @@ export default function AddCompanyForm() {
 									name="dateOfRegistration"
 									render={({ field }) => (
 										<FormItem>
-											<FormLabel>Date of Registration</FormLabel>
-											<FormControl>
-												<Input type="date" {...field} />
-											</FormControl>
+											<div className="flex flex-col gap-2">
+												<FormLabel>Date of Registration</FormLabel>
+												<FormControl>
+													<DatePicker
+														date={
+															field.value
+																? new Date(field.value)
+																: undefined
+														}
+														onSelect={(date) =>
+															field.onChange(
+																date
+																	? date
+																			.toISOString()
+																			.split("T")[0]
+																	: ""
+															)
+														}
+													/>
+												</FormControl>
+											</div>
 											<FormMessage />
 										</FormItem>
 									)}

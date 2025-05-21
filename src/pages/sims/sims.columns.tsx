@@ -1,5 +1,6 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Sim } from "@/hooks/useSims";
+import { format_date } from "@/utils/date";
 
 export const simColumns: ColumnDef<Sim>[] = [
 	{
@@ -19,19 +20,19 @@ export const simColumns: ColumnDef<Sim>[] = [
 		header: "ICCID",
 	},
 	{
-		accessorKey: "created_at",
+		accessorKey: "createdAt",
 		header: "Created",
 		cell: ({ row }) => {
-			const date = new Date(row.getValue("created_at"));
-			return <span>{date.toLocaleDateString()}</span>;
+			const date = new Date(row.getValue("createdAt"));
+			return <span>{format_date(date)}</span>;
 		},
 	},
 	{
-		accessorKey: "updated_at",
+		accessorKey: "updatedAt",
 		header: "Updated",
 		cell: ({ row }) => {
-			const date = new Date(row.getValue("updated_at"));
-			return <span>{date.toLocaleDateString()}</span>;
+			const date = new Date(row.getValue("updatedAt"));
+			return <span>{format_date(date)}</span>;
 		},
 	},
 ];

@@ -59,15 +59,6 @@ export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) 
 			],
 		},
 		{
-			label: "Admins",
-			icon: IdCard,
-			href: "/admins",
-			subItems: [
-				{ label: "All Admins", href: "/admins/list", icon: List },
-				{ label: "New Admin", href: "/admins/new", icon: KanbanSquare },
-			],
-		},
-		{
 			label: "Sims",
 			icon: IdCard,
 			href: "/sims",
@@ -83,7 +74,10 @@ export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) 
 	};
 
 	return (
-		<Sidebar collapsible="icon" className={cn("border-r bg-sidebar", className)}>
+		<Sidebar
+			collapsible="icon"
+			className={cn("border-r bg-primary text-primary-foreground", className)}
+		>
 			<SidebarContent>
 				<SidebarGroup>
 					<SidebarGroupLabel className="my-4">
@@ -98,7 +92,9 @@ export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) 
 									isActive={isActive(item.href)}
 									className={cn(
 										"transition-colors",
-										isActive(item.href) && "bg-primary text-white"
+										isActive(item.href)
+											? "bg-white/20 text-white font-bold"
+											: "hover:bg-white/10 hover:text-white"
 									)}
 								>
 									<NavLink to={item.href} className="flex items-center gap-2">

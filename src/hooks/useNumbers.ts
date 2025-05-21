@@ -7,8 +7,8 @@ export interface PhoneNumber {
     type: string;
     status: string;
     expirydate: string;
-    created_at: string;
-    updated_at: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 const NUMBERS_QUERY_KEY = ['numbers'] as const;

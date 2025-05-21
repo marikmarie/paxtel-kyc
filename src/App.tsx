@@ -4,7 +4,6 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "sonner";
 import { Provider } from "react-redux";
 import { PersistGate } from "redux-persist/integration/react";
-import { ThemeProvider } from "@/components/theme-provider";
 import { router } from "@/routes";
 
 import store, { persistor } from "@/app/store";
@@ -30,15 +29,13 @@ const queryClient = new QueryClient({
 export default function App() {
 	return (
 		<QueryClientProvider client={queryClient}>
-			<ThemeProvider defaultTheme="system">
-				<Provider store={store}>
-					<PersistGate loading={null} persistor={persistor}>
-						<RouterProvider router={router} />
-						<Toaster duration={5000} position="top-right" expand={true} richColors />
-					</PersistGate>
-				</Provider>
-				<ReactQueryDevtools initialIsOpen={false} />
-			</ThemeProvider>
+			<Provider store={store}>
+				<PersistGate loading={null} persistor={persistor}>
+					<RouterProvider router={router} />
+					<Toaster duration={5000} position="bottom-right" expand={false} richColors />
+				</PersistGate>
+			</Provider>
+			<ReactQueryDevtools initialIsOpen={false} />
 		</QueryClientProvider>
 	);
 }

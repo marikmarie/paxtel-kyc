@@ -17,6 +17,13 @@ import { FileUpload } from "@/components/ui/file-upload";
 import { Phone } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 
 const agentFormSchema = z.object({
 	FirstName: z.string().min(1, "First name is required"),
@@ -33,6 +40,7 @@ const agentFormSchema = z.object({
 	tradingLicense: z.instanceof(File).optional(),
 	lcLetter: z.instanceof(File).optional(),
 	siteVisitReport: z.instanceof(File).optional(),
+	Role: z.enum(["SUPERAGENT", "SALESAGENT"], { required_error: "Agent type is required" }),
 });
 
 type AgentFormData = z.infer<typeof agentFormSchema>;
@@ -55,6 +63,7 @@ export default function AddNewAgent() {
 			Parish: "",
 			Village: "",
 			nin: "",
+			Role: undefined,
 		},
 	});
 
@@ -62,7 +71,6 @@ export default function AddNewAgent() {
 		try {
 			const formData = new FormData();
 
-			// Append form values
 			Object.entries(data).forEach(([key, value]) => {
 				if (value instanceof File) {
 					formData.append(key, value);
@@ -71,7 +79,6 @@ export default function AddNewAgent() {
 				}
 			});
 
-			// Append location data
 			formData.append("Location.District", data.District);
 			formData.append("Location.Parish", data.Parish);
 			formData.append("Location.Village", data.Village);
@@ -244,6 +251,35 @@ export default function AddNewAgent() {
 											<FormControl>
 												<Input placeholder="Enter village" {...field} />
 											</FormControl>
+											<FormMessage />
+										</FormItem>
+									)}
+								/>
+
+								<FormField
+									control={form.control}
+									name="Role"
+									render={({ field }) => (
+										<FormItem>
+											<Select
+												onValueChange={field.onChange}
+												value={field.value}
+												defaultValue={field.value}
+											>
+												<FormControl>
+													<SelectTrigger>
+														<SelectValue placeholder="Select agent type" />
+													</SelectTrigger>
+												</FormControl>
+												<SelectContent>
+													<SelectItem value="SUPERAGENT">
+														Super Agent
+													</SelectItem>
+													<SelectItem value="SALESAGENT">
+														Sales Agent
+													</SelectItem>
+												</SelectContent>
+											</Select>
 											<FormMessage />
 										</FormItem>
 									)}

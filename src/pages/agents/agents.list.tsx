@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { columns } from "@/pages/agents/agents.columns";
+import { agentsColumns } from "@/pages/agents/agents.columns";
 import {
 	Select,
 	SelectContent,
@@ -20,8 +20,9 @@ import {
 export default function AgentsList() {
 	const { agents, isLoadingAllAgents } = useAgents();
 	const [searchQuery, setSearchQuery] = useState("");
-	const [statusFilter, setStatusFilter] = useState("all");
-	const [view, _] = useState("all");
+	const [statusFilter, setStatusFilter] = useState<"all" | "active" | "pending" | "inactive">(
+		"all"
+	);
 
 	// Demo for status counts - in real implementation, derive from actual data
 	const statusCounts = {
@@ -45,45 +46,40 @@ export default function AgentsList() {
 			agent.status,
 			agent.businessName,
 		]
-			.filter(Boolean)
 			.join(" ")
 			.toLowerCase();
 
-		const matchesSearch = searchContent.includes(searchQuery.toLowerCase());
+		const matchesSearch =
+			searchContent.includes(searchQuery.toLowerCase()) ||
+			agent.status.toLowerCase().includes(searchQuery.toLowerCase());
 
 		// Apply status filter
-		const matchesStatus = statusFilter === "all" || agent.status === statusFilter.toUpperCase();
+		const matchesStatus =
+			statusFilter === "all" ||
+			(statusFilter === "active" && agent.status === "ACTIVE") ||
+			(statusFilter === "pending" && agent.status === "PENDING") ||
+			(statusFilter === "inactive" && agent.status === "INACTIVE");
 
-		// Apply view filter
-		let matchesView = true;
-		if (view === "recent") {
-			// Logic for recent agents - this is a placeholder, replace with actual logic
-			const createdDate = new Date(agent.createdAt);
-			const oneWeekAgo = new Date();
-			oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-			matchesView = createdDate >= oneWeekAgo;
-		}
-
-		return matchesSearch && matchesStatus && matchesView;
+		return matchesSearch && matchesStatus;
 	});
 
 	const statCards = [
 		{
-			label: "Today",
+			label: "Registered Today",
 			value: agents?.data.totalAgentsToday || 0,
 			icon: <Users className="h-4 w-4 text-blue-500" />,
 			change: "+2",
 			changeType: "increase",
 		},
 		{
-			label: "This Week",
+			label: "Registered This Week",
 			value: agents?.data.totalAgentsThisWeek || 0,
 			icon: <Users className="h-4 w-4 text-green-500" />,
 			change: "+8",
 			changeType: "increase",
 		},
 		{
-			label: "This Month",
+			label: "Registered This Month",
 			value: agents?.data.totalAgentsThisMonth || 0,
 			icon: <Users className="h-4 w-4 text-purple-500" />,
 			change: "+12",
@@ -99,11 +95,11 @@ export default function AgentsList() {
 	];
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			{/* Header Section */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 				<div>
-					<h1 className="text-2xl font-bold">Sales Agents</h1>
+					<h1 className="text-2xl font-bold text-gray-900">Sales Agents</h1>
 					<p className="text-sm text-gray-500">
 						Track and manage your network of sales agents
 					</p>
@@ -133,15 +129,6 @@ export default function AgentsList() {
 								</CardHeader>
 								<CardContent className="pt-4">
 									<div className="text-2xl font-bold">{stat.value}</div>
-									<p
-										className={`text-xs mt-1 ${
-											stat.changeType === "increase"
-												? "text-green-600"
-												: "text-red-600"
-										}`}
-									>
-										{stat.change} from previous period
-									</p>
 								</CardContent>
 							</Card>
 					  ))}
@@ -161,7 +148,12 @@ export default function AgentsList() {
 							/>
 						</div>
 
-						<Select value={statusFilter} onValueChange={setStatusFilter}>
+						<Select
+							value={statusFilter.toLowerCase()}
+							onValueChange={(value) =>
+								setStatusFilter(value as "all" | "active" | "pending" | "inactive")
+							}
+						>
 							<SelectTrigger className="w-full md:w-40">
 								<SelectValue placeholder="Filter by status" />
 							</SelectTrigger>
@@ -212,7 +204,7 @@ export default function AgentsList() {
 				{filteredAgents && filteredAgents.length > 0 ? (
 					<DataTable
 						data={filteredAgents}
-						columns={columns}
+						columns={agentsColumns}
 						isLoading={isLoadingAllAgents}
 					/>
 				) : (

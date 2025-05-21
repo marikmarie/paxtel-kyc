@@ -1,7 +1,8 @@
 import { ColumnDef } from "@tanstack/react-table";
-import { Badge } from "@/components/ui/badge";
 import { SubscriberDataDto } from "@/hooks/types";
 import { Link } from "react-router-dom";
+import { format_date } from "@/utils/date";
+import { changeCase } from "@/utils/change-case";
 
 export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 	{
@@ -21,7 +22,7 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		},
 	},
 	{
-		accessorKey: "subscriberMSISDN",
+		accessorKey: "subscriberMsisdn",
 		header: "Phone Number",
 	},
 	{
@@ -34,55 +35,63 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		},
 	},
 	{
+		accessorKey: "idIssuingDate",
+		header: "Id Issuing date",
+		cell: ({ row }) => {
+			const idIssuingDate = row.original.idIssuingDate;
+			return <span>{idIssuingDate ? format_date(idIssuingDate) : "N/A"}</span>;
+		},
+	},
+	{
+		accessorKey: "idExpiryDate",
+		header: "Id Expiry date",
+		cell: ({ row }) => {
+			const idExpiryDate = row.original.idExpiryDate;
+			return <span>{idExpiryDate ? format_date(idExpiryDate) : "N/A"}</span>;
+		},
+	},
+	{
 		accessorKey: "agentNumber",
 		header: "Agent Number",
 	},
 	{
 		accessorKey: "nationality",
 		header: "Nationality",
+		cell: ({ row }) => {
+			const nationality = row.getValue("nationality") as string;
+			return <span>{nationality?.toUpperCase() || "N/A"}</span>;
+		},
 	},
 	{
 		accessorKey: "sex",
 		header: "Gender",
+		cell: ({ row }) => {
+			const sex = row.getValue("sex") as string;
+			return <span>{sex?.toUpperCase() || "N/A"}</span>;
+		},
 	},
 	{
 		accessorKey: "idType",
 		header: "ID Type",
+		cell: ({ row }) => {
+			const idType = row.getValue("idType") as string;
+			return <span>{idType?.toUpperCase() || "N/A"}</span>;
+		},
 	},
 	{
 		accessorKey: "status",
 		header: "Status",
 		cell: ({ row }) => {
 			const status = row.getValue("status") as string;
-
-			const getBadgeColor = (status: string) => {
-				switch (status.toLowerCase()) {
-					case "active":
-						return "bg-green-100 text-green-800";
-					case "inactive":
-						return "bg-gray-100 text-gray-800";
-					case "pending":
-						return "bg-yellow-100 text-yellow-800";
-					case "suspended":
-						return "bg-red-100 text-red-800";
-					default:
-						return "bg-gray-100 text-gray-800";
-				}
-			};
-
-			return (
-				<Badge variant={"default"} className={getBadgeColor(status)}>
-					{status.toUpperCase()}
-				</Badge>
-			);
+			return <>{changeCase(status, "split")}</>;
 		},
 	},
 	{
-		accessorKey: "created_at",
+		accessorKey: "createdAt",
 		header: "Created",
 		cell: ({ row }) => {
-			const created = new Date(row.getValue("created_at"));
-			return <span>{created.toLocaleDateString()}</span>;
+			const created = format_date(row.getValue("createdAt"));
+			return <span>{created}</span>;
 		},
 	},
 ];

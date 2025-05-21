@@ -21,6 +21,29 @@ export interface AgentFilesResponse {
     }[];
 }
 
+export interface AgentPerformanceResponse {
+    status: number;
+    message: string;
+    data: {
+        subscribers: {
+            nationality: string;
+            idType: string;
+            subscriberMsisdn: string;
+            status: string;
+            createdAt: string;
+            agentFirstName: string;
+            agentLastName: string;
+            agentNumber: string;
+            handlerFirstName: string | null;
+            handlerLastName: string | null;
+            handlerNumber: string | null;
+        }[];
+        registeredThisWeek: number;
+        registeredThisMonth: number;
+        registeredToday: number;
+        totalSold: number;
+    }
+}
 
 const AGENTS_QUERY_KEY = ['allAgents'] as const;
 const AGENT_QUERY_KEY = ['agent'] as const;
@@ -64,6 +87,22 @@ export const useAgents = ( id?: number, phone?: string ) => {
         },
     } );
 
+    const {
+        data: agentPerformance,
+        isLoading: isLoadingAgentPerformance,
+        refetch: refetchAgentPerformance,
+    } = useQuery<AgentPerformanceResponse>( {
+        queryKey: ["agent-performance", id],
+        queryFn: async () => {
+            if ( !id ) {
+                throw new Error( "Agent ID is required" );
+            }
+            const response = await request.get( `/distributors/report/agent-perfomance/${id}` );
+            return response.data;
+        },
+        enabled: !!id,
+    } );
+
     const createAgent = useMutation( {
         mutationFn: async ( formData: FormData ) => {
             return request.post( '/users', formData );
@@ -91,6 +130,9 @@ export const useAgents = ( id?: number, phone?: string ) => {
         agents,
         refetchAgents,
         agent,
+        agentPerformance,
+        isLoadingAgentPerformance,
+        refetchAgentPerformance,
         agentFiles,
         isLoadingAllAgents,
         isLoadingAgent,

@@ -1,6 +1,4 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +15,7 @@ import {
 } from "@/components/ui/form";
 import { motion } from "framer-motion";
 import { FaLock, FaSpinner } from "react-icons/fa";
-import useRequest from "@/hooks/useRequest";
+import { useAuth } from "@/hooks/useAuth";
 
 const passwordSchema = z
 	.object({
@@ -35,9 +33,7 @@ const passwordSchema = z
 	});
 
 export default function CreatePassword() {
-	const navigate = useNavigate();
-	const request = useRequest();
-	const [isLoading, setIsLoading] = useState(false);
+	const { createPassword } = useAuth();
 
 	const form = useForm({
 		resolver: zodResolver(passwordSchema),
@@ -48,18 +44,10 @@ export default function CreatePassword() {
 	});
 
 	const onSubmit = async () => {
-		setIsLoading(true);
-		try {
-			await request.post("/api/register", form.getValues());
-			navigate("/signin");
-		} catch (error) {
-			toast.error("Error creating account", {
-				// @ts-ignore
-				description: error.response?.data?.error?.message || "Please try again",
-			});
-		} finally {
-			setIsLoading(false);
-		}
+		await createPassword.mutateAsync({
+			password: form.getValues("password"),
+			confirmPassword: form.getValues("confirmPassword"),
+		});
 	};
 
 	return (
@@ -72,19 +60,6 @@ export default function CreatePassword() {
 					transition={{ duration: 0.5 }}
 					className="flex flex-col gap-6"
 				>
-					<div className="text-center mb-4">
-						<Link to="/" className="inline-block group">
-							<div className="flex justify-center mb-4">
-								<div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-									<FaLock className="h-6 w-6 text-primary" />
-								</div>
-							</div>
-							<h1 className="text-2xl font-bold text-foreground mb-2 group-hover:text-foreground/90">
-								Paxtel Telecom
-							</h1>
-						</Link>
-					</div>
-
 					<CardHeader className="space-y-1">
 						<CardTitle className="text-2xl text-center">Create Password</CardTitle>
 						<CardDescription className="text-center">
@@ -140,8 +115,12 @@ export default function CreatePassword() {
 										)}
 									/>
 
-									<Button type="submit" className="w-full" disabled={isLoading}>
-										{isLoading ? (
+									<Button
+										type="submit"
+										className="w-full"
+										disabled={createPassword.isPending}
+									>
+										{createPassword.isPending ? (
 											<FaSpinner className="mr-2 h-4 w-4 animate-spin" />
 										) : (
 											"Create Account"
@@ -154,7 +133,7 @@ export default function CreatePassword() {
 
 					<div className="text-center text-sm text-muted-foreground">
 						<Link
-							to="/create-account"
+							to="/signup"
 							className="underline underline-offset-4 hover:text-primary"
 						>
 							Go back

@@ -3,7 +3,6 @@ import { useSubscribers } from "@/hooks/useSubscribers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-	Trash2,
 	User,
 	FileText,
 	Phone,
@@ -15,6 +14,8 @@ import {
 	X,
 	Download,
 	Eye,
+	CircleCheckIcon,
+	CircleXIcon,
 } from "lucide-react";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,7 +25,7 @@ import { Image } from "@/components/ui/image";
 import axios from "axios";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PDFViewer } from "@/components/pdf-viewer";
-import { Badge } from "@/components/ui/badge";
+import { changeCase } from "@/utils/change-case";
 
 const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
 	try {
@@ -52,7 +53,7 @@ export default function SubscriberDetails() {
 	const [selectedFile, setSelectedFile] = useState<string | null>(null);
 	const [downloading, setDownloading] = useState(false);
 
-	const { subscriberFiles } = useSubscribers(undefined, subscriber?.subscriberMSISDN);
+	const { subscriberFiles } = useSubscribers(undefined, subscriber?.subscriberMsisdn);
 
 	console.log(subscriberFiles);
 
@@ -143,11 +144,21 @@ export default function SubscriberDetails() {
 				);
 			case "NationalIds":
 			case "Images":
+			case "PassportBioPage":
+			case "PassportVisaPage":
 				return (
 					<div className="border rounded-md p-4">
 						<div className="flex items-center justify-between mb-2">
 							<h3 className="font-medium">
-								{file.fileType === "NationalIds" ? "National ID" : "Profile Image"}
+								{file.fileType === "NationalIds"
+									? "National ID"
+									: file.fileType === "Images"
+									? "Profile Image"
+									: file.fileType === "PassportBioPage"
+									? "Passport Bio Page"
+									: file.fileType === "PassportVisaPage"
+									? "Passport Visa Page"
+									: file.fileType}
 							</h3>
 							<Tooltip>
 								<TooltipTrigger>
@@ -179,7 +190,9 @@ export default function SubscriberDetails() {
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
-				<h1 className="text-2xl font-bold">Subscriber Profile</h1>
+				<h1 className="text-2xl font-bold">
+					{subscriber.givenName} {subscriber.surname}
+				</h1>
 				<div className="flex gap-2">
 					<Button
 						variant="outline"
@@ -187,7 +200,7 @@ export default function SubscriberDetails() {
 						className="flex items-center"
 						onClick={() => activateSubscriber()}
 					>
-						<ActivityIcon className="w-4 h-4 mr-2" /> Activate
+						<CircleCheckIcon className="w-4 h-4 mr-2" /> Activate
 					</Button>
 					<Button
 						variant="destructive"
@@ -195,7 +208,7 @@ export default function SubscriberDetails() {
 						className="flex items-center"
 						onClick={() => deactivateSubscriber()}
 					>
-						<Trash2 className="w-4 h-4 mr-2" /> Deactivate
+						<CircleXIcon className="w-4 h-4 mr-2" /> Deactivate
 					</Button>
 				</div>
 			</div>
@@ -209,49 +222,71 @@ export default function SubscriberDetails() {
 						</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							<div className="space-y-2">
+						<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">Full Name:</span>
+								<span>
+									{subscriber.surname} {subscriber.givenName}
+								</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">
+									Phone Number:
+								</span>
 								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">
-										Full Name:
-									</span>
-									<span>
-										{subscriber.surname} {subscriber.givenName}
-									</span>
-								</div>
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">
-										Phone Number:
-									</span>
-									<div className="flex items-center">
-										<Phone className="w-4 h-4 mr-1 text-gray-500" />
-										<span>{subscriber.subscriberMSISDN}</span>
-									</div>
-								</div>
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">Gender:</span>
-									<span>{subscriber.sex}</span>
+									<Phone className="w-4 h-4 mr-1 text-gray-500" />
+									<span>{subscriber.subscriberMsisdn}</span>
 								</div>
 							</div>
-							<div className="space-y-2">
-								{subscriber.status && (
-									<div className="flex items-center">
-										<span className="w-32 text-gray-500 font-medium">
-											Status:
-										</span>
-										<Badge className={`${getStatusColor(subscriber.status)}`}>
-											{subscriber.status}
-										</Badge>
-									</div>
-								)}
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">Gender:</span>
+								<span>{subscriber.sex}</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">
+									Date of Birth:
+								</span>
+								<span>{subscriber.dateOfBirth || "N/A"}</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">District:</span>
+								<span>{subscriber.district || "N/A"}</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">County:</span>
+								<span>{subscriber.county || "N/A"}</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">Subcounty:</span>
+								<span>{subscriber.subcounty || "N/A"}</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">Parish:</span>
+								<span>{subscriber.parish || "N/A"}</span>
+							</div>
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">Village:</span>
+								<span>{subscriber.village || "N/A"}</span>
+							</div>
+						</div>
+						<div className="space-y-2">
+							{subscriber.status && (
 								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">
-										Nationality:
-									</span>
-									<div className="flex items-center">
-										<Flag className="w-4 h-4 mr-1 text-gray-500" />
-										<span>{subscriber.nationality}</span>
+									<span className="w-32 text-gray-500 font-medium">Status:</span>
+									<div
+										className={`p-2 rounded-sm ${getStatusColor(
+											subscriber.status || ""
+										)}`}
+									>
+										{changeCase(subscriber.status, "split")}
 									</div>
+								</div>
+							)}
+							<div className="flex items-center">
+								<span className="w-32 text-gray-500 font-medium">Nationality:</span>
+								<div className="flex items-center">
+									<Flag className="w-4 h-4 mr-1 text-gray-500" />
+									<span>{subscriber.nationality}</span>
 								</div>
 							</div>
 						</div>
@@ -270,8 +305,8 @@ export default function SubscriberDetails() {
 							<div className="flex items-start">
 								<span className="w-32 text-gray-500 font-medium">Created At:</span>
 								<span>
-									{subscriber.created_at
-										? format(new Date(subscriber.created_at), "MMM d, yyyy")
+									{subscriber.createdAt
+										? format(new Date(subscriber.createdAt), "MMM d, yyyy")
 										: "N/A"}
 								</span>
 							</div>
@@ -285,6 +320,20 @@ export default function SubscriberDetails() {
 										{subscriber.agentFirstName} {subscriber.agentLastName}
 									</span>
 								</div>
+							</div>
+							<div className="flex items-start">
+								<span className="w-32 text-gray-500 font-medium">
+									Registration Type:
+								</span>
+								<span>{subscriber.registrationType || "N/A"}</span>
+							</div>
+							<div className="flex items-start">
+								<span className="w-32 text-gray-500 font-medium">Expiry Date:</span>
+								<span>
+									{subscriber.expirydate
+										? format(new Date(subscriber.expirydate), "MMM d, yyyy")
+										: "N/A"}
+								</span>
 							</div>
 						</div>
 					</CardContent>

@@ -13,17 +13,17 @@ import {
 	User,
 	Briefcase,
 	BarChart3,
-	FileCheck,
 	Edit,
 	Download,
 } from "lucide-react";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTable } from "@/components/ui/data-table";
 import { companyMsisdnColumns } from "./company-msisdn.columns";
+import { Viewer } from "@react-pdf-viewer/core";
 
 export default function CompanyDetails() {
 	const { id } = useParams<{ id: string }>();
@@ -59,7 +59,6 @@ export default function CompanyDetails() {
 
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
-			{/* Header with company name and actions */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b">
 				<div>
 					<h1 className="text-2xl font-bold flex items-center">
@@ -73,21 +72,14 @@ export default function CompanyDetails() {
 						{company.bio.industrySector} · {company.bio.typeOfBusiness}
 					</p>
 				</div>
-				<div className="flex gap-2">
-					<Button variant="outline" asChild>
-						<Link to={`/companies/${id}/edit`}>
-							<Edit className="mr-2 h-4 w-4" />
-							Edit Company
-						</Link>
-					</Button>
-					<Button>
-						<FileCheck className="mr-2 h-4 w-4" />
-						Verify
-					</Button>
-				</div>
+				<Button variant="outline" asChild>
+					<Link to={`/companies/${id}/edit`}>
+						<Edit className="mr-2 h-4 w-4" />
+						Edit Company
+					</Link>
+				</Button>
 			</div>
 
-			{/* Stats cards */}
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 				<Card>
 					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
@@ -95,7 +87,7 @@ export default function CompanyDetails() {
 						<Phone className="h-4 w-4 text-blue-600" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{company.msisdns.totalNumbers}</div>
+						<div className="text-2xl font-bold">{company.Msisdns.totalNumbers}</div>
 					</CardContent>
 				</Card>
 				<Card>
@@ -104,12 +96,12 @@ export default function CompanyDetails() {
 						<Badge className="bg-green-100 text-green-800">Active</Badge>
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{company.msisdns.activeNumbers}</div>
+						<div className="text-2xl font-bold">{company.Msisdns.activeNumbers}</div>
 						<p className="text-xs text-gray-500 mt-1">
-							{company.msisdns.totalNumbers > 0
+							{company.Msisdns.totalNumbers > 0
 								? `${(
-										(company.msisdns.activeNumbers /
-											company.msisdns.totalNumbers) *
+										(company.Msisdns.activeNumbers /
+											company.Msisdns.totalNumbers) *
 										100
 								  ).toFixed(1)}%`
 								: "0%"}{" "}
@@ -123,12 +115,12 @@ export default function CompanyDetails() {
 						<Badge className="bg-red-100 text-red-800">Inactive</Badge>
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{company.msisdns.inActiveNumbers}</div>
+						<div className="text-2xl font-bold">{company.Msisdns.inActiveNumbers}</div>
 						<p className="text-xs text-gray-500 mt-1">
-							{company.msisdns.totalNumbers > 0
+							{company.Msisdns.totalNumbers > 0
 								? `${(
-										(company.msisdns.inActiveNumbers /
-											company.msisdns.totalNumbers) *
+										(company.Msisdns.inActiveNumbers /
+											company.Msisdns.totalNumbers) *
 										100
 								  ).toFixed(1)}%`
 								: "0%"}{" "}
@@ -138,7 +130,6 @@ export default function CompanyDetails() {
 				</Card>
 			</div>
 
-			{/* Tabs */}
 			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
 				<TabsList className="grid w-full grid-cols-3">
 					<TabsTrigger value="overview">Company Overview</TabsTrigger>
@@ -146,7 +137,6 @@ export default function CompanyDetails() {
 					<TabsTrigger value="documents">Documents</TabsTrigger>
 				</TabsList>
 
-				{/* Overview Tab */}
 				<TabsContent value="overview" className="space-y-6">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 						{/* Company Information */}
@@ -278,12 +268,6 @@ export default function CompanyDetails() {
 									</div>
 								</div>
 							</CardContent>
-							<CardFooter className="border-t bg-gray-50 px-6 py-3">
-								<Button variant="outline" size="sm">
-									<Edit className="h-3 w-3 mr-1" />
-									Update Representative
-								</Button>
-							</CardFooter>
 						</Card>
 
 						{/* Registration Status */}
@@ -297,15 +281,9 @@ export default function CompanyDetails() {
 							<CardContent className="space-y-4">
 								<div className="flex items-center justify-between">
 									<span className="text-sm">Verification Status</span>
-									<Badge
-										className={
-											company.bio.isVerified === "VERIFIED"
-												? "bg-green-100 text-green-800"
-												: "bg-yellow-100 text-yellow-800"
-										}
-									>
-										{company.bio.isVerified || "PENDING"}
-									</Badge>
+									<div className="text-sm">
+										{company.bio.isVerified.toUpperCase() || "PENDING"}
+									</div>
 								</div>
 								<div className="space-y-1">
 									<p className="text-sm text-gray-500">Registration Date</p>
@@ -328,18 +306,7 @@ export default function CompanyDetails() {
 					</div>
 				</TabsContent>
 
-				{/* Numbers Tab */}
 				<TabsContent value="numbers" className="space-y-4">
-					<div className="flex justify-between items-center">
-						<h3 className="text-lg font-medium">Company Numbers</h3>
-						<div className="flex gap-2">
-							<Button variant="outline" size="sm">
-								Reserve Numbers
-							</Button>
-							<Button size="sm">Batch Activation</Button>
-						</div>
-					</div>
-
 					{companyMsisdns && companyMsisdns.length > 0 ? (
 						<Card>
 							<CardContent className="p-0">
@@ -357,52 +324,61 @@ export default function CompanyDetails() {
 								<p className="mt-2 text-sm text-gray-500">
 									This company doesn't have any assigned numbers yet.
 								</p>
-								<Button className="mt-4">Reserve Numbers</Button>
 							</div>
 						</Card>
 					)}
 				</TabsContent>
 
-				{/* Documents Tab */}
 				<TabsContent value="documents" className="space-y-4">
 					<h3 className="text-lg font-medium">Company Documents</h3>
-
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 						{company.files &&
-							company.files.map((file, index) => (
-								<Card key={index} className="overflow-hidden">
-									<div className="h-32 bg-gray-100 flex items-center justify-center">
-										<FileText className="h-12 w-12 text-gray-400" />
-									</div>
-									<CardContent className="p-4">
-										<h4 className="font-medium mb-1">
-											{formatFileType(file.fileType)}
-										</h4>
-										<p className="text-sm text-gray-500">
-											Uploaded with company registration
-										</p>
-									</CardContent>
-									<CardFooter className="bg-gray-50 border-t p-2">
-										<Button
-											variant="ghost"
-											size="sm"
-											className="w-full"
-											asChild
-										>
-											<a
-												href={file.fileUrl}
-												target="_blank"
-												rel="noopener noreferrer"
+							company.files.map((file, index) => {
+								const isPdf = file.fileUrl.endsWith(".pdf");
+								const isImage =
+									file.fileUrl.endsWith(".jpg") ||
+									file.fileUrl.endsWith(".jpeg") ||
+									file.fileUrl.endsWith(".png");
+								return (
+									<div key={index} className="overflow-hidden">
+										<div className="p-4">
+											<h4 className="font-medium mb-1">
+												{formatFileType(file.fileType)}
+											</h4>
+											{isPdf ? (
+												<Viewer fileUrl={file.fileUrl} plugins={[]} />
+											) : isImage ? (
+												<img
+													src={file.fileUrl}
+													alt={file.fileType}
+													className="w-full h-auto"
+												/>
+											) : null}
+											<p className="text-sm text-gray-500">
+												Uploaded with company registration
+											</p>
+										</div>
+										<div className="bg-gray-50 border-t p-2">
+											<Button
+												variant="ghost"
+												size="sm"
+												className="w-full"
+												asChild
 											>
-												<Download className="h-4 w-4 mr-2" />
-												Download
-											</a>
-										</Button>
-									</CardFooter>
-								</Card>
-							))}
+												<a
+													href={file.fileUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													<Download className="h-4 w-4 mr-2" />
+													Download
+												</a>
+											</Button>
+										</div>
+									</div>
+								);
+							})}
 					</div>
-
 					{(!company.files || company.files.length === 0) && (
 						<Card className="py-12">
 							<div className="text-center">
@@ -428,8 +404,11 @@ function formatFileType(fileType: string): string {
 		requestLetter: "Request Letter",
 		companyForm7: "Company Form 7",
 		companyForm18: "Company Form 18",
+		ApplicationForms: "Application Form",
+		PassportBioPage: "Passport Bio Page",
+		PassportVisaPage: "Passport Visa Page",
+		Images: "Profile Image",
 	};
-
 	return typeMap[fileType] || fileType;
 }
 

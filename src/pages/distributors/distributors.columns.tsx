@@ -4,29 +4,24 @@ import { Link } from "react-router-dom";
 
 export const columns: ColumnDef<Distributor>[] = [
 	{
-		accessorKey: "id",
-		header: "ID",
-	},
-	{
 		accessorKey: "firstName",
-		header: "First Name",
+		header: "Name",
 		cell: ({ row }) => {
-			const firstName = row.getValue("firstName") as string;
+			const firstName = row.original.firstName;
+			const lastName = row.original.lastName;
 			return (
 				<div className="flex items-center gap-2">
 					<Link
-						to={`/distributors/${row.original.id}`}
+						to={`/distributors/${row.original.distributorId}`}
 						className="hover:underline text-primary"
 					>
-						<p className="text-sm font-medium">{firstName}</p>
+						<p className="text-sm font-medium">
+							{firstName} {lastName}
+						</p>
 					</Link>
 				</div>
 			);
 		},
-	},
-	{
-		accessorKey: "lastName",
-		header: "Last Name",
 	},
 	{
 		accessorKey: "msisdn",
@@ -41,7 +36,15 @@ export const columns: ColumnDef<Distributor>[] = [
 		header: "Business Name",
 		cell: ({ row }) => {
 			const businessName = row.getValue("businessName") as string;
-			return businessName || "-";
+			return businessName || "UNSPECIFIED";
+		},
+	},
+	{
+		accessorKey: "tinNumber",
+		header: "TIN Number",
+		cell: ({ row }) => {
+			const tinNumber = row.getValue("tinNumber") as string;
+			return tinNumber || "UNSPECIFIED";
 		},
 	},
 	{

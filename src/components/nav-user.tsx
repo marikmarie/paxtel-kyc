@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Moon, Sun, Monitor } from "lucide-react";
-import { Theme, useTheme } from "@/components/theme-provider";
+import { ChevronsUpDown, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -10,11 +9,6 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-	DropdownMenuSub,
-	DropdownMenuSubTrigger,
-	DropdownMenuSubContent,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import {
 	SidebarMenu,
@@ -27,7 +21,6 @@ import { useDispatch } from "react-redux";
 
 export function NavUser({ user }: { user: User | null }) {
 	const { isMobile } = useSidebar();
-	const { theme, setTheme } = useTheme();
 	const dispatch = useDispatch();
 
 	if (!user) return null;
@@ -78,34 +71,6 @@ export function NavUser({ user }: { user: User | null }) {
 								</div>
 							</div>
 						</DropdownMenuLabel>
-						<DropdownMenuSeparator />
-						<DropdownMenuSub>
-							<DropdownMenuSubTrigger>
-								{theme === "light" && <Sun className="mr-2 h-4 w-4" />}
-								{theme === "dark" && <Moon className="mr-2 h-4 w-4" />}
-								{theme === "system" && <Monitor className="mr-2 h-4 w-4" />}
-								Theme
-							</DropdownMenuSubTrigger>
-							<DropdownMenuSubContent>
-								<DropdownMenuRadioGroup
-									value={theme}
-									onValueChange={(value) => setTheme(value as Theme)}
-								>
-									<DropdownMenuRadioItem value="light">
-										<Sun className="mr-2 h-4 w-4" />
-										Light
-									</DropdownMenuRadioItem>
-									<DropdownMenuRadioItem value="dark">
-										<Moon className="mr-2 h-4 w-4" />
-										Dark
-									</DropdownMenuRadioItem>
-									<DropdownMenuRadioItem value="system">
-										<Monitor className="mr-2 h-4 w-4" />
-										System
-									</DropdownMenuRadioItem>
-								</DropdownMenuRadioGroup>
-							</DropdownMenuSubContent>
-						</DropdownMenuSub>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem onClick={() => dispatch(signout())}>
 							<LogOut className="mr-2 h-4 w-4" />

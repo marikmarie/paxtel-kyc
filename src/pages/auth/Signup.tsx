@@ -16,15 +16,17 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { motion } from "framer-motion";
-import { FaUser, FaSpinner } from "react-icons/fa";
+import { FaSpinner } from "react-icons/fa";
 import { Phone, Mail, User } from "lucide-react";
 import useRequest from "@/hooks/useRequest";
+import { UserRole } from "@/app/slices/auth";
 
 const formSchema = z.object({
 	msisdn: z.string().min(10, "Phone number must be at least 10 digits"),
 	firstName: z.string().min(2, "First name must be at least 2 characters"),
 	lastName: z.string().min(2, "Last name must be at least 2 characters"),
 	emailAddress: z.string().email("Please enter a valid email address"),
+	role: z.enum(["admin", "distributor"]),
 });
 
 export default function CreateAccount() {
@@ -39,6 +41,7 @@ export default function CreateAccount() {
 			firstName: "",
 			lastName: "",
 			emailAddress: "",
+			role: "admin" as UserRole,
 		},
 	});
 
@@ -68,23 +71,10 @@ export default function CreateAccount() {
 					transition={{ duration: 0.5 }}
 					className="flex flex-col gap-6"
 				>
-					<div className="text-center mb-4">
-						<Link to="/" className="inline-block group">
-							<div className="flex justify-center mb-4">
-								<div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-									<FaUser className="h-6 w-6 text-primary" />
-								</div>
-							</div>
-							<h1 className="text-2xl font-bold text-foreground mb-2 group-hover:text-foreground/90">
-								Paxtel Telecom
-							</h1>
-						</Link>
-					</div>
-
 					<CardHeader className="space-y-1">
 						<CardTitle className="text-2xl text-center">Create Account</CardTitle>
 						<CardDescription className="text-center">
-							Register as a new agent for KYC and SIM card registration
+							Register as a new admin or distributor for KYC and SIM card registration
 						</CardDescription>
 					</CardHeader>
 

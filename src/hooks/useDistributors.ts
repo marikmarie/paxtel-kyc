@@ -1,11 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useRequest from "./useRequest";
 import { toast } from "sonner";
-import { useNavigate } from 'react-router-dom';
+import { SalesAgentsData, SubscriberDataDto } from '@/hooks/types';
+import { useNavigate } from "react-router-dom";
 
 export interface Distributor {
     id: number;
-    distributorId: string | null;
+    distributorId: number;
     msisdn: string;
     firstName: string;
     lastName: string;
@@ -61,10 +62,37 @@ export interface DistributorResponse {
     data: Distributor[];
 }
 
+export interface SalesAgentsSummary {
+    salesAgentsData: SalesAgentsData[];
+    totalAgentsThisMonth: number;
+    totalAgentsThisWeek: number;
+    totalAgentsToday: number;
+    totalSalesAgents: number;
+}
+
+export interface SubscribersSummary {
+    subscriberDto: SubscriberDataDto[];
+    totalMonthly: number;
+    totalWeekly: number;
+    totalDaily: number;
+    totalSubscribers: number;
+}
+
+export interface DistributorReportData {
+    salesAgentsSummary: SalesAgentsSummary;
+    subscribersSummary: SubscribersSummary;
+}
+
 export interface DistributorReportResponse {
     status: number;
     message: string;
-    data: any; // You may want to define a proper type for the report data
+    data: DistributorReportData;
+}
+
+export interface AgentPerformanceResponse {
+    status: number;
+    message: string;
+    data: DistributorReportData;
 }
 
 export const useDistributors = ( distributorId?: string ) => {
@@ -97,7 +125,23 @@ export const useDistributors = ( distributorId?: string ) => {
             const response = await request.get( `/distributors/report/${distributorId}` );
             return response.data;
         },
-        enabled: !!distributorId, // Only run the query if we have a distributorId
+        enabled: !!distributorId,
+    } );
+
+    const {
+        data: agentPerformance,
+        isLoading: isLoadingAgentPerformance,
+        refetch: refetchAgentPerformance,
+    } = useQuery<AgentPerformanceResponse>( {
+        queryKey: ["distributor-agent-performance", distributorId],
+        queryFn: async () => {
+            if ( !distributorId ) {
+                throw new Error( "Distributor ID is required" );
+            }
+            const response = await request.get( `/distributors/report/agent-perfomance/${distributorId}` );
+            return response.data;
+        },
+        enabled: !!distributorId,
     } );
 
     const { mutate: createDistributor, isPending: isCreatingDistributor } = useMutation<
@@ -153,7 +197,6 @@ export const useDistributors = ( distributorId?: string ) => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries( { queryKey: ["distributors"] } );
-            toast.success( "Distributor created successfully" );
             navigate( "/distributors" );
         },
         onError: ( error: any ) => {
@@ -178,18 +221,18 @@ export const useDistributors = ( distributorId?: string ) => {
 
     return {
         distributors,
-        distributor: distributors?.data?.find(
-            ( distributor ) => distributor.id === Number( distributorId )
-        ) || null,
         distributorReport,
+        agentPerformance,
         isLoadingDistributors,
         isLoadingDistributor: isLoadingDistributors,
         isLoadingReport,
+        isLoadingAgentPerformance,
         isCreatingDistributor,
         isTogglingStatus,
         createDistributor,
         refetchDistributors,
         refetchReport,
+        refetchAgentPerformance,
         toggleDistributorStatus,
         activateDistributor: ( id: number ) => toggleDistributorStatus( { id, action: 'activate' } ),
         deactivateDistributor: ( id: number ) => toggleDistributorStatus( { id, action: 'deactivate' } ),
