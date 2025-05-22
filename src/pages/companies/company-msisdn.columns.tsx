@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 
@@ -22,7 +23,11 @@ export const companyMsisdnColumns: ColumnDef<any>[] = [
 	{
 		accessorKey: "type",
 		header: "Type",
-		cell: ({ row }) => <Badge variant="outline">{row.original.type || "N/A"}</Badge>,
+		cell: ({ row }) => (
+			<Badge variant="secondary" className={cn("font-normal bg-secondary text-white")}>
+				{row.original.type || "N/A"}
+			</Badge>
+		),
 	},
 	{
 		accessorKey: "status",

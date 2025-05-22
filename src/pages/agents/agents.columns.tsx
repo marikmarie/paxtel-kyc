@@ -41,7 +41,7 @@ export const agentsColumns: ColumnDef<SalesAgentsData>[] = [
 		accessorKey: "status",
 		header: "Status",
 		cell: ({ row }) => (
-			<Badge variant="secondary" className={cn("font-normal")}>
+			<Badge variant="secondary" className={cn("font-normal bg-secondary text-white")}>
 				{row.getValue("status")}
 			</Badge>
 		),
