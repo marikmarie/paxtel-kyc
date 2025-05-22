@@ -70,6 +70,8 @@ export const useSubscribers = ( id?: number, phone?: string ) => {
     } );
 
     const filterSubscribers = useCallback(
+        // fromDate should be set to start of day and toDate to end of day before calling this function.
+        // This logic is inclusive of both endpoints.
         ( options: Partial<FilterOptions> ) => {
             if ( !allSubscribers?.data?.subscriberDataDto ) return;
 

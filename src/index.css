@@ -12,16 +12,16 @@
 		--popover-foreground: 240 10% 3.9%;
 
 		/* Updated Primary Color */
-		--primary: 336 83% 41%; /* #BC1057 (converted to HSL) */
+		--primary: 336 83% 41%;
 		--primary-foreground: 0 0% 100%;
 
 		/* Updated Secondary Color */
-		--secondary: 260 37% 45%; /* #64489D */
+		--secondary: 260 37% 45%;
 		--secondary-foreground: 0 0% 100%;
 
 		--muted: 240 4.8% 95.9%;
 		--muted-foreground: 240 3.8% 46.1%;
-		--accent: 260 37% 45%; /* using colorTwo again as accent */
+		--accent: 260 37% 45%;
 		--accent-foreground: 0 0% 100%;
 		--destructive: 0 84.2% 60.2%;
 		--destructive-foreground: 0 0% 98%;

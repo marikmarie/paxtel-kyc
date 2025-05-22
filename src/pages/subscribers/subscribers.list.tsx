@@ -39,6 +39,22 @@ const initialState: FilterState = {
 	status: [],
 };
 
+const formatDateForApi = (date: Date): string => {
+	return date.toISOString();
+};
+
+const getStartOfDay = (date: Date): Date => {
+	const newDate = new Date(date);
+	newDate.setHours(0, 0, 0, 0);
+	return newDate;
+};
+
+const getEndOfDay = (date: Date): Date => {
+	const newDate = new Date(date);
+	newDate.setHours(23, 59, 59, 999);
+	return newDate;
+};
+
 export default function SubscribersList() {
 	const { allSubscribers, isLoadingSubscribers } = useSubscribers();
 	const [searchQuery, setSearchQuery] = useState("");
@@ -70,11 +86,13 @@ export default function SubscribersList() {
 	};
 
 	const handleExport = () => {
+		// Use start/end of day for date range
+		const startDate = filters.date.fromDate ? getStartOfDay(filters.date.fromDate) : null;
+		const endDate = filters.date.toDate ? getEndOfDay(filters.date.toDate) : null;
+
 		const exportFilters = {
-			startDate: filters.date.fromDate
-				? filters.date.fromDate.toISOString().split("T")[0]
-				: null,
-			endDate: filters.date.toDate ? filters.date.toDate.toISOString().split("T")[0] : null,
+			startDate: startDate ? formatDateForApi(startDate) : null,
+			endDate: endDate ? formatDateForApi(endDate) : null,
 			AgentName: filters.agentName || null,
 			UserId: filters.agentId || filters.userId,
 			Nationality: filters.nationality || null,
@@ -124,21 +142,18 @@ export default function SubscribersList() {
 			if (!filters.date.fromDate && !filters.date.toDate) return true;
 
 			const subscriberDate = new Date(subscriber.createdAt);
+			const fromDate = filters.date.fromDate ? getStartOfDay(filters.date.fromDate) : null;
+			const toDate = filters.date.toDate ? getEndOfDay(filters.date.toDate) : null;
 
-			if (filters.date.fromDate && filters.date.toDate) {
-				return (
-					subscriberDate >= filters.date.fromDate && subscriberDate <= filters.date.toDate
-				);
+			if (fromDate && toDate) {
+				return subscriberDate >= fromDate && subscriberDate <= toDate;
 			}
-
-			if (filters.date.fromDate) {
-				return subscriberDate >= filters.date.fromDate;
+			if (fromDate) {
+				return subscriberDate >= fromDate;
 			}
-
-			if (filters.date.toDate) {
-				return subscriberDate <= filters.date.toDate;
+			if (toDate) {
+				return subscriberDate <= toDate;
 			}
-
 			return true;
 		};
 
