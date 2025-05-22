@@ -30,7 +30,7 @@ export default {
 					// foreground: 'hsl(var(--primary-foreground))',
 				},
 				secondary: {
-					DEFAULT: '#712D8B',
+					DEFAULT: '#007aff',
 					foreground: 'hsl(var(--secondary-foreground))',
 				},
 				destructive: {

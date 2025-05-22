@@ -16,12 +16,12 @@
 		/* --primary-foreground: 0 0% 100%; */
 
 		/* Updated Secondary Color */
-		--secondary: '#712D8B'
+		--secondary: '#007aff'
 		--secondary-foreground: 0 0% 100%;
 
 		--muted: 240 4.8% 95.9%;
 		--muted-foreground: 240 3.8% 46.1%;
-		--accent: '#712D8B'
+		--accent: '#007aff'
 		--accent-foreground: 0 0% 100%;
 		--destructive: 0 84.2% 60.2%;
 		--destructive-foreground: 0 0% 98%;
@@ -31,7 +31,7 @@
 		--radius: 0.5rem;
 
 		--chart-1: '"#EC2879';
-		--chart-2: '#712D8B'
+		--chart-2: '#007aff'
 		--chart-3: 197 37% 24%;
 		--chart-4: 43 74% 66%;
 		--chart-5: 27 87% 67%;
@@ -50,12 +50,12 @@
 		--primary-foreground: 0 0% 100%;
 
 		/* Updated Secondary Color (dark mode) */
-		--secondary: '#712D8B'
+		--secondary: '#007aff'
 		--secondary-foreground: 0 0% 100%;
 
 		--muted: 0 0% 15%;
 		--muted-foreground: 240 5% 64.9%;
-		--accent: '#712D8B'
+		--accent: '#007aff'
 		--accent-foreground: 0 0% 100%;
 		--destructive: 0 62.8% 30.6%;
 		--destructive-foreground: 0 85.7% 97.3%;
@@ -64,7 +64,7 @@
 		--ring: '"#EC2879';
 
 		--chart-1: '"#EC2879';
-		--chart-2: '#712D8B'
+		--chart-2: '#007aff'
 		--chart-3: 30 80% 55%;
 		--chart-4: 280 65% 60%;
 		--chart-5: 340 75% 55%;
