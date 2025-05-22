@@ -131,7 +131,7 @@ const SidebarProvider = React.forwardRef<
 							} as React.CSSProperties
 						}
 						className={cn(
-							"group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]] bg-primary text-primary-foreground",
+							"group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]] text-primary-foreground",
 							className
 						)}
 						ref={ref}

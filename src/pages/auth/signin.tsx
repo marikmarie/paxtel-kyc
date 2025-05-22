@@ -41,7 +41,7 @@ export default function Signin() {
 				>
 					<div className="text-center">
 						<Link to="#" className="inline-block">
-							<img src="/logo.png" alt="Paxtel Telecom" className="w-22 h-12" />
+							<img src="/logo-light.png" alt="Paxtel Telecom" className="w-22 h-12" />
 						</Link>
 					</div>
 

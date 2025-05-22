@@ -86,7 +86,7 @@ export function useDownloadReport() {
 	const downloadFiltered = useMutation({
 		mutationFn: (filterOptions: FilterOptions) => {
 			const params = buildFilterParams(filterOptions);
-			console.log("Download URL params:", params); // Debug log
+			console.log("Download URL params:", params);
 			return request.get(`/reports/filters?${params}`, DOWNLOAD_CONFIG);
 		},
 		onSuccess: handleDownloadSuccess,

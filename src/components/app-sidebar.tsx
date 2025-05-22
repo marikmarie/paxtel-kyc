@@ -74,10 +74,7 @@ export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) 
 	};
 
 	return (
-		<Sidebar
-			collapsible="icon"
-			className={cn("border-r bg-primary text-primary-foreground", className)}
-		>
+		<Sidebar collapsible="icon" className={cn("border-r text-white", className)}>
 			<SidebarContent>
 				<SidebarGroup>
 					<SidebarGroupLabel className="my-4">
