@@ -1,29 +1,29 @@
-import { Link, useParams } from "react-router-dom";
-import { useAgents } from "@/hooks/useAgents";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { BusinessLocation } from "@/types/agent.types";
-import {
-	MapPin,
-	User,
-	Briefcase,
-	Hash,
-	Phone,
-	Mail,
-	FileText,
-	Download,
-	Users,
-	TrendingUp,
-	DotSquareIcon,
-	CircleCheckIcon,
-} from "lucide-react";
-import { format } from "date-fns";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { ColumnDef } from "@tanstack/react-table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAgents } from "@/hooks/useAgents";
+import { BusinessLocation } from "@/types/agent.types";
 import { changeCase } from "@/utils/change-case";
 import { Viewer } from "@react-pdf-viewer/core";
+import { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
+import {
+	Briefcase,
+	CircleCheckIcon,
+	DotSquareIcon,
+	Download,
+	FileText,
+	Hash,
+	Mail,
+	MapPin,
+	Phone,
+	TrendingUp,
+	User,
+	Users,
+} from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 
 const subscriberColumns: ColumnDef<any>[] = [
 	{
@@ -88,9 +88,7 @@ export default function AgentDetailsPage() {
 		isLoadingAgentPerformance,
 	} = useAgents(Number(id));
 
-	console.log(agentPerformance);
-
-	const { agentFiles, isLoadingFiles } = useAgents(Number(id), agent?.result[0]?.msisdn || "");
+	const { agentFiles, isLoadingFiles } = useAgents(Number(id), agent?.msisdn || "");
 
 	if (isLoadingAgent) {
 		return (
@@ -102,7 +100,7 @@ export default function AgentDetailsPage() {
 		);
 	}
 
-	if (!agent || !agent.result.length) {
+	if (!agent) {
 		return (
 			<div className="flex items-center justify-center h-64">
 				<div className="">
@@ -113,7 +111,7 @@ export default function AgentDetailsPage() {
 		);
 	}
 
-	const details = agent.result.length > 0 ? agent.result[0] : null;
+	const details = agent ? agent : null;
 	const businessLocation =
 		details &&
 		details?.businessLocation &&
@@ -145,8 +143,6 @@ export default function AgentDetailsPage() {
 				return fileType;
 		}
 	}
-
-	console.log("agetn files:", agentFiles?.data);
 
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">

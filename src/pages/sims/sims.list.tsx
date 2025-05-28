@@ -1,14 +1,14 @@
-import { useState } from "react";
-import { Search, Smartphone, CheckCircle, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
-import { simColumns } from "@/pages/sims/sims.columns";
-import { useSimInformation, useMsisdnReport } from "@/hooks/useSims";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useMsisdnReport, useSimInformation } from "@/hooks/useSims";
 import { msisdnReportColumns } from "@/pages/companies/company-msisdn.columns";
+import { simColumns } from "@/pages/sims/sims.columns";
+import { CheckCircle, Loader2, Search, Smartphone } from "lucide-react";
+import { useState } from "react";
 
 export default function SimsList() {
 	const { sims, isLoadingAllSims } = useSimInformation();
@@ -30,7 +30,7 @@ export default function SimsList() {
 	});
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">SIM Cards</h1>
@@ -124,55 +124,53 @@ export default function SimsList() {
 				</TabsContent>
 
 				<TabsContent value="msisdn">
-					<Card>
-						<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-							<CardTitle className="text-sm font-medium">MSISDN Report</CardTitle>
-						</CardHeader>
-						<CardContent>
-							{isLoadingMsisdnReport ? (
-								<Loader2 className="h-12 w-12 mx-auto text-gray-300" />
-							) : msisdnReport && msisdnReport.data.totalNumbers.length > 0 ? (
-								<>
-									<DataTable
-										data={msisdnReport.data.totalNumbers}
-										columns={msisdnReportColumns}
-										isLoading={isLoadingMsisdnReport}
-									/>
-									<div className="flex justify-between items-center mt-4">
-										<Button
-											disabled={pageNumber === 1}
-											onClick={() => setPagination(pageNumber - 1, pageSize)}
-										>
-											Previous
-										</Button>
-										<span>
-											Page {pageNumber} of{" "}
-											{Math.ceil(msisdnReport.data.totalCount / pageSize)}
-										</span>
-										<Button
-											disabled={
-												pageNumber >=
-												Math.ceil(msisdnReport.data.totalCount / pageSize)
-											}
-											onClick={() => setPagination(pageNumber + 1, pageSize)}
-										>
-											Next
-										</Button>
-									</div>
-								</>
-							) : (
-								<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-									<Smartphone className="h-12 w-12 mx-auto text-gray-300" />
-									<h3 className="mt-4 text-lg font-medium text-gray-900">
-										No MSISDN report data found
-									</h3>
-									<p className="mt-2 text-sm text-gray-500">
-										No report data available.
-									</p>
+					<CardHeader className="flex flex-row items-center justify-between">
+						<CardTitle className="text-sm font-medium">MSISDN Report</CardTitle>
+					</CardHeader>
+					<CardContent>
+						{isLoadingMsisdnReport ? (
+							<Loader2 className="h-12 w-12 mx-auto text-gray-300" />
+						) : msisdnReport && msisdnReport.data.totalNumbers.length > 0 ? (
+							<>
+								<DataTable
+									data={msisdnReport.data.totalNumbers}
+									columns={msisdnReportColumns}
+									isLoading={isLoadingMsisdnReport}
+								/>
+								<div className="flex justify-between items-center mt-4">
+									<Button
+										disabled={pageNumber === 1}
+										onClick={() => setPagination(pageNumber - 1, pageSize)}
+									>
+										Previous
+									</Button>
+									<span>
+										Page {pageNumber} of{" "}
+										{Math.ceil(msisdnReport.data.totalCount / pageSize)}
+									</span>
+									<Button
+										disabled={
+											pageNumber >=
+											Math.ceil(msisdnReport.data.totalCount / pageSize)
+										}
+										onClick={() => setPagination(pageNumber + 1, pageSize)}
+									>
+										Next
+									</Button>
 								</div>
-							)}
-						</CardContent>
-					</Card>
+							</>
+						) : (
+							<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
+								<Smartphone className="h-12 w-12 mx-auto text-gray-300" />
+								<h3 className="mt-4 text-lg font-medium text-gray-900">
+									No MSISDN report data found
+								</h3>
+								<p className="mt-2 text-sm text-gray-500">
+									No report data available.
+								</p>
+							</div>
+						)}
+					</CardContent>
 				</TabsContent>
 			</Tabs>
 		</div>

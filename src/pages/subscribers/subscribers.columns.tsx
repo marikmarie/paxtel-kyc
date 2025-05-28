@@ -1,8 +1,8 @@
-import { ColumnDef } from "@tanstack/react-table";
 import { SubscriberDataDto } from "@/hooks/types";
-import { Link } from "react-router-dom";
-import { format_date } from "@/utils/date";
 import { changeCase } from "@/utils/change-case";
+import { format_date } from "@/utils/date";
+import { ColumnDef } from "@tanstack/react-table";
+import { Link } from "react-router-dom";
 
 export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 	{
@@ -35,11 +35,11 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		},
 	},
 	{
-		accessorKey: "idIssuingDate",
-		header: "Id Issuing date",
+		accessorKey: "handlerFirstName",
+		header: "Handler",
 		cell: ({ row }) => {
-			const idIssuingDate = row.original.idIssuingDate;
-			return <span>{idIssuingDate ? format_date(idIssuingDate) : "N/A"}</span>;
+			const handler = row.original.handlerFirstName + " " + row.original.handlerLastName;
+			return <span>{handler && !handler.includes("null") ? handler : "N/A"}</span>;
 		},
 	},
 	{
