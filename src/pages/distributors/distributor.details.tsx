@@ -1,14 +1,17 @@
-import { useParams, Link } from "react-router-dom";
-import { useDistributors } from "@/hooks/useDistributors";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, CheckCircle, XCircle, Users, UserCheck } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useState } from "react";
-import { agentsColumns } from "@/pages/agents/agents.columns";
-import { DataTable } from "@/components/ui/data-table";
-import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useDistributors } from "@/hooks/useDistributors";
+import { useHandlerInformation } from "@/hooks/useHandlers";
+import { agentsColumns } from "@/pages/agents/agents.columns";
+import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
+import { format } from "date-fns";
+import { ArrowLeft, CheckCircle, Mail, Phone, User, UserCheck, Users, XCircle } from "lucide-react";
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 export default function DistributorDetails() {
@@ -21,6 +24,10 @@ export default function DistributorDetails() {
 		toggleDistributorStatus,
 		isTogglingStatus,
 	} = useDistributors(id);
+
+	const { isLoadingHandler, handlers } = useHandlerInformation(id, {
+		distributorId: Number(id),
+	});
 	const [activeTab, setActiveTab] = useState("agents");
 
 	if (isLoadingDistributor) {
@@ -71,6 +78,20 @@ export default function DistributorDetails() {
 				</Button>
 			</div>
 		);
+	}
+
+	function getStatusColor(status: string) {
+		switch (status.toLowerCase()) {
+			case "active":
+				return "bg-green-100 text-green-800";
+			case "pending":
+				return "bg-yellow-100 text-yellow-800";
+			case "inactive":
+			case "deactivated":
+				return "bg-red-100 text-red-800";
+			default:
+				return "bg-gray-100 text-gray-800";
+		}
 	}
 
 	return (
@@ -207,9 +228,86 @@ export default function DistributorDetails() {
 				</Card>
 			</div>
 
+			<Card>
+				<CardHeader className="pb-2">
+					<CardTitle className="text-lg font-medium flex items-center">
+						<Users className="w-5 h-5 mr-2 text-blue-500" />
+						Handlers List
+					</CardTitle>
+				</CardHeader>
+				<CardContent>
+					{isLoadingHandler ? (
+						<div className="space-y-4">
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+						</div>
+					) : handlers?.data && handlers.data.length > 0 ? (
+						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+							{handlers.data.map((handler) => (
+								<Card key={handler.id} className="overflow-hidden border-gray-200">
+									<div className="bg-gray-50 px-4 py-2 border-b">
+										<h3 className="font-medium flex items-center">
+											<User className="w-4 h-4 mr-2 text-gray-500" />
+											{handler.firstName} {handler.lastName}
+										</h3>
+									</div>
+									<CardContent className="p-4 space-y-2">
+										<div className="flex items-center text-sm">
+											<Mail className="w-4 h-4 mr-2 text-gray-500" />
+											<span>{handler.emailAddress}</span>
+										</div>
+										<div className="flex items-center text-sm">
+											<Phone className="w-4 h-4 mr-2 text-gray-500" />
+											<span>{handler.msisdn}</span>
+										</div>
+										<div className="flex items-center justify-between">
+											<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">
+												{handler.role}
+											</span>
+											<Badge
+												className={`${getStatusColor(
+													handler.status
+												)} text-xs`}
+											>
+												{handler.status}
+											</Badge>
+										</div>
+										<div className="text-xs text-gray-500">
+											Created:{" "}
+											{handler.createdAt
+												? format(new Date(handler.createdAt), "MMM d, yyyy")
+												: "N/A"}
+										</div>
+										<Button
+											variant="outline"
+											size="sm"
+											className="w-full mt-2"
+											asChild
+										>
+											<Link to={`/handlers/${handler.id}`}>View Details</Link>
+										</Button>
+									</CardContent>
+								</Card>
+							))}
+						</div>
+					) : (
+						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
+							<Users className="h-12 w-12 mx-auto text-gray-300" />
+							<h3 className="mt-4 text-lg font-medium text-gray-900">
+								No handlers found
+							</h3>
+							<p className="mt-2 text-sm text-gray-500">
+								This distributor doesn't have any handlers assigned yet.
+							</p>
+						</div>
+					)}
+				</CardContent>
+			</Card>
+
 			{/* Tables */}
 			<Tabs defaultValue="agents" value={activeTab} onValueChange={setActiveTab}>
-				<TabsList className="grid w-full grid-cols-2">
+				<TabsList>
 					<TabsTrigger value="agents">Sales Agents</TabsTrigger>
 					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
 				</TabsList>

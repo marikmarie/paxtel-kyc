@@ -99,27 +99,11 @@ export default function SimsList() {
 							</div>
 						</div>
 
-						{isLoadingAllSims ? (
-							<Loader2 className="h-12 w-12 mx-auto text-gray-300" />
-						) : filteredSims && filteredSims.length > 0 ? (
-							<DataTable
-								data={filteredSims}
-								columns={simColumns}
-								isLoading={isLoadingAllSims}
-							/>
-						) : (
-							<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-								<Smartphone className="h-12 w-12 mx-auto text-gray-300" />
-								<h3 className="mt-4 text-lg font-medium text-gray-900">
-									No SIM cards found
-								</h3>
-								<p className="mt-2 text-sm text-gray-500">
-									{searchQuery
-										? "Try adjusting your search or filter criteria."
-										: "Start by adding a new SIM card."}
-								</p>
-							</div>
-						)}
+						<DataTable
+							data={filteredSims || []}
+							columns={simColumns}
+							isLoading={isLoadingAllSims}
+						/>
 					</div>
 				</TabsContent>
 

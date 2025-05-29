@@ -4,10 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAgents } from "@/hooks/useAgents";
+import { useHandlerInformation } from "@/hooks/useHandlers";
 import { BusinessLocation } from "@/types/agent.types";
-import { changeCase } from "@/utils/change-case";
 import { Viewer } from "@react-pdf-viewer/core";
-import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import {
 	Briefcase,
@@ -24,58 +23,7 @@ import {
 	Users,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-
-const subscriberColumns: ColumnDef<any>[] = [
-	{
-		accessorKey: "subscriberMsisdn",
-		header: "Phone Number",
-		cell: ({ row }) => {
-			console.log(row.original);
-			return (
-				<Link
-					to={`/subscribers/${row.original.id}`}
-					className="text-primary hover:underline"
-				>
-					{row.original.subscriberMsisdn}
-				</Link>
-			);
-		},
-	},
-	{
-		accessorKey: "nationality",
-		header: "Nationality",
-		cell: ({ row }) => changeCase(row.original.nationality, "upper"),
-	},
-	{
-		accessorKey: "agentFirstName",
-		header: "Agent",
-		cell: ({ row }) => {
-			return (
-				<>
-					{row.original.agentFirstName} {row.original.agentLastName}
-				</>
-			);
-		},
-	},
-	{
-		accessorKey: "idType",
-		header: "ID Type",
-		cell: ({ row }) => changeCase(row.original.idType, "upper"),
-	},
-	{
-		accessorKey: "status",
-		header: "Status",
-		cell: ({ row }) => changeCase(row.original.status, "split"),
-	},
-	{
-		accessorKey: "createdAt",
-		header: "Registered On",
-		cell: ({ row }) => {
-			const date = row.getValue("createdAt") as string;
-			return format(new Date(date), "MMM d, yyyy");
-		},
-	},
-];
+import { subscriberColumns } from "./cols";
 
 export default function AgentDetailsPage() {
 	const { id } = useParams<{ id: string }>();
@@ -89,6 +37,10 @@ export default function AgentDetailsPage() {
 	} = useAgents(Number(id));
 
 	const { agentFiles, isLoadingFiles } = useAgents(Number(id), agent?.msisdn || "");
+
+	const { handlers, isLoadingHandler } = useHandlerInformation(id, {
+		agentId: Number(id),
+	});
 
 	if (isLoadingAgent) {
 		return (
@@ -151,22 +103,25 @@ export default function AgentDetailsPage() {
 					{details?.firstName} {details?.lastName}
 				</h1>
 				<div className="flex gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						className="flex items-center"
-						onClick={() => activateAgent(Number(id))}
-					>
-						<CircleCheckIcon className="w-4 h-4 mr-2" /> Activate
-					</Button>
-					<Button
-						variant="destructive"
-						size="sm"
-						className="flex items-center"
-						onClick={() => deactivateAgent(Number(id))}
-					>
-						<DotSquareIcon className="w-4 h-4 mr-2" /> Deactivate
-					</Button>
+					{agent.status === "INACTIVE" ? (
+						<Button
+							variant="outline"
+							size="sm"
+							className="flex items-center"
+							onClick={() => activateAgent(Number(id))}
+						>
+							<CircleCheckIcon className="w-4 h-4 mr-2" /> Activate
+						</Button>
+					) : (
+						<Button
+							variant="destructive"
+							size="sm"
+							className="flex items-center"
+							onClick={() => deactivateAgent(Number(id))}
+						>
+							<DotSquareIcon className="w-4 h-4 mr-2" /> Deactivate
+						</Button>
+					)}
 				</div>
 			</div>
 
@@ -393,20 +348,27 @@ export default function AgentDetailsPage() {
 				</CardContent>
 			</Card>
 
-			{details?.handlers && details?.handlers.length > 0 && (
-				<Card>
-					<CardHeader className="pb-2">
-						<CardTitle className="text-lg font-medium flex items-center">
-							<User className="w-5 h-5 mr-2 text-blue-500" />
-							Handlers ({details?.handlers.length})
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-							{details?.handlers.map((handler, index) => (
-								<Card key={index} className="overflow-hidden border-gray-200">
+			<Card>
+				<CardHeader className="pb-2">
+					<CardTitle className="text-lg font-medium flex items-center">
+						<Users className="w-5 h-5 mr-2 text-blue-500" />
+						Handlers List
+					</CardTitle>
+				</CardHeader>
+				<CardContent>
+					{isLoadingHandler ? (
+						<div className="space-y-4">
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+							<Skeleton className="h-12 w-full" />
+						</div>
+					) : handlers?.data && handlers.data.length > 0 ? (
+						<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+							{handlers.data.map((handler) => (
+								<Card key={handler.id} className="overflow-hidden border-gray-200">
 									<div className="bg-gray-50 px-4 py-2 border-b">
 										<h3 className="font-medium flex items-center">
+											<User className="w-4 h-4 mr-2 text-gray-500" />
 											{handler.firstName} {handler.lastName}
 										</h3>
 									</div>
@@ -414,6 +376,10 @@ export default function AgentDetailsPage() {
 										<div className="flex items-center text-sm">
 											<Mail className="w-4 h-4 mr-2 text-gray-500" />
 											<span>{handler.emailAddress}</span>
+										</div>
+										<div className="flex items-center text-sm">
+											<Phone className="w-4 h-4 mr-2 text-gray-500" />
+											<span>{handler.msisdn}</span>
 										</div>
 										<div className="flex items-center justify-between">
 											<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">
@@ -433,13 +399,32 @@ export default function AgentDetailsPage() {
 												? format(new Date(handler.createdAt), "MMM d, yyyy")
 												: "N/A"}
 										</div>
+										<Button
+											variant="outline"
+											size="sm"
+											className="w-full mt-2"
+											asChild
+										>
+											<Link to={`/handlers/${handler.id}`}>View Details</Link>
+										</Button>
 									</CardContent>
 								</Card>
 							))}
 						</div>
-					</CardContent>
-				</Card>
-			)}
+					) : (
+						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
+							<Users className="h-12 w-12 mx-auto text-gray-300" />
+							<h3 className="mt-4 text-lg font-medium text-gray-900">
+								No handlers found
+							</h3>
+							<p className="mt-2 text-sm text-gray-500">
+								This agent doesn't have any handlers assigned yet.
+							</p>
+						</div>
+					)}
+				</CardContent>
+			</Card>
+
 			<Card>
 				<CardHeader className="pb-2">
 					<CardTitle className="text-lg font-medium flex items-center">

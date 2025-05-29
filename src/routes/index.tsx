@@ -1,29 +1,30 @@
-import { createBrowserRouter } from "react-router-dom";
-import { AppLayout } from "@/components/layout/AppLayout";
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import Signin from "@/pages/auth/signin";
-import Dashboard from "@/pages/dashboard";
-import SubscribersList from "@/pages/subscribers/subscribers.list";
-import SubscriberDetails from "@/pages/subscribers/subscribers.details";
-import CompaniesList from "@/pages/companies/companies.list";
-import CompanyDetails from "@/pages/companies/companies.details";
-import AddCompanyForm from "@/pages/companies/company.new";
-import DistributorsList from "@/pages/distributors/distributors.list";
-import DistributorDetails from "@/pages/distributors/distributor.details";
-import AddDistributorForm from "@/pages/distributors/distributor.new";
-import AgentsList from "@/pages/agents/agents.list";
-import AgentDetails from "@/pages/agents/agents.details";
-import AddAgentForm from "@/pages/agents/agents.new";
-import AdminsList from "@/pages/admins/admins.list";
+import { AppLayout } from "@/components/layout/AppLayout";
 import AdminDetails from "@/pages/admins/admin.details";
 import AddAdminForm from "@/pages/admins/admin.new";
-import SimsList from "@/pages/sims/sims.list";
-import RepresentativeForm from "@/pages/companies/representative.form";
-import EditCompanyForm from "@/pages/companies/company.edit";
+import AdminsList from "@/pages/admins/admins.list";
+import AgentDetails from "@/pages/agents/agents.details";
+import AgentsList from "@/pages/agents/agents.list";
+import AddAgentForm from "@/pages/agents/agents.new";
 import Signup from "@/pages/auth/Signup";
-import Otp from "@/pages/auth/otp";
 import CreatePassword from "@/pages/auth/createpassword";
+import Otp from "@/pages/auth/otp";
+import Signin from "@/pages/auth/signin";
+import CompanyDetails from "@/pages/companies/companies.details";
+import CompaniesList from "@/pages/companies/companies.list";
+import EditCompanyForm from "@/pages/companies/company.edit";
+import AddCompanyForm from "@/pages/companies/company.new";
+import RepresentativeForm from "@/pages/companies/representative.form";
+import Dashboard from "@/pages/dashboard";
+import DistributorDetails from "@/pages/distributors/distributor.details";
+import AddDistributorForm from "@/pages/distributors/distributor.new";
+import DistributorsList from "@/pages/distributors/distributors.list";
 import DownloadPage from "@/pages/download/download";
+import HandlerDetailsPage from "@/pages/handlers/handler.details";
+import SimsList from "@/pages/sims/sims.list";
+import SubscriberDetails from "@/pages/subscribers/subscribers.details";
+import SubscribersList from "@/pages/subscribers/subscribers.list";
+import { createBrowserRouter } from "react-router-dom";
 
 export const router = createBrowserRouter([
 	{
@@ -132,6 +133,15 @@ export const router = createBrowserRouter([
 					{
 						index: true,
 						element: <SimsList />,
+					},
+				],
+			},
+			{
+				path: "handlers",
+				children: [
+					{
+						path: ":id",
+						element: <HandlerDetailsPage />,
 					},
 				],
 			},

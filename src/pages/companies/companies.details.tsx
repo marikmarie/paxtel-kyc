@@ -1,29 +1,29 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { useCompanies } from "@/hooks/useCompanies";
-import { format } from "date-fns";
-import {
-	Building2,
-	Phone,
-	Mail,
-	Globe,
-	FileText,
-	MapPin,
-	Calendar,
-	User,
-	Briefcase,
-	BarChart3,
-	Edit,
-	Download,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { companyMsisdnColumns } from "./company-msisdn.columns";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCompanies } from "@/hooks/useCompanies";
 import { Viewer } from "@react-pdf-viewer/core";
+import { format } from "date-fns";
+import {
+	BarChart3,
+	Briefcase,
+	Building2,
+	Calendar,
+	Download,
+	Edit,
+	FileText,
+	Globe,
+	Mail,
+	MapPin,
+	Phone,
+	User,
+} from "lucide-react";
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { companyMsisdnColumns } from "./company-msisdn.columns";
 
 export default function CompanyDetails() {
 	const { id } = useParams<{ id: string }>();
@@ -131,7 +131,7 @@ export default function CompanyDetails() {
 			</div>
 
 			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-				<TabsList className="grid w-full grid-cols-3">
+				<TabsList>
 					<TabsTrigger value="overview">Company Overview</TabsTrigger>
 					<TabsTrigger value="numbers">Company Numbers</TabsTrigger>
 					<TabsTrigger value="documents">Documents</TabsTrigger>
