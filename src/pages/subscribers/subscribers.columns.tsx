@@ -43,12 +43,9 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		},
 	},
 	{
-		accessorKey: "idExpiryDate",
-		header: "Id Expiry date",
-		cell: ({ row }) => {
-			const idExpiryDate = row.original.idExpiryDate;
-			return <span>{idExpiryDate ? format_date(idExpiryDate) : "N/A"}</span>;
-		},
+		accessorKey: "distributorId",
+		header: "Distributor Id",
+		cell: ({ row }) => row.original.distributorId || "N/A",
 	},
 	{
 		accessorKey: "agentNumber",
