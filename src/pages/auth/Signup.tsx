@@ -1,12 +1,6 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { toast } from "sonner";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { UserRole } from "@/app/slices/auth";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Form,
 	FormControl,
@@ -15,11 +9,17 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import { motion } from "framer-motion";
-import { FaSpinner } from "react-icons/fa";
-import { Phone, Mail, User } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import useRequest from "@/hooks/useRequest";
-import { UserRole } from "@/app/slices/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "framer-motion";
+import { Mail, Phone, User } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { FaSpinner } from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { z } from "zod";
 
 const formSchema = z.object({
 	msisdn: z.string().min(10, "Phone number must be at least 10 digits"),
@@ -49,7 +49,7 @@ export default function CreateAccount() {
 		setIsLoading(true);
 		try {
 			await request.post("/api/accounts", form.getValues());
-			navigate("/create-password");
+			navigate("/password");
 		} catch (error) {
 			toast.error("Error creating account", {
 				// @ts-ignore
