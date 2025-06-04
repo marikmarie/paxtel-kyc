@@ -1,21 +1,47 @@
-import * as React from "react";
+import { RootState } from "@/app/store";
+import { NavUser } from "@/components/nav-user";
 import {
 	Sidebar,
 	SidebarContent,
 	SidebarFooter,
-	SidebarMenu,
 	SidebarGroup,
 	SidebarGroupLabel,
-	SidebarRail,
+	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
+	SidebarRail,
+	useSidebar,
 } from "@/components/ui/sidebar";
-import { Ticket, List, KanbanSquare, Users, Building, IdCard, Network } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { NavUser } from "@/components/nav-user";
+import {
+	Building,
+	IdCard,
+	KanbanSquare,
+	List,
+	Network,
+	PanelLeft,
+	Ticket,
+	Users,
+} from "lucide-react";
+import * as React from "react";
 import { useSelector } from "react-redux";
-import { RootState } from "@/app/store";
 import { NavLink, useLocation } from "react-router-dom";
+import { Button } from "./ui/button";
+
+export function MobileSidebarToggle() {
+	const { setOpenMobile } = useSidebar();
+
+	return (
+		<Button
+			size="icon"
+			className="fixed left-4 top-4 z-50 md:hidden"
+			onClick={() => setOpenMobile(true)}
+		>
+			<PanelLeft className="h-5 w-5" />
+			<span className="sr-only">Open Sidebar</span>
+		</Button>
+	);
+}
 
 export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) {
 	const user = useSelector((state: RootState) => state.auth.user);

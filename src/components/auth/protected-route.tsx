@@ -14,9 +14,9 @@ export function ProtectedRoute({ children, requiredPermissions = [] }: Protected
 	const token = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
 
-	if (!token) {
-		return <Navigate to="/signin" state={{ from: location }} replace />;
-	}
+	// if (!token) {
+	// 	return <Navigate to="/signin" state={{ from: location }} replace />;
+	// }
 
 	const hasPermission =
 		requiredPermissions.length === 0 ||
