@@ -1,32 +1,18 @@
-import { useState } from "react";
-import { Search, Users, Download, X } from "lucide-react";
-import { DataTable } from "@/components/ui/data-table";
+import { FilterControls } from "@/components/FilterControls";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAgents } from "@/hooks/useAgents";
+import { useDownloadReport } from "@/hooks/useReportDownload";
 import { useSubscribers } from "@/hooks/useSubscribers";
 import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-	getUniqueAgentNames,
-	getUniqueNationalities,
-	ID_TYPE_OPTIONS,
-	SEX_OPTIONS,
-	REGISTRATION_TYPES,
-} from "@/utils/filter-utils";
 import { FilterState } from "@/types/filter";
-import { useAgents } from "@/hooks/useAgents";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { useDownloadReport } from "@/hooks/useReportDownload";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
+import { getUniqueAgentNames, getUniqueNationalities } from "@/utils/filter-utils";
+import { Download, Search, Users, X } from "lucide-react";
+import { useState } from "react";
 
 const initialState: FilterState = {
 	date: { fromDate: null, toDate: null },
@@ -277,196 +263,15 @@ export default function SubscribersList() {
 					)}
 				</div>
 
-				{activeFilterCount > 0 && (
-					<div className="flex flex-wrap gap-2 mb-4">
-						{filters.date.fromDate && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								From: {filters.date.fromDate.toLocaleDateString()}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => handleDateChange("fromDate")(undefined)}
-								/>
-							</Badge>
-						)}
-						{filters.date.toDate && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								To: {filters.date.toDate.toLocaleDateString()}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => handleDateChange("toDate")(undefined)}
-								/>
-							</Badge>
-						)}
-						{filters.agentName && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								Agent: {filters.agentName}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => {
-										handleStateChange("agentName", "");
-										handleStateChange("agentId", "");
-									}}
-								/>
-							</Badge>
-						)}
-						{filters.nationality && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								Nationality: {filters.nationality}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => handleStateChange("nationality", "")}
-								/>
-							</Badge>
-						)}
-						{filters.sex && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								Sex: {filters.sex === "F" ? "Female" : "Male"}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => handleStateChange("sex", null)}
-								/>
-							</Badge>
-						)}
-						{filters.idType && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								ID Type: {filters.idType}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => handleStateChange("idType", null)}
-								/>
-							</Badge>
-						)}
-						{filters.status.length > 0 && (
-							<Badge variant="secondary" className="flex items-center gap-1">
-								Type: {filters.status[0]}
-								<X
-									className="h-3 w-3 cursor-pointer"
-									onClick={() => handleStateChange("status", [])}
-								/>
-							</Badge>
-						)}
-					</div>
-				)}
-
 				{isFilterExpanded && (
 					<div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-						<div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-							<div className="space-y-2 flex flex-col">
-								<Label>From Date</Label>
-								<DatePicker
-									date={filters.date.fromDate || undefined}
-									onSelect={handleDateChange("fromDate")}
-								/>
-							</div>
-
-							<div className="space-y-2 flex flex-col">
-								<Label>To Date</Label>
-								<DatePicker
-									date={filters.date.toDate || undefined}
-									onSelect={handleDateChange("toDate")}
-								/>
-							</div>
-
-							<div className="space-y-2 flex flex-col">
-								<Label>Agent</Label>
-								<Select value={filters.agentName} onValueChange={handleAgentChange}>
-									<SelectTrigger>
-										<SelectValue placeholder="Select agent" />
-									</SelectTrigger>
-									<SelectContent>
-										{agentNames.map((agent) => (
-											<SelectItem key={agent.id} value={agent.value}>
-												{agent.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-
-							<div className="space-y-2 flex flex-col">
-								<Label>Nationality</Label>
-								<Select
-									value={filters.nationality}
-									onValueChange={(value) =>
-										handleStateChange("nationality", value)
-									}
-								>
-									<SelectTrigger>
-										<SelectValue placeholder="Select nationality" />
-									</SelectTrigger>
-									<SelectContent>
-										{nationalities.map((nationality) => (
-											<SelectItem key={nationality} value={nationality}>
-												{nationality}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-
-							<div className="space-y-2 flex flex-col">
-								<Label>Sex</Label>
-								<Select
-									value={filters.sex || ""}
-									onValueChange={(value) =>
-										handleStateChange("sex", value || null)
-									}
-								>
-									<SelectTrigger>
-										<SelectValue placeholder="Select sex" />
-									</SelectTrigger>
-									<SelectContent>
-										{SEX_OPTIONS.map((option) => (
-											<SelectItem key={option.value} value={option.value}>
-												{option.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-
-							<div className="space-y-2 flex flex-col">
-								<Label>ID Type</Label>
-								<Select
-									value={filters.idType || ""}
-									onValueChange={(value) =>
-										handleStateChange("idType", value || null)
-									}
-								>
-									<SelectTrigger>
-										<SelectValue placeholder="Select ID type" />
-									</SelectTrigger>
-									<SelectContent>
-										{ID_TYPE_OPTIONS.map((option) => (
-											<SelectItem key={option.value} value={option.value}>
-												{option.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-
-							<div className="space-y-2 flex flex-col">
-								<Label>Registration Type</Label>
-								<Select
-									value={filters.status[0] || ""}
-									onValueChange={(value) =>
-										handleStateChange("status", value ? [value] : [])
-									}
-								>
-									<SelectTrigger>
-										<SelectValue placeholder="Select registration type" />
-									</SelectTrigger>
-									<SelectContent>
-										{REGISTRATION_TYPES.map((type) => (
-											<SelectItem key={type} value={type}>
-												{type}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-						</div>
+						<FilterControls
+							state={filters}
+							onChange={handleStateChange}
+							agentNames={agentNames}
+							nationalities={nationalities}
+							onReset={resetFilters}
+						/>
 					</div>
 				)}
 

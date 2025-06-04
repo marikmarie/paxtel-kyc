@@ -1,10 +1,5 @@
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
-import { useAgents } from "@/hooks/useAgents";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FileUpload } from "@/components/ui/file-upload";
 import {
 	Form,
 	FormControl,
@@ -13,10 +8,7 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import { FileUpload } from "@/components/ui/file-upload";
-import { Phone } from "lucide-react";
-import { z } from "zod";
-import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -24,6 +16,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { useAgents } from "@/hooks/useAgents";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Phone } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { z } from "zod";
 
 const agentFormSchema = z.object({
 	FirstName: z.string().min(1, "First name is required"),
@@ -93,53 +92,210 @@ export default function AddNewAgent() {
 	};
 
 	return (
-		<div className="space-y-6 p-6">
-			<Card>
-				<CardHeader>
-					<CardTitle>Register New Agent</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<Form {...form}>
-						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-								<FormField
-									control={form.control}
-									name="FirstName"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>First Name</FormLabel>
-											<FormControl>
-												<Input placeholder="Enter first name" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
+		<div className="space-y-6">
+			<div>
+				<h1 className="text-2xl font-bold">Register New Agent</h1>
+				<Form {...form}>
+					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+							<FormField
+								control={form.control}
+								name="FirstName"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>First Name</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter first name" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-								<FormField
-									control={form.control}
-									name="LastName"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Last Name</FormLabel>
-											<FormControl>
-												<Input placeholder="Enter last name" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
+							<FormField
+								control={form.control}
+								name="LastName"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Last Name</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter last name" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 
-								<FormField
-									control={form.control}
-									name="BusinessName"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Business Name</FormLabel>
-											<FormControl>
+							<FormField
+								control={form.control}
+								name="BusinessName"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Business Name</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter business name" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="TinNumber"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>TIN Number</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter TIN number" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="MSISDN"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Phone Number</FormLabel>
+										<FormControl>
+											<div className="relative">
+												<Phone className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
 												<Input
-													placeholder="Enter business name"
+													placeholder="Enter phone number"
+													className="pl-8"
 													{...field}
+												/>
+											</div>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="EmailAddress"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Email Address</FormLabel>
+										<FormControl>
+											<Input
+												type="email"
+												placeholder="Enter email address"
+												{...field}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="nin"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>National ID Number</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter NIN" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="District"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>District</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter district" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="Parish"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Parish</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter parish" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="Village"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Village</FormLabel>
+										<FormControl>
+											<Input placeholder="Enter village" {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+
+							<FormField
+								control={form.control}
+								name="Role"
+								render={({ field }) => (
+									<FormItem>
+										<Select
+											onValueChange={field.onChange}
+											value={field.value}
+											defaultValue={field.value}
+										>
+											<FormControl>
+												<SelectTrigger>
+													<SelectValue placeholder="Select agent type" />
+												</SelectTrigger>
+											</FormControl>
+											<SelectContent>
+												<SelectItem value="SUPERAGENT">
+													Super Agent
+												</SelectItem>
+												<SelectItem value="SALESAGENT">
+													Sales Agent
+												</SelectItem>
+											</SelectContent>
+										</Select>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+
+						<div className="space-y-4">
+							<h3 className="text-lg font-medium">Upload Documents</h3>
+
+							<div className="grid gap-4 md:grid-cols-3">
+								<FormField
+									control={form.control}
+									name="tradingLicense"
+									render={({ field: { value, onChange, ...field } }) => (
+										<FormItem>
+											<FormLabel>Trading License</FormLabel>
+											<FormControl>
+												<FileUpload
+													{...field}
+													value={value}
+													onChange={(file) => onChange(file || undefined)}
+													accept=".pdf,.doc,.docx"
+													maxSize={5 * 1024 * 1024}
 												/>
 											</FormControl>
 											<FormMessage />
@@ -149,50 +305,17 @@ export default function AddNewAgent() {
 
 								<FormField
 									control={form.control}
-									name="TinNumber"
-									render={({ field }) => (
+									name="lcLetter"
+									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
-											<FormLabel>TIN Number</FormLabel>
+											<FormLabel>LC Letter</FormLabel>
 											<FormControl>
-												<Input placeholder="Enter TIN number" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="MSISDN"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Phone Number</FormLabel>
-											<FormControl>
-												<div className="relative">
-													<Phone className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
-													<Input
-														placeholder="Enter phone number"
-														className="pl-8"
-														{...field}
-													/>
-												</div>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="EmailAddress"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Email Address</FormLabel>
-											<FormControl>
-												<Input
-													type="email"
-													placeholder="Enter email address"
+												<FileUpload
 													{...field}
+													value={value}
+													onChange={(file) => onChange(file || undefined)}
+													accept=".pdf,.doc,.docx"
+													maxSize={5 * 1024 * 1024}
 												/>
 											</FormControl>
 											<FormMessage />
@@ -202,178 +325,41 @@ export default function AddNewAgent() {
 
 								<FormField
 									control={form.control}
-									name="nin"
-									render={({ field }) => (
+									name="siteVisitReport"
+									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
-											<FormLabel>National ID Number</FormLabel>
+											<FormLabel>Site Visit Report</FormLabel>
 											<FormControl>
-												<Input placeholder="Enter NIN" {...field} />
+												<FileUpload
+													{...field}
+													value={value}
+													onChange={(file) => onChange(file || undefined)}
+													accept=".pdf,.doc,.docx"
+													maxSize={5 * 1024 * 1024}
+												/>
 											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="District"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>District</FormLabel>
-											<FormControl>
-												<Input placeholder="Enter district" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="Parish"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Parish</FormLabel>
-											<FormControl>
-												<Input placeholder="Enter parish" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="Village"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Village</FormLabel>
-											<FormControl>
-												<Input placeholder="Enter village" {...field} />
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="Role"
-									render={({ field }) => (
-										<FormItem>
-											<Select
-												onValueChange={field.onChange}
-												value={field.value}
-												defaultValue={field.value}
-											>
-												<FormControl>
-													<SelectTrigger>
-														<SelectValue placeholder="Select agent type" />
-													</SelectTrigger>
-												</FormControl>
-												<SelectContent>
-													<SelectItem value="SUPERAGENT">
-														Super Agent
-													</SelectItem>
-													<SelectItem value="SALESAGENT">
-														Sales Agent
-													</SelectItem>
-												</SelectContent>
-											</Select>
 											<FormMessage />
 										</FormItem>
 									)}
 								/>
 							</div>
+						</div>
 
-							<div className="space-y-4">
-								<h3 className="text-lg font-medium">Upload Documents</h3>
-
-								<div className="grid gap-4 md:grid-cols-3">
-									<FormField
-										control={form.control}
-										name="tradingLicense"
-										render={({ field: { value, onChange, ...field } }) => (
-											<FormItem>
-												<FormLabel>Trading License</FormLabel>
-												<FormControl>
-													<FileUpload
-														{...field}
-														value={value}
-														onChange={(file) =>
-															onChange(file || undefined)
-														}
-														accept=".pdf,.doc,.docx"
-														maxSize={5 * 1024 * 1024}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="lcLetter"
-										render={({ field: { value, onChange, ...field } }) => (
-											<FormItem>
-												<FormLabel>LC Letter</FormLabel>
-												<FormControl>
-													<FileUpload
-														{...field}
-														value={value}
-														onChange={(file) =>
-															onChange(file || undefined)
-														}
-														accept=".pdf,.doc,.docx"
-														maxSize={5 * 1024 * 1024}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-
-									<FormField
-										control={form.control}
-										name="siteVisitReport"
-										render={({ field: { value, onChange, ...field } }) => (
-											<FormItem>
-												<FormLabel>Site Visit Report</FormLabel>
-												<FormControl>
-													<FileUpload
-														{...field}
-														value={value}
-														onChange={(file) =>
-															onChange(file || undefined)
-														}
-														accept=".pdf,.doc,.docx"
-														maxSize={5 * 1024 * 1024}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
-									/>
-								</div>
-							</div>
-
-							<div className="flex justify-end gap-4">
-								<Button
-									type="button"
-									variant="outline"
-									onClick={() => navigate("/agents")}
-								>
-									Cancel
-								</Button>
-								<Button type="submit" disabled={createAgent.isPending}>
-									{createAgent.isPending ? "Creating..." : "Create Agent"}
-								</Button>
-							</div>
-						</form>
-					</Form>
-				</CardContent>
-			</Card>
+						<div className="flex justify-end gap-4">
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => navigate("/agents")}
+							>
+								Cancel
+							</Button>
+							<Button type="submit" disabled={createAgent.isPending}>
+								{createAgent.isPending ? "Creating..." : "Create Agent"}
+							</Button>
+						</div>
+					</form>
+				</Form>
+			</div>
 		</div>
 	);
 }
