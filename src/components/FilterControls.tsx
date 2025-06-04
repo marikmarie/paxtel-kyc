@@ -25,7 +25,6 @@ export function FilterControls({
 	onChange,
 	agentNames,
 	nationalities,
-	onReset,
 }: FilterControlsProps) {
 	const handleDateChange = (key: "fromDate" | "toDate") => (date?: Date) => {
 		onChange("date", { ...state.date, [key]: date || null });
@@ -51,7 +50,7 @@ export function FilterControls({
 			{activeFilterCount > 0 && (
 				<div className="flex flex-wrap gap-2">
 					{state.date.fromDate && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							From: {state.date.fromDate.toLocaleDateString()}
 							<X
 								className="h-3 w-3 cursor-pointer"
@@ -60,7 +59,7 @@ export function FilterControls({
 						</Badge>
 					)}
 					{state.date.toDate && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							To: {state.date.toDate.toLocaleDateString()}
 							<X
 								className="h-3 w-3 cursor-pointer"
@@ -69,7 +68,7 @@ export function FilterControls({
 						</Badge>
 					)}
 					{state.agentName && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							Agent: {state.agentName}
 							<X
 								className="h-3 w-3 cursor-pointer"
@@ -81,7 +80,7 @@ export function FilterControls({
 						</Badge>
 					)}
 					{state.nationality && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							Nationality: {state.nationality}
 							<X
 								className="h-3 w-3 cursor-pointer"
@@ -90,7 +89,7 @@ export function FilterControls({
 						</Badge>
 					)}
 					{state.sex && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							Sex: {state.sex === "F" ? "Female" : "Male"}
 							<X
 								className="h-3 w-3 cursor-pointer"
@@ -99,7 +98,7 @@ export function FilterControls({
 						</Badge>
 					)}
 					{state.idType && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							ID Type: {state.idType}
 							<X
 								className="h-3 w-3 cursor-pointer"
@@ -108,7 +107,7 @@ export function FilterControls({
 						</Badge>
 					)}
 					{state.status.length > 0 && (
-						<Badge variant="secondary" className="flex items-center gap-1">
+						<Badge className="text-white flex items-center gap-1">
 							Type: {state.status[0]}
 							<X
 								className="h-3 w-3 cursor-pointer"

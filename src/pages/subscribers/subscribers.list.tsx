@@ -56,16 +56,6 @@ export default function SubscribersList() {
 		setFilters((prev) => ({ ...prev, [key]: value }));
 	};
 
-	const handleDateChange = (key: "fromDate" | "toDate") => (date?: Date) => {
-		handleStateChange("date", { ...filters.date, [key]: date || null });
-	};
-
-	const handleAgentChange = (value: string) => {
-		const selectedAgent = agentNames.find((agent) => agent.value === value);
-		handleStateChange("agentName", value);
-		handleStateChange("agentId", selectedAgent?.id || "");
-	};
-
 	const resetFilters = () => {
 		setFilters(initialState);
 		setSearchQuery("");
@@ -178,9 +168,7 @@ export default function SubscribersList() {
 						onClick={() => setIsFilterExpanded(!isFilterExpanded)}
 					>
 						{activeFilterCount > 0 && (
-							<Badge variant="secondary" className="mr-1">
-								{activeFilterCount}
-							</Badge>
+							<Badge className="text-white mr-1">{activeFilterCount}</Badge>
 						)}
 						<span>{isFilterExpanded ? "Hide Filters" : "Show Filters"}</span>
 					</Button>
