@@ -1,13 +1,13 @@
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
-import { z } from "zod";
-import { useDistributors } from "@/hooks/useDistributors";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileUpload } from "@/components/ui/file-upload";
-import { User, Mail, Phone, Building, FileText, MapPin } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useDistributors } from "@/hooks/useDistributors";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Building, FileText, Mail, MapPin, Phone, User } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { z } from "zod";
 
 const distributorFormSchema = z.object({
 	FirstName: z.string().min(1, "First name is required"),
@@ -70,7 +70,7 @@ export default function AddNewDistributor() {
 	};
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			<div>
 				<h1 className="text-2xl font-bold">Add New Distributor</h1>
 				<p className="text-sm text-gray-500">
