@@ -1,11 +1,10 @@
-import { useParams } from "react-router-dom";
-import { useAdmins } from "@/hooks/useAdmins";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, User, Mail, Phone, Shield } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAdmins } from "@/hooks/useAdmins";
+import { ArrowLeft, Mail, Phone, Shield, User } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 
 export default function AdminDetails() {
 	const { id } = useParams();
@@ -13,7 +12,7 @@ export default function AdminDetails() {
 
 	if (isLoadingAdmin) {
 		return (
-			<div className="space-y-6 p-6">
+			<div className="space-y-6">
 				<Skeleton className="h-8 w-48" />
 				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 					{Array(4)
@@ -44,7 +43,7 @@ export default function AdminDetails() {
 	}
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			{/* Header */}
 			<div className="flex items-center justify-between">
 				<div>

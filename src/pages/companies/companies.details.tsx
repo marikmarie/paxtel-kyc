@@ -329,8 +329,7 @@ export default function CompanyDetails() {
 					)}
 				</TabsContent>
 
-				<TabsContent value="documents" className="space-y-4">
-					<h3 className="text-lg font-medium">Company Documents</h3>
+				<TabsContent value="documents">
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 						{company.files &&
 							company.files.map((file, index) => {

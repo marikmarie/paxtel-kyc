@@ -1,14 +1,8 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { PlusCircle, Search, Users } from "lucide-react";
-import { useAdmins } from "@/hooks/useAdmins";
-import { DataTable } from "@/components/ui/data-table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { columns } from "@/pages/admins/admins.columns";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -16,6 +10,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAdmins } from "@/hooks/useAdmins";
+import { columns } from "@/pages/admins/admins.columns";
+import { PlusCircle, Search, Users } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function AdminsList() {
 	const { admins, isLoadingAllAdmins } = useAdmins();
@@ -66,7 +66,7 @@ export default function AdminsList() {
 	];
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			{/* Header Section */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 				<div>

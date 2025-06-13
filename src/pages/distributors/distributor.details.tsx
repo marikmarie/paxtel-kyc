@@ -32,7 +32,7 @@ export default function DistributorDetails() {
 
 	if (isLoadingDistributor) {
 		return (
-			<div className="space-y-6 p-6">
+			<div className="space-y-6">
 				<div className="flex items-center gap-4">
 					<Skeleton className="h-8 w-8 rounded-full" />
 					<Skeleton className="h-8 w-32" />
@@ -95,7 +95,7 @@ export default function DistributorDetails() {
 	}
 
 	return (
-		<div className="space-y-6 p-6">
+		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div className="flex items-center gap-4">
 					<Button variant="ghost" size="icon" asChild>

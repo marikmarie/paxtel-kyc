@@ -17,7 +17,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { useCompanies } from "@/hooks/useCompanies";
-import { CompanyFormData, companyFormSchema } from "@/schemas/company.schema";
+import { CompanyApiPayload, CompanyFormData, companyFormSchema } from "@/schemas/company.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -59,7 +59,22 @@ export default function AddCompanyForm() {
 	});
 
 	const onSubmit = async (data: CompanyFormData) => {
-		createCompany(data);
+		// Transform to PascalCase and format date
+		const apiPayload: CompanyApiPayload = {
+			EmailAddress: data.emailAddress,
+			CompanyName: data.companyName,
+			PhoneNumber: data.phoneNumber,
+			TypeOfBusiness: data.typeOfBusiness,
+			IndustrySector: data.industrySector,
+			TinNumber: data.tinNumber,
+			DateOfRegistration: data.dateOfRegistration.replace(/-/g, "/"),
+			CountryOfIncorporation: data.countryOfIncorporation,
+			PhysicalAddress: data.physicalAddress,
+			WebsiteUrl: data.websiteUrl,
+			Files: data.files,
+		};
+
+		createCompany(apiPayload);
 	};
 
 	return (
