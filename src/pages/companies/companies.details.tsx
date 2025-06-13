@@ -19,15 +19,18 @@ import {
 	Mail,
 	MapPin,
 	Phone,
+	Plus,
 	User,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { companyMsisdnColumns } from "./company-msisdn.columns";
+import RepresentativeForm from "./representative.form";
 
 export default function CompanyDetails() {
 	const { id } = useParams<{ id: string }>();
 	const companyId = id ? parseInt(id) : undefined;
+	const [showRepresentativeForm, setShowRepresentativeForm] = useState(false);
 
 	const { company, companyMsisdns, isLoadingCompany } = useCompanies(companyId);
 
@@ -227,46 +230,74 @@ export default function CompanyDetails() {
 						{/* Representative Information */}
 						<Card>
 							<CardHeader>
-								<CardTitle className="text-lg font-medium flex items-center">
-									<User className="h-5 w-5 mr-2 text-blue-600" />
-									Company Representative
-								</CardTitle>
+								<div className="flex items-center justify-between">
+									<CardTitle className="text-lg font-medium flex items-center">
+										<User className="h-5 w-5 mr-2 text-blue-600" />
+										Company Representative
+									</CardTitle>
+									{!company.representative && (
+										<Button
+											variant="outline"
+											size="sm"
+											onClick={() =>
+												setShowRepresentativeForm(!showRepresentativeForm)
+											}
+										>
+											<Plus className="h-4 w-4 mr-2" />
+											{showRepresentativeForm
+												? "Cancel"
+												: "Add Representative"}
+										</Button>
+									)}
+								</div>
 							</CardHeader>
 							<CardContent className="space-y-4">
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Full Name</p>
-										<p className="font-medium">
-											{company.representative?.firstName}{" "}
-											{company.representative?.lastName}
-										</p>
+								{showRepresentativeForm ? (
+									<RepresentativeForm
+										onSuccess={() => setShowRepresentativeForm(false)}
+									/>
+								) : company.representative ? (
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+										<div className="space-y-1">
+											<p className="text-sm text-gray-500">Full Name</p>
+											<p className="font-medium">
+												{company.representative?.firstName}{" "}
+												{company.representative?.lastName}
+											</p>
+										</div>
+										<div className="space-y-1">
+											<p className="text-sm text-gray-500">Position</p>
+											<p className="font-medium flex items-center">
+												<Briefcase className="h-4 w-4 mr-1 text-gray-500" />
+												{company.representative?.position}
+											</p>
+										</div>
+										<div className="space-y-1">
+											<p className="text-sm text-gray-500">Phone Number</p>
+											<p className="font-medium flex items-center">
+												<Phone className="h-4 w-4 mr-1 text-gray-500" />
+												{company.representative?.msisdn}
+											</p>
+										</div>
+										<div className="space-y-1">
+											<p className="text-sm text-gray-500">Email Address</p>
+											<p className="font-medium flex items-center">
+												<Mail className="h-4 w-4 mr-1 text-gray-500" />
+												{company.representative?.emailAddress}
+											</p>
+										</div>
+										<div className="space-y-1">
+											<p className="text-sm text-gray-500">NIN</p>
+											<p className="font-medium">
+												{company.representative?.nin}
+											</p>
+										</div>
 									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Position</p>
-										<p className="font-medium flex items-center">
-											<Briefcase className="h-4 w-4 mr-1 text-gray-500" />
-											{company.representative?.position}
-										</p>
+								) : (
+									<div className="text-center py-6">
+										<p className="text-gray-500">No representative added yet</p>
 									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Phone Number</p>
-										<p className="font-medium flex items-center">
-											<Phone className="h-4 w-4 mr-1 text-gray-500" />
-											{company.representative?.msisdn}
-										</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Email Address</p>
-										<p className="font-medium flex items-center">
-											<Mail className="h-4 w-4 mr-1 text-gray-500" />
-											{company.representative?.emailAddress}
-										</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">NIN</p>
-										<p className="font-medium">{company.representative?.nin}</p>
-									</div>
-								</div>
+								)}
 							</CardContent>
 						</Card>
 
