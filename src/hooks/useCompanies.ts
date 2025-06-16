@@ -14,7 +14,6 @@ export const useCompanies = (companyId?: number) => {
 	const request = useRequest();
 	const navigate = useNavigate();
 
-	// Fetch all companies
 	const {
 		data: companies,
 		isLoading: isLoadingCompanies,
@@ -27,7 +26,6 @@ export const useCompanies = (companyId?: number) => {
 		},
 	});
 
-	// Fetch single company
 	const { data: company, isLoading: isLoadingCompany } = useQuery<CompanyDetails>({
 		queryKey: ["company", companyId],
 		queryFn: async () => {
@@ -39,7 +37,6 @@ export const useCompanies = (companyId?: number) => {
 		enabled: !!companyId,
 	});
 
-	// Create company
 	const { mutate: createCompany, isPending: isCreatingCompany } = useMutation({
 		mutationFn: async (data: CompanyApiPayload) => {
 			const response = await request.post("/company", data);
@@ -51,19 +48,16 @@ export const useCompanies = (companyId?: number) => {
 		},
 	});
 
-	// Update company
 	const { mutate: updateCompany, isPending: isUpdatingCompany } = useMutation({
 		mutationFn: async ({ id, data }: { id: number; data: Partial<CompanyFormData> }) => {
 			const formData = new FormData();
 
-			// Append file data if present
 			if (data.files) {
 				Object.entries(data.files).forEach(([key, file]) => {
 					if (file) formData.append(`Files.${key}`, file);
 				});
 			}
 
-			// Append other fields as query parameters
 			const queryParams = {
 				Id: id,
 				CompanyName: data.companyName,
@@ -92,7 +86,6 @@ export const useCompanies = (companyId?: number) => {
 		},
 	});
 
-	// Add representative
 	const { mutate: addRepresentative, isPending: isAddingRepresentative } = useMutation({
 		mutationFn: async ({ id, data }: { id: number; data: RepresentativeFormData }) => {
 			const response = await request.post(`/company/representative/${id}`, data);
@@ -103,7 +96,6 @@ export const useCompanies = (companyId?: number) => {
 		},
 	});
 
-	// Reserve numbers
 	const { mutate: reserveNumbers, isPending: isReservingNumbers } = useMutation({
 		mutationFn: async ({ id, data }: { id: number; data: ReserveNumbersData }) => {
 			const response = await request.patch("/company/reserve-company-numbers", {
@@ -117,7 +109,6 @@ export const useCompanies = (companyId?: number) => {
 		},
 	});
 
-	// Batch activation
 	const { mutate: batchActivation, isPending: isBatchActivating } = useMutation({
 		mutationFn: async (data: BatchActivationData) => {
 			const response = await request.post("/company/batch-activation", data);
@@ -128,7 +119,6 @@ export const useCompanies = (companyId?: number) => {
 		},
 	});
 
-	// Get available MSISDNs
 	const { data: availableMsisdns, isLoading: isLoadingMsisdns } = useQuery({
 		queryKey: ["availableMsisdns", companyId],
 		queryFn: async () => {
@@ -138,7 +128,6 @@ export const useCompanies = (companyId?: number) => {
 		enabled: !!companyId,
 	});
 
-	// Get company MSISDNs
 	const { data: companyMsisdns, isLoading: isLoadingCompanyMsisdns } = useQuery<CompanyMsisdn[]>({
 		queryKey: ["companyMsisdns", companyId],
 		queryFn: async () => {
@@ -150,7 +139,6 @@ export const useCompanies = (companyId?: number) => {
 		enabled: !!companyId,
 	});
 
-	// Check ICCID range
 	const checkIccidRange = async (startRange: string, endRange: string) => {
 		const response = await request.get("/company/check-iccid-range", {
 			params: { startRange, endRange },

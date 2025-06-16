@@ -1,13 +1,13 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { CardContent, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
-import { FaSpinner } from "react-icons/fa";
 import { Phone } from "lucide-react";
+import { useState } from "react";
+import { FaSpinner } from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function Signin() {
 	const navigate = useNavigate();
@@ -112,16 +112,6 @@ export default function Signin() {
 							</div>
 						</form>
 					</CardContent>
-
-					<div className="text-center text-sm text-muted-foreground">
-						Don't have an account?{" "}
-						<Link
-							to="/signup"
-							className="underline underline-offset-4 hover:text-primary"
-						>
-							Sign up
-						</Link>
-					</div>
 				</motion.div>
 			</div>
 		</div>

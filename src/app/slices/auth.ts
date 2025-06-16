@@ -1,7 +1,7 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { RootState } from '../store';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { RootState } from "../store";
 
-export type UserRole = "DISTRIBUTOR" | "SUPER_ADMIN"
+export type UserRole = "DISTRIBUTOR" | "SUPER_ADMIN";
 
 export interface User {
 	id: string;
@@ -27,13 +27,13 @@ interface Auth {
 
 const initialState: Auth = {
 	user: null,
-	token: '',
-	refreshToken: '',
-	create_password_token: '',
+	token: "",
+	refreshToken: "",
+	create_password_token: "",
 };
 
-const slice = createSlice( {
-	name: 'auth',
+const slice = createSlice({
+	name: "auth",
 	initialState,
 	reducers: {
 		signin: (
@@ -44,23 +44,22 @@ const slice = createSlice( {
 			state.refreshToken = action.payload.refreshToken;
 			state.user = action.payload.user;
 		},
-		setCreate_password_token: ( state, action: PayloadAction<string> ) => {
+		setCreate_password_token: (state, action: PayloadAction<string>) => {
 			state.create_password_token = action.payload;
 		},
-		set_access_token: ( state, action: PayloadAction<string> ) => {
+		set_access_token: (state, action: PayloadAction<string>) => {
 			state.token = action.payload;
 		},
-		signout: ( state ) => {
+		signout: (state) => {
 			state.user = null;
-			state.token = '';
-			state.refreshToken = '';
+			state.token = "";
+			state.refreshToken = "";
 		},
 	},
-} );
+});
 
-export const { signin, signout, setCreate_password_token, set_access_token } =
-	slice.actions;
-export const user = ( state: RootState ) => state.auth.user;
-export const selectAccessToken = ( state: RootState ) => state.auth.token;
+export const { signin, signout, setCreate_password_token, set_access_token } = slice.actions;
+export const user = (state: RootState) => state.auth.user;
+export const selectAccessToken = (state: RootState) => state.auth.token;
 
 export default slice.reducer;
