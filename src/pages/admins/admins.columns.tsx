@@ -1,48 +1,48 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { Admin } from "@/hooks/useAdmins";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { changeCase } from "@/utils/change-case";
+import { ColumnDef } from "@tanstack/react-table";
+import { format } from "date-fns";
 import { Eye } from "lucide-react";
+import { Link } from "react-router-dom";
 
-export const columns: ColumnDef<Admin>[] = [
+export const columns: ColumnDef<any>[] = [
 	{
 		accessorKey: "firstName",
 		header: "First Name",
-		cell: ({ row }) => <span className="font-medium">{row.getValue("firstName")}</span>,
 	},
 	{
 		accessorKey: "lastName",
 		header: "Last Name",
-		cell: ({ row }) => <span className="font-medium">{row.getValue("lastName")}</span>,
-	},
-	{
-		accessorKey: "emailAddress",
-		header: "Email",
-		cell: ({ row }) => row.getValue("emailAddress"),
 	},
 	{
 		accessorKey: "msisdn",
 		header: "Phone Number",
-		cell: ({ row }) => row.getValue("msisdn"),
+	},
+	{
+		accessorKey: "emailAddress",
+		header: "Email Address",
+	},
+	{
+		accessorKey: "role",
+		header: "Role",
+		cell: ({ row }) => changeCase(row.original.role, "upper"),
 	},
 	{
 		accessorKey: "status",
 		header: "Status",
+		cell: ({ row }) => (
+			<Badge variant={row.original.status === "ACTIVE" ? "default" : "destructive"}>
+				{changeCase(row.original.status, "split")}
+			</Badge>
+		),
+	},
+	{
+		accessorKey: "createdAt",
+		header: "Created On",
 		cell: ({ row }) => {
-			const status = row.getValue("status") as string;
-			return (
-				<Badge
-					variant="outline"
-					className={
-						status === "ACTIVE"
-							? "bg-green-50 border-green-200 text-green-700"
-							: "bg-red-50 border-red-200 text-red-700"
-					}
-				>
-					{status}
-				</Badge>
-			);
+			const date = row.getValue("createdAt") as string;
+			return format(new Date(date), "MMM d, yyyy");
 		},
 	},
 	{

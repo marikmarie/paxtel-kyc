@@ -20,6 +20,8 @@ import {
 	List,
 	Network,
 	PanelLeft,
+	PlusCircle,
+	Shield,
 	Ticket,
 	Users,
 } from "lucide-react";
@@ -55,6 +57,15 @@ export function AppSidebar({ className }: React.ComponentProps<typeof Sidebar>) 
 			subItems: [
 				{ label: "All Agents", href: "/agents/list", icon: List },
 				{ label: "Agent View", href: "/agents/view", icon: KanbanSquare },
+			],
+		},
+		{
+			label: "Admins",
+			icon: Shield,
+			href: "/admins",
+			subItems: [
+				{ label: "All Admins", href: "/admins/list", icon: List },
+				{ label: "New Admin", href: "/admins/new", icon: PlusCircle },
 			],
 		},
 		{

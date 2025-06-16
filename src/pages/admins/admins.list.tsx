@@ -35,6 +35,7 @@ export default function AdminsList() {
 			admin.emailAddress,
 			admin.id,
 			admin.status,
+			admin.role,
 		]
 			.filter(Boolean)
 			.join(" ")

@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "../store";
 
-export type UserRole = "DISTRIBUTOR" | "SUPER_ADMIN";
+export type UserRole = "SUPER_ADMIN" | "ADMIN";
 
 export interface User {
 	id: string;
