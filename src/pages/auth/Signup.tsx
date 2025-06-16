@@ -48,7 +48,7 @@ export default function CreateAccount() {
 	const onSubmit = async () => {
 		setIsLoading(true);
 		try {
-			await request.post("/api/accounts", form.getValues());
+			await request.post("/users", form.getValues());
 			navigate("/password");
 		} catch (error) {
 			toast.error("Error creating account", {
