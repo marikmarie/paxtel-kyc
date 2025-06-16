@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { useAdmins } from "@/hooks/useAdmins";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Phone, Shield, User } from "lucide-react";
+import { Mail, Phone, User } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -169,7 +169,6 @@ export default function AddNewAdmin() {
 											>
 												<FormControl>
 													<SelectTrigger className="pl-8">
-														<Shield className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
 														<SelectValue placeholder="Select a role" />
 													</SelectTrigger>
 												</FormControl>

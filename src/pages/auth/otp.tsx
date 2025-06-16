@@ -1,11 +1,5 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { toast } from "sonner";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { CardContent, CardHeader, CardTitle, CardDescription, Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Form,
 	FormControl,
@@ -14,8 +8,6 @@ import {
 	FormLabel,
 	FormMessage,
 } from "@/components/ui/form";
-import { FaSpinner } from "react-icons/fa";
-import { Phone } from "lucide-react";
 import {
 	InputOTP,
 	InputOTPGroup,
@@ -23,6 +15,14 @@ import {
 	InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { useAuth } from "@/hooks/useAuth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Phone } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { FaSpinner } from "react-icons/fa";
+import { useLocation, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { z } from "zod";
 
 const phoneSchema = z.object({
 	phone: z.string().min(10, "Phone number must be at least 10 digits"),
@@ -83,7 +83,7 @@ export default function OtpVerification() {
 			{
 				onSuccess: () => {
 					toast.success("Phone number verified successfully");
-					navigate("/signin");
+					navigate("/password");
 				},
 				onError: () => toast.error("OTP verification failed"),
 			}
