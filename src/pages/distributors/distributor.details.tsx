@@ -8,8 +8,9 @@ import { useDistributors } from "@/hooks/useDistributors";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { agentsColumns } from "@/pages/agents/agents.columns";
 import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
+import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { ArrowLeft, CheckCircle, Mail, Phone, User, UserCheck, Users, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, UserCheck, Users, XCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -93,6 +94,62 @@ export default function DistributorDetails() {
 				return "bg-gray-100 text-gray-800";
 		}
 	}
+
+	// Handler columns for DataTable
+	const handlersColumns: ColumnDef<any>[] = [
+		{
+			accessorKey: "fullName",
+			header: "Name",
+			cell: ({ row }) => (
+				<span>
+					{row.original.firstName} {row.original.lastName}
+				</span>
+			),
+		},
+		{
+			accessorKey: "emailAddress",
+			header: "Email",
+			cell: ({ row }) => row.original.emailAddress,
+		},
+		{
+			accessorKey: "msisdn",
+			header: "Phone",
+			cell: ({ row }) => row.original.msisdn,
+		},
+		{
+			accessorKey: "role",
+			header: "Role",
+			cell: ({ row }) => (
+				<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">
+					{row.original.role}
+				</span>
+			),
+		},
+		{
+			accessorKey: "status",
+			header: "Status",
+			cell: ({ row }) => (
+				<Badge className={getStatusColor(row.original.status)}>{row.original.status}</Badge>
+			),
+		},
+		{
+			accessorKey: "createdAt",
+			header: "Created",
+			cell: ({ row }) =>
+				row.original.createdAt
+					? format(new Date(row.original.createdAt), "MMM d, yyyy")
+					: "N/A",
+		},
+		{
+			id: "actions",
+			header: "",
+			cell: ({ row }) => (
+				<Button variant="outline" size="sm" asChild>
+					<Link to={`/handlers/${row.original.id}`}>View Details</Link>
+				</Button>
+			),
+		},
+	];
 
 	return (
 		<div className="space-y-6">
@@ -228,14 +285,14 @@ export default function DistributorDetails() {
 				</Card>
 			</div>
 
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<Users className="w-5 h-5 mr-2 text-blue-500" />
-						Handlers List
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
+			<CardTitle className="text-lg font-medium flex items-center">Handlers List</CardTitle>
+			<Tabs defaultValue="agents" value={activeTab} onValueChange={setActiveTab}>
+				<TabsList>
+					<TabsTrigger value="handlers">Handlers</TabsTrigger>
+					<TabsTrigger value="agents">Sales Agents</TabsTrigger>
+					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
+				</TabsList>
+				<TabsContent value="handlers" className="mt-6">
 					{isLoadingHandler ? (
 						<div className="space-y-4">
 							<Skeleton className="h-12 w-full" />
@@ -243,54 +300,11 @@ export default function DistributorDetails() {
 							<Skeleton className="h-12 w-full" />
 						</div>
 					) : handlers?.data && handlers.data.length > 0 ? (
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-							{handlers.data.map((handler) => (
-								<Card key={handler.id} className="overflow-hidden border-gray-200">
-									<div className="bg-gray-50 px-4 py-2 border-b">
-										<h3 className="font-medium flex items-center">
-											<User className="w-4 h-4 mr-2 text-gray-500" />
-											{handler.firstName} {handler.lastName}
-										</h3>
-									</div>
-									<CardContent className="p-4 space-y-2">
-										<div className="flex items-center text-sm">
-											<Mail className="w-4 h-4 mr-2 text-gray-500" />
-											<span>{handler.emailAddress}</span>
-										</div>
-										<div className="flex items-center text-sm">
-											<Phone className="w-4 h-4 mr-2 text-gray-500" />
-											<span>{handler.msisdn}</span>
-										</div>
-										<div className="flex items-center justify-between">
-											<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">
-												{handler.role}
-											</span>
-											<Badge
-												className={`${getStatusColor(
-													handler.status
-												)} text-xs`}
-											>
-												{handler.status}
-											</Badge>
-										</div>
-										<div className="text-xs text-gray-500">
-											Created:{" "}
-											{handler.createdAt
-												? format(new Date(handler.createdAt), "MMM d, yyyy")
-												: "N/A"}
-										</div>
-										<Button
-											variant="outline"
-											size="sm"
-											className="w-full mt-2"
-											asChild
-										>
-											<Link to={`/handlers/${handler.id}`}>View Details</Link>
-										</Button>
-									</CardContent>
-								</Card>
-							))}
-						</div>
+						<DataTable
+							data={handlers.data}
+							columns={handlersColumns}
+							isLoading={isLoadingHandler}
+						/>
 					) : (
 						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
 							<Users className="h-12 w-12 mx-auto text-gray-300" />
@@ -302,15 +316,7 @@ export default function DistributorDetails() {
 							</p>
 						</div>
 					)}
-				</CardContent>
-			</Card>
-
-			{/* Tables */}
-			<Tabs defaultValue="agents" value={activeTab} onValueChange={setActiveTab}>
-				<TabsList>
-					<TabsTrigger value="agents">Sales Agents</TabsTrigger>
-					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
-				</TabsList>
+				</TabsContent>
 				<TabsContent value="agents" className="mt-6">
 					<DataTable
 						data={distributorReport?.data.salesAgentsSummary.salesAgentsData || []}

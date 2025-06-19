@@ -35,8 +35,6 @@ export const useAdmins = (id?: number) => {
 		},
 	});
 
-	console.log("admins::", admins);
-
 	const { data: admin, isLoading: isLoadingAdmin } = useQuery<Admin>({
 		queryKey: [...ADMIN_QUERY_KEY, id],
 		enabled: !!id,
