@@ -113,11 +113,10 @@ export const useSubscribers = (id?: number, phone?: string) => {
 			};
 
 			const response = await request.post("/services/mobile-money", payload);
-			const data = JSON.parse(response as unknown as string);
+
+			const data = response.data;
 
 			// Check and render appropriate toast message
-
-			console.log(data);
 			if (data.error) {
 				toast.error(data.error);
 			} else if (data.payload?.replyMessage) {
