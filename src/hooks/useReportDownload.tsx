@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
-import useRequest from "./useRequest";
 import { toast } from "sonner";
+import useRequest from "./useRequest";
 
 interface FilterOptions {
 	startDate: string | null;
@@ -86,7 +86,6 @@ export function useDownloadReport() {
 	const downloadFiltered = useMutation({
 		mutationFn: (filterOptions: FilterOptions) => {
 			const params = buildFilterParams(filterOptions);
-			console.log("Download URL params:", params);
 			return request.get(`/reports/filters?${params}`, DOWNLOAD_CONFIG);
 		},
 		onSuccess: handleDownloadSuccess,

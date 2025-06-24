@@ -1,31 +1,32 @@
-import { useParams } from "react-router-dom";
-import { useSubscribers } from "@/hooks/useSubscribers";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PDFViewer } from "@/components/pdf-viewer";
 import { Button } from "@/components/ui/button";
-import {
-	User,
-	FileText,
-	Phone,
-	CreditCard,
-	ActivityIcon,
-	Calendar,
-	Flag,
-	UserCheck,
-	X,
-	Download,
-	Eye,
-	CircleCheckIcon,
-	CircleXIcon,
-} from "lucide-react";
-import { format } from "date-fns";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Image } from "@/components/ui/image";
-import axios from "axios";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { PDFViewer } from "@/components/pdf-viewer";
+import { useSubscribers } from "@/hooks/useSubscribers";
 import { changeCase } from "@/utils/change-case";
+import axios from "axios";
+import { format } from "date-fns";
+import {
+	ActivityIcon,
+	Calendar,
+	CircleCheckIcon,
+	CircleXIcon,
+	CreditCard,
+	Download,
+	Eye,
+	FileText,
+	Flag,
+	Phone,
+	User,
+	UserCheck,
+	Wallet,
+	X,
+} from "lucide-react";
+import { useState } from "react";
+import { useParams } from "react-router-dom";
 
 const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
 	try {
@@ -48,14 +49,18 @@ const downloadFile = async (path: string, setDownloading: (value: boolean) => vo
 
 export default function SubscriberDetails() {
 	const { id } = useParams<{ id: string }>();
-	const { subscriber, isLoadingSubscribers, activateSubscriber, deactivateSubscriber } =
-		useSubscribers(Number(id));
+	const {
+		subscriber,
+		isLoadingSubscribers,
+		activateSubscriber,
+		deactivateSubscriber,
+		registerPaxSente,
+	} = useSubscribers(Number(id));
 	const [selectedFile, setSelectedFile] = useState<string | null>(null);
 	const [downloading, setDownloading] = useState(false);
+	const [isRegistering, setIsRegistering] = useState(false);
 
 	const { subscriberFiles } = useSubscribers(undefined, subscriber?.subscriberMsisdn);
-
-	console.log(subscriberFiles);
 
 	if (isLoadingSubscribers) {
 		return (
@@ -100,6 +105,13 @@ export default function SubscriberDetails() {
 
 	const handleDownload = (fileUrl: string) => {
 		downloadFile(fileUrl, setDownloading);
+	};
+
+	const handlePaxSenteRegistration = async () => {
+		if (!subscriber) return;
+		setIsRegistering(true);
+		registerPaxSente.mutate(subscriber);
+		setIsRegistering(false);
 	};
 
 	const renderFilePreview = (file: { fileType: string; fileUrl: string }) => {
@@ -194,6 +206,16 @@ export default function SubscriberDetails() {
 					{subscriber.givenName} {subscriber.surname}
 				</h1>
 				<div className="flex gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						className="flex items-center"
+						onClick={handlePaxSenteRegistration}
+						disabled={isRegistering}
+					>
+						<Wallet className="w-4 h-4 mr-2" />
+						{isRegistering ? "Registering..." : "Register Pax Sente"}
+					</Button>
 					<Button
 						variant="outline"
 						size="sm"

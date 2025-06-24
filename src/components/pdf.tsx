@@ -1,7 +1,7 @@
-import { PdfProps } from "../types/pdf.types";
 import * as PDFJS from "pdfjs-dist";
 import type { PDFDocumentProxy, RenderParameters } from "pdfjs-dist/types/src/display/api";
-import { useCallback, useRef, useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PdfProps } from "../types/pdf.types";
 
 export default function PdfJs(props: PdfProps) {
 	PDFJS.GlobalWorkerOptions.workerSrc =
@@ -31,6 +31,7 @@ export default function PdfJs(props: PdfProps) {
 						if (renderTask) {
 							renderTask.cancel();
 						}
+						// eslint-disable-next-line react-hooks/exhaustive-deps
 						renderTask = page.render(renderContext);
 						return renderTask.promise;
 					} catch (error) {

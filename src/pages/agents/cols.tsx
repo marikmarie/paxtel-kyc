@@ -8,7 +8,6 @@ export const subscriberColumns: ColumnDef<any>[] = [
 		accessorKey: "subscriberMsisdn",
 		header: "Phone Number",
 		cell: ({ row }) => {
-			console.log(row.original);
 			return (
 				<Link
 					to={`/subscribers/${row.original.id}`}

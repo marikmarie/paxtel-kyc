@@ -1,12 +1,27 @@
 import useRequest from "@/hooks/useRequest";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
+import { format } from "date-fns";
 import { useCallback, useRef } from "react";
+import { toast } from "sonner";
 import { FilterOptions, IResponse, SubscriberDetails, SubscriberFiles } from "./types";
 
 const SUBSCRIBERS_QUERY_KEY = ["allSubscribers"] as const;
 const SUBSCRIBER_QUERY_KEY = (id?: number) => ["subscriber", id] as const;
 const SUBSCRIBER_FILES_QUERY_KEY = (phone?: string) => ["subscriberFiles", phone] as const;
+
+interface PaxSentePayload {
+	surname: string;
+	imsi: number;
+	givenName: string;
+	middleName: string;
+	msisdn: string;
+	userName: string;
+	dateOfBirth: string;
+	idType: string;
+	idNo: string;
+	gender: string;
+}
 
 export const useSubscribers = (id?: number, phone?: string) => {
 	const queryClient = useQueryClient();
@@ -69,6 +84,41 @@ export const useSubscribers = (id?: number, phone?: string) => {
 		},
 	});
 
+	const registerPaxSente = useMutation<void, AxiosError, SubscriberDetails>({
+		mutationFn: async (subscriber) => {
+			if (subscriber.sex !== "M" && subscriber.sex !== "F") {
+				throw new Error("Gender must be 'M' or 'F'");
+			}
+
+			const formattedDob = subscriber.dateOfBirth
+				? format(new Date(subscriber.dateOfBirth), "yyyy-MM-dd")
+				: "";
+			if (!formattedDob) {
+				throw new Error("Date of birth is required");
+			}
+
+			const payload: PaxSentePayload = {
+				surname: subscriber.surname,
+				imsi: parseInt(subscriber.imsi),
+				givenName: subscriber.givenName,
+				middleName: "",
+				msisdn: subscriber.subscriberMsisdn,
+				userName: `${subscriber.givenName} ${subscriber.surname}`,
+				dateOfBirth: formattedDob,
+				idType: subscriber.idType,
+				idNo: subscriber.idNumber,
+				gender: subscriber.sex,
+			};
+
+			const response = await request.post("/services/mobile-money", payload);
+			toast(JSON.stringify(response.data));
+		},
+		onError: (error) => {
+			console.error("Failed to register for Pax Sente:", error);
+			throw error;
+		},
+	});
+
 	const filterSubscribers = useCallback(
 		// fromDate should be set to start of day and toDate to end of day before calling this function.
 		// This logic is inclusive of both endpoints.
@@ -128,5 +178,6 @@ export const useSubscribers = (id?: number, phone?: string) => {
 		deactivateSubscriber: () => updateSubscriberStatus.mutate({ action: "deactivate" }),
 		filterSubscribers,
 		resetFilters,
+		registerPaxSente,
 	};
 };
