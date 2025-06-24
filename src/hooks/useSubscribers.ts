@@ -95,8 +95,6 @@ export const useSubscribers = (id?: number, phone?: string) => {
 			}
 
 			const formattedDob = convertDateFormat(subscriber.dateOfBirth);
-			console.log(formattedDob);
-
 			if (!formattedDob) {
 				throw new Error("Date of birth is required");
 			}
@@ -115,11 +113,18 @@ export const useSubscribers = (id?: number, phone?: string) => {
 			};
 
 			const response = await request.post("/services/mobile-money", payload);
-			toast(JSON.stringify(response.data));
-		},
-		onError: (error) => {
-			console.error("Failed to register for Pax Sente:", error);
-			throw error;
+			const data = JSON.parse(response as unknown as string);
+
+			// Check and render appropriate toast message
+
+			console.log(data);
+			if (data.error) {
+				toast.error(data.error);
+			} else if (data.payload?.replyMessage) {
+				toast.success(data.payload.replyMessage);
+			} else {
+				toast("Unknown response from server");
+			}
 		},
 	});
 

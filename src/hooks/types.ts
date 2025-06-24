@@ -60,6 +60,7 @@ export interface SubscriberDataDto {
 	village: string;
 	subscriberMsisdn: string;
 	distributorId: number;
+	distributorName: number;
 	imsi: string;
 	iccid: string;
 	registrationType: string;

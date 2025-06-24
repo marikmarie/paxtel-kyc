@@ -108,7 +108,6 @@ export default function SubscriberDetails() {
 	};
 
 	const handlePaxSenteRegistration = async () => {
-		console.log(subscriber);
 		if (!subscriber) return;
 		registerPaxSente.mutateAsync(subscriber);
 	};
