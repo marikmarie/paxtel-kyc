@@ -54,11 +54,11 @@ export default function SubscriberDetails() {
 		isLoadingSubscribers,
 		activateSubscriber,
 		deactivateSubscriber,
+		isRegisteringOnPaxSente,
 		registerPaxSente,
 	} = useSubscribers(Number(id));
 	const [selectedFile, setSelectedFile] = useState<string | null>(null);
 	const [downloading, setDownloading] = useState(false);
-	const [isRegistering, setIsRegistering] = useState(false);
 
 	const { subscriberFiles } = useSubscribers(undefined, subscriber?.subscriberMsisdn);
 
@@ -108,10 +108,9 @@ export default function SubscriberDetails() {
 	};
 
 	const handlePaxSenteRegistration = async () => {
+		console.log(subscriber);
 		if (!subscriber) return;
-		setIsRegistering(true);
-		registerPaxSente.mutate(subscriber);
-		setIsRegistering(false);
+		registerPaxSente.mutateAsync(subscriber);
 	};
 
 	const renderFilePreview = (file: { fileType: string; fileUrl: string }) => {
@@ -211,10 +210,10 @@ export default function SubscriberDetails() {
 						size="sm"
 						className="flex items-center"
 						onClick={handlePaxSenteRegistration}
-						disabled={isRegistering}
+						disabled={isRegisteringOnPaxSente}
 					>
 						<Wallet className="w-4 h-4 mr-2" />
-						{isRegistering ? "Registering..." : "Register Pax Sente"}
+						{isRegisteringOnPaxSente ? "Registering..." : "Register Pax Sente"}
 					</Button>
 					<Button
 						variant="outline"

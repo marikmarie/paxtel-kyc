@@ -1,7 +1,6 @@
 import useRequest from "@/hooks/useRequest";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { format } from "date-fns";
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { FilterOptions, IResponse, SubscriberDetails, SubscriberFiles } from "./types";
@@ -90,9 +89,18 @@ export const useSubscribers = (id?: number, phone?: string) => {
 				throw new Error("Gender must be 'M' or 'F'");
 			}
 
-			const formattedDob = subscriber.dateOfBirth
-				? format(new Date(subscriber.dateOfBirth), "yyyy-MM-dd")
-				: "";
+			function convertDateFormat(dateStr: string): string {
+				const [day, month, year] = dateStr.split("/");
+				return `${year}-${month}-${day}`;
+			}
+
+			const original = "18/07/1996";
+			const formattedDob = convertDateFormat(original);
+			console.log(formattedDob); // Output: "1996-07-18"
+
+			// const formattedDob = subscriber.dateOfBirth
+			// 	? format(new Date(subscriber.dateOfBirth), "yyyy-MM-dd")
+			// 	: "";
 			if (!formattedDob) {
 				throw new Error("Date of birth is required");
 			}
@@ -172,6 +180,7 @@ export const useSubscribers = (id?: number, phone?: string) => {
 		subscriberFiles,
 		isLoadingSubscribers,
 		isLoadingSubscriberFiles,
+		isRegisteringOnPaxSente: registerPaxSente.isPending,
 		refetchSubscriber,
 		refetchSubscriberFiles,
 		activateSubscriber: () => updateSubscriberStatus.mutate({ action: "activate" }),
