@@ -94,13 +94,9 @@ export const useSubscribers = (id?: number, phone?: string) => {
 				return `${year}-${month}-${day}`;
 			}
 
-			const original = "18/07/1996";
-			const formattedDob = convertDateFormat(original);
-			console.log(formattedDob); // Output: "1996-07-18"
+			const formattedDob = convertDateFormat(subscriber.dateOfBirth);
+			console.log(formattedDob);
 
-			// const formattedDob = subscriber.dateOfBirth
-			// 	? format(new Date(subscriber.dateOfBirth), "yyyy-MM-dd")
-			// 	: "";
 			if (!formattedDob) {
 				throw new Error("Date of birth is required");
 			}

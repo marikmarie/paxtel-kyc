@@ -263,36 +263,11 @@ export default function SubscribersList() {
 					</div>
 				)}
 
-				{isLoadingSubscribers ? (
-					<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-						<Users className="h-12 w-12 mx-auto text-gray-300" />
-						<h3 className="mt-4 text-lg font-medium text-gray-900">
-							Loading subscribers...
-						</h3>
-					</div>
-				) : filteredSubscribers && filteredSubscribers.length > 0 ? (
-					<div>
-						<p className="text-sm text-gray-500 mb-2">
-							Showing {filteredSubscribers.length} of{" "}
-							{allSubscribers?.data?.subscriberDataDto?.length || 0} subscribers
-						</p>
-						<DataTable
-							data={filteredSubscribers}
-							columns={subscriberColumns}
-							isLoading={isLoadingSubscribers}
-						/>
-					</div>
-				) : (
-					<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-						<Users className="h-12 w-12 mx-auto text-gray-300" />
-						<h3 className="mt-4 text-lg font-medium text-gray-900">
-							No subscribers found
-						</h3>
-						<p className="mt-2 text-sm text-gray-500">
-							Try adjusting your search or filter criteria.
-						</p>
-					</div>
-				)}
+				<DataTable
+					data={filteredSubscribers || []}
+					columns={subscriberColumns}
+					isLoading={isLoadingSubscribers}
+				/>
 			</div>
 		</div>
 	);

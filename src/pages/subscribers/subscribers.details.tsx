@@ -208,7 +208,7 @@ export default function SubscriberDetails() {
 					<Button
 						variant="outline"
 						size="sm"
-						className="flex items-center"
+						className="flex bg-primary text-white items-center"
 						onClick={handlePaxSenteRegistration}
 						disabled={isRegisteringOnPaxSente}
 					>
