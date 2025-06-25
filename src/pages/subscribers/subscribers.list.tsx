@@ -90,6 +90,7 @@ export default function SubscribersList() {
 			subscriber.idType,
 			subscriber.status,
 			subscriber.subscriberMsisdn,
+			subscriber.distributorName,
 		]
 			.filter(Boolean)
 			.join(" ")

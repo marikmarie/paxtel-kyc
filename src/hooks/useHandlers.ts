@@ -1,5 +1,6 @@
 import useRequest from "@/hooks/useRequest";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export interface Handler {
 	id: number;
@@ -59,6 +60,7 @@ const INDIVIDUAL_HANDLER_QUERY_KEY = ["handler"] as const;
 
 export const useHandlerInformation = (id?: string, queryParams?: HandlersQueryParams) => {
 	const request = useRequest();
+	const queryClient = useQueryClient();
 
 	const buildQueryString = (params?: HandlersQueryParams): string => {
 		if (!params) return "";
@@ -105,6 +107,37 @@ export const useHandlerInformation = (id?: string, queryParams?: HandlersQueryPa
 		},
 	});
 
+	// Handler activation/deactivation mutations
+	const { mutate: activateHandler, isPending: isActivatingHandler } = useMutation({
+		mutationFn: async (handlerId: number) => {
+			const response = await request.patch(`/handlers/status/${handlerId}?action=activate`);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: HANDLER_QUERY_KEY });
+			queryClient.invalidateQueries({ queryKey: INDIVIDUAL_HANDLER_QUERY_KEY });
+			toast.success("Handler activated successfully");
+		},
+		onError: (error: any) => {
+			toast.error(error?.response?.data?.message || "Failed to activate handler");
+		},
+	});
+
+	const { mutate: deactivateHandler, isPending: isDeactivatingHandler } = useMutation({
+		mutationFn: async (handlerId: number) => {
+			const response = await request.patch(`/handlers/status/${handlerId}?action=deactivate`);
+			return response.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: HANDLER_QUERY_KEY });
+			queryClient.invalidateQueries({ queryKey: INDIVIDUAL_HANDLER_QUERY_KEY });
+			toast.success("Handler deactivated successfully");
+		},
+		onError: (error: any) => {
+			toast.error(error?.response?.data?.message || "Failed to deactivate handler");
+		},
+	});
+
 	return {
 		handlers,
 		handler,
@@ -117,5 +150,10 @@ export const useHandlerInformation = (id?: string, queryParams?: HandlersQueryPa
 
 		refetchHandlers,
 		refetchHandler,
+
+		activateHandler,
+		deactivateHandler,
+		isActivatingHandler,
+		isDeactivatingHandler,
 	};
 };

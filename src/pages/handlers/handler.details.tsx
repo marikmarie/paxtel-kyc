@@ -5,13 +5,20 @@ import { DataTable } from "@/components/ui/data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { format } from "date-fns";
-import { ArrowLeft, Mail, Phone, User, Users } from "lucide-react";
+import { ArrowLeft, CircleCheckIcon, CircleXIcon, Mail, Phone, User, Users } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { handlerSubscriberColumns } from "../agents/cols";
 
 export default function HandlerDetailsPage() {
 	const { id } = useParams();
-	const { handler: handlerResponse, isLoadingHandler } = useHandlerInformation(id);
+	const {
+		handler: handlerResponse,
+		isLoadingHandler,
+		activateHandler,
+		deactivateHandler,
+		isActivatingHandler,
+		isDeactivatingHandler,
+	} = useHandlerInformation(id);
 	const navigate = useNavigate();
 
 	const handler = handlerResponse?.data.handler;
@@ -75,6 +82,32 @@ export default function HandlerDetailsPage() {
 						</h1>
 						<p className="text-sm text-gray-500">Handler Details and Performance</p>
 					</div>
+				</div>
+				<div className="flex gap-2">
+					<Button
+						variant="outline"
+						size="sm"
+						className="flex items-center"
+						onClick={() => activateHandler(Number(id))}
+						disabled={isActivatingHandler || handler.status?.toLowerCase() === "active"}
+					>
+						<CircleCheckIcon className="w-4 h-4 mr-2" />
+						{isActivatingHandler ? "Activating..." : "Activate"}
+					</Button>
+					<Button
+						variant="destructive"
+						size="sm"
+						className="flex items-center"
+						onClick={() => deactivateHandler(Number(id))}
+						disabled={
+							isDeactivatingHandler ||
+							handler.status?.toLowerCase() === "inactive" ||
+							handler.status?.toLowerCase() === "deactivated"
+						}
+					>
+						<CircleXIcon className="w-4 h-4 mr-2" />
+						{isDeactivatingHandler ? "Deactivating..." : "Deactivate"}
+					</Button>
 				</div>
 			</div>
 
