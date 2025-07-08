@@ -52,7 +52,6 @@ export interface CompanyFormData {
 	};
 }
 
-// PascalCase interface for API payload
 export interface CompanyApiPayload {
 	EmailAddress: string;
 	CompanyName: string;

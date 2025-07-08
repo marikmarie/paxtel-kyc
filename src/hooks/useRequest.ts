@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { RootState } from "@/app/store";
 import axios, { AxiosError, AxiosInstance } from "axios";
 import { useDispatch, useSelector } from "react-redux";
@@ -27,23 +28,16 @@ export default function useRequest(_requireAuth: boolean = false): AxiosInstance
 			return response;
 		},
 		(error: AxiosError) => {
-			if (!error.response?.data) {
-				return;
-			}
-			// @ts-ignore
 			if (error.response?.status === 401) {
 				dispatch(signout());
 			}
-			// @ts-ignore
 			if (error.response?.data?.message === "File Does Not exist") {
 				return;
 			}
-			// @ts-ignore
 			if (error.response?.data?.message === "Token not found") {
 				return;
 			}
-			// @ts-ignore
-			toast.error(error.response.data?.message);
+			toast.error(error?.response?.data?.message);
 
 			return Promise.reject(error);
 		}
