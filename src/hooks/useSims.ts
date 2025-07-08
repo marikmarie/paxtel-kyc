@@ -75,7 +75,6 @@ export interface MsisdnReportResponse {
     status: number;
 }
 
-// MSISDN Report Hook
 export const useMsisdnReport = ( initialPageNumber = 1, initialPageSize = 10 ) => {
     const request = useRequest();
     const [pageNumber, setPageNumber] = useState( initialPageNumber );
