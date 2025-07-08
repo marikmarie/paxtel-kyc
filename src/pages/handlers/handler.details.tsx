@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { format } from "date-fns";
 import { ArrowLeft, CircleCheckIcon, CircleXIcon, Mail, Phone, User, Users } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { handlerSubscriberColumns } from "../agents/cols";
 
 export default function HandlerDetailsPage() {
@@ -71,10 +71,8 @@ export default function HandlerDetailsPage() {
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div className="flex items-center gap-4">
-					<Button variant="ghost" size="icon" asChild>
-						<Link to="/agents">
-							<ArrowLeft className="h-4 w-4" />
-						</Link>
+					<Button variant="ghost" onClick={() => navigate(-1)}>
+						<ArrowLeft className="h-4 w-4" />
 					</Button>
 					<div>
 						<h1 className="text-2xl font-bold">
@@ -119,48 +117,46 @@ export default function HandlerDetailsPage() {
 							Personal Information
 						</CardTitle>
 					</CardHeader>
-					<CardContent>
-						<div className="space-y-4">
+					<CardContent className="grid grid-cols-2 md:grid-cols-2 gap-6">
+						<div className="flex items-center">
+							<span className="w-32 text-gray-500 font-medium">Full Name:</span>
+							<span>
+								{handler.firstName} {handler.lastName}
+							</span>
+						</div>
+						<div className="flex items-center">
+							<span className="w-32 text-gray-500 font-medium">Email:</span>
 							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Full Name:</span>
-								<span>
-									{handler.firstName} {handler.lastName}
-								</span>
+								<Mail className="w-4 h-4 mr-1 text-gray-500" />
+								<span>{handler.emailAddress}</span>
 							</div>
+						</div>
+						<div className="flex items-center">
+							<span className="w-32 text-gray-500 font-medium">Phone:</span>
 							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Email:</span>
-								<div className="flex items-center">
-									<Mail className="w-4 h-4 mr-1 text-gray-500" />
-									<span>{handler.emailAddress}</span>
-								</div>
+								<Phone className="w-4 h-4 mr-1 text-gray-500" />
+								<span>{handler.msisdn}</span>
 							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Phone:</span>
-								<div className="flex items-center">
-									<Phone className="w-4 h-4 mr-1 text-gray-500" />
-									<span>{handler.msisdn}</span>
-								</div>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Status:</span>
-								<Badge className={getStatusColor(handler.status)}>
-									{handler.status}
-								</Badge>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Role:</span>
-								<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-sm">
-									{handler.role}
-								</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Created:</span>
-								<span>
-									{handler.createdAt
-										? format(new Date(handler.createdAt), "MMM d, yyyy")
-										: "N/A"}
-								</span>
-							</div>
+						</div>
+						<div className="flex items-center">
+							<span className="w-32 text-gray-500 font-medium">Status:</span>
+							<Badge className={getStatusColor(handler.status)}>
+								{handler.status}
+							</Badge>
+						</div>
+						<div className="flex items-center">
+							<span className="w-32 text-gray-500 font-medium">Role:</span>
+							<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-sm">
+								{handler.role}
+							</span>
+						</div>
+						<div className="flex items-center">
+							<span className="w-32 text-gray-500 font-medium">Created:</span>
+							<span>
+								{handler.createdAt
+									? format(new Date(handler.createdAt), "MMM d, yyyy")
+									: "N/A"}
+							</span>
 						</div>
 					</CardContent>
 				</Card>
@@ -172,42 +168,34 @@ export default function HandlerDetailsPage() {
 							Performance Report
 						</CardTitle>
 					</CardHeader>
-					<CardContent>
-						{handlerReport ? (
-							<div className="grid grid-cols-2 gap-4">
-								<div className="space-y-1">
-									<p className="text-sm text-muted-foreground">
-										Total Subscribers
-									</p>
-									<p className="text-2xl font-bold">{handlerReport.total || 0}</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-muted-foreground">Today</p>
-									<p className="text-2xl font-bold">{handlerReport.today || 0}</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-muted-foreground">This Week</p>
-									<p className="text-2xl font-bold">
-										{handlerReport.thisWeek || 0}
-									</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-muted-foreground">This Month</p>
-									<p className="text-2xl font-bold">
-										{handlerReport.thisMonth || 0}
-									</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-muted-foreground">Deregistered</p>
-									<p className="text-2xl font-bold">
-										{handlerReport.deregistered || 0}
-									</p>
-								</div>
+					{handlerReport ? (
+						<CardContent className="grid grid-cols-3 md:grid-cols-3 gap-6">
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">Total Subscribers</p>
+								<p className="text-2xl font-bold">{handlerReport.total || 0}</p>
 							</div>
-						) : (
-							<p className="text-gray-500 italic">No performance data available</p>
-						)}
-					</CardContent>
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">Today</p>
+								<p className="text-2xl font-bold">{handlerReport.today || 0}</p>
+							</div>
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">This Week</p>
+								<p className="text-2xl font-bold">{handlerReport.thisWeek || 0}</p>
+							</div>
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">This Month</p>
+								<p className="text-2xl font-bold">{handlerReport.thisMonth || 0}</p>
+							</div>
+							<div className="space-y-1">
+								<p className="text-sm text-muted-foreground">Deregistered</p>
+								<p className="text-2xl font-bold">
+									{handlerReport.deregistered || 0}
+								</p>
+							</div>
+						</CardContent>
+					) : (
+						<p className="text-gray-500 italic">No performance data available</p>
+					)}
 				</Card>
 			</div>
 
