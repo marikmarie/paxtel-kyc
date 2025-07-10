@@ -18,7 +18,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { useCompanies } from "@/hooks/useCompanies";
-import { CompanyApiPayload, CompanyFormData, companyFormSchema } from "@/schemas/company.schema";
+import { CompanyFormData, companyFormSchema } from "@/schemas/company.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -67,26 +67,43 @@ export default function AddCompanyForm() {
 	});
 
 	const onSubmit = async (data: CompanyFormData) => {
-		const apiPayload: CompanyApiPayload = {
-			EmailAddress: data.emailAddress,
-			CompanyName: data.companyName,
-			PhoneNumber: data.phoneNumber,
-			TypeOfBusiness: data.typeOfBusiness,
-			IndustrySector: data.industrySector,
-			TinNumber: data.tinNumber,
-			DateOfRegistration: data.dateOfRegistration.replace(/-/g, "/"),
-			CountryOfIncorporation: data.countryOfIncorporation,
-			PhysicalAddress: data.physicalAddress,
-			WebsiteUrl: data.websiteUrl,
-			Files: {
-				CertificateOfIncorporation: data.files?.certificateOfIncorporation || null,
-				TradingLicense: data.files?.tradingLicense || null,
-				RequestLetter: data.files?.requestLetter || null,
-				CompanyForm7: data.files?.companyForm7 || null,
-				CompanyForm18: data.files?.companyForm18 || null,
-			},
-		};
-		createCompany(apiPayload);
+		const formData = new FormData();
+		formData.append("CompanyName", data.companyName);
+		formData.append("EmailAddress", data.emailAddress.trim());
+		formData.append("PhoneNumber", data.phoneNumber);
+		formData.append("TypeOfBusiness", data.typeOfBusiness);
+		formData.append("IndustrySector", data.industrySector);
+		formData.append("TinNumber", data.tinNumber);
+
+		// Format date as YYYY/MM/DD
+		let date = data.dateOfRegistration;
+		if (date.includes("-")) {
+			const [year, month, day] = date.split("-");
+			date = `${year}/${month}/${day}`;
+		}
+		formData.append("DateOfRegistration", date);
+
+		formData.append("CountryOfIncorporation", data.countryOfIncorporation);
+		formData.append("PhysicalAddress", data.physicalAddress);
+		if (data.websiteUrl) formData.append("WebsiteUrl", data.websiteUrl);
+
+		if (data.files) {
+			if (data.files.certificateOfIncorporation)
+				formData.append(
+					"Files.CertificateOfIncorporation",
+					data.files.certificateOfIncorporation
+				);
+			if (data.files.tradingLicense)
+				formData.append("Files.TradingLicense", data.files.tradingLicense);
+			if (data.files.requestLetter)
+				formData.append("Files.RequestLetter", data.files.requestLetter);
+			if (data.files.companyForm7)
+				formData.append("Files.CompanyForm7", data.files.companyForm7);
+			if (data.files.companyForm18)
+				formData.append("Files.CompanyForm18", data.files.companyForm18);
+		}
+
+		createCompany(formData);
 	};
 
 	return (

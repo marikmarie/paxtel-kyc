@@ -349,11 +349,7 @@ export default function SubscriberDetails() {
 							</div>
 							<div className="flex items-start">
 								<span className="w-32 text-gray-500 font-medium">Expiry Date:</span>
-								<span>
-									{subscriber.expirydate
-										? format(new Date(subscriber.expirydate), "MMM d, yyyy")
-										: "N/A"}
-								</span>
+								<span>{subscriber.expirydate ? subscriber.expirydate : "N/A"}</span>
 							</div>
 						</div>
 					</CardContent>
