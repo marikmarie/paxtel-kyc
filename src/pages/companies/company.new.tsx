@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
+import { FileUpload } from "@/components/ui/file-upload";
 import {
 	Form,
 	FormControl,
@@ -55,11 +56,17 @@ export default function AddCompanyForm() {
 			dateOfRegistration: "",
 			countryOfIncorporation: "",
 			physicalAddress: "",
+			files: {
+				certificateOfIncorporation: undefined,
+				tradingLicense: undefined,
+				requestLetter: undefined,
+				companyForm7: undefined,
+				companyForm18: undefined,
+			},
 		},
 	});
 
 	const onSubmit = async (data: CompanyFormData) => {
-		// Transform to PascalCase and format date
 		const apiPayload: CompanyApiPayload = {
 			EmailAddress: data.emailAddress,
 			CompanyName: data.companyName,
@@ -71,9 +78,14 @@ export default function AddCompanyForm() {
 			CountryOfIncorporation: data.countryOfIncorporation,
 			PhysicalAddress: data.physicalAddress,
 			WebsiteUrl: data.websiteUrl,
-			Files: data.files,
+			Files: {
+				CertificateOfIncorporation: data.files?.certificateOfIncorporation || null,
+				TradingLicense: data.files?.tradingLicense || null,
+				RequestLetter: data.files?.requestLetter || null,
+				CompanyForm7: data.files?.companyForm7 || null,
+				CompanyForm18: data.files?.companyForm18 || null,
+			},
 		};
-
 		createCompany(apiPayload);
 	};
 
@@ -263,6 +275,105 @@ export default function AddCompanyForm() {
 											<Input
 												placeholder="Enter physical address"
 												{...field}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+						</div>
+
+						{/* File Uploads */}
+						<div className="grid grid-cols-4 md:grid-cols-3 gap-6">
+							<FormField
+								control={form.control}
+								name="files.certificateOfIncorporation"
+								render={({ field: { value, onChange, ...field } }) => (
+									<FormItem>
+										<FormLabel>Certificate of Incorporation</FormLabel>
+										<FormControl>
+											<FileUpload
+												{...field}
+												value={value}
+												onChange={(file) => onChange(file || undefined)}
+												accept=".pdf,.jpg,.jpeg,.png"
+												maxSize={5 * 1024 * 1024}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="files.tradingLicense"
+								render={({ field: { value, onChange, ...field } }) => (
+									<FormItem>
+										<FormLabel>Trading License</FormLabel>
+										<FormControl>
+											<FileUpload
+												{...field}
+												value={value}
+												onChange={(file) => onChange(file || undefined)}
+												accept=".pdf,.jpg,.jpeg,.png"
+												maxSize={5 * 1024 * 1024}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="files.requestLetter"
+								render={({ field: { value, onChange, ...field } }) => (
+									<FormItem>
+										<FormLabel>Request Letter</FormLabel>
+										<FormControl>
+											<FileUpload
+												{...field}
+												value={value}
+												onChange={(file) => onChange(file || undefined)}
+												accept=".pdf,.jpg,.jpeg,.png"
+												maxSize={5 * 1024 * 1024}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="files.companyForm7"
+								render={({ field: { value, onChange, ...field } }) => (
+									<FormItem>
+										<FormLabel>Company Form 7</FormLabel>
+										<FormControl>
+											<FileUpload
+												{...field}
+												value={value}
+												onChange={(file) => onChange(file || undefined)}
+												accept=".pdf,.jpg,.jpeg,.png"
+												maxSize={5 * 1024 * 1024}
+											/>
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="files.companyForm18"
+								render={({ field: { value, onChange, ...field } }) => (
+									<FormItem>
+										<FormLabel>Company Form 18</FormLabel>
+										<FormControl>
+											<FileUpload
+												{...field}
+												value={value}
+												onChange={(file) => onChange(file || undefined)}
+												accept=".pdf,.jpg,.jpeg,.png"
+												maxSize={5 * 1024 * 1024}
 											/>
 										</FormControl>
 										<FormMessage />

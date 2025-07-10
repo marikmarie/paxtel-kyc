@@ -9,6 +9,7 @@ import {
 import { CompanyDetails, CompanyMsisdn } from "@/types/company.types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+
 export const useCompanies = (companyId?: number) => {
 	const queryClient = useQueryClient();
 	const request = useRequest();
@@ -39,7 +40,39 @@ export const useCompanies = (companyId?: number) => {
 
 	const { mutate: createCompany, isPending: isCreatingCompany } = useMutation({
 		mutationFn: async (data: CompanyApiPayload) => {
-			const response = await request.post("/company", data);
+			const formData = new FormData();
+			formData.append("CompanyName", data.CompanyName);
+			formData.append("EmailAddress", data.EmailAddress);
+			formData.append("PhoneNumber", data.PhoneNumber);
+			formData.append("TypeOfBusiness", data.TypeOfBusiness);
+			formData.append("IndustrySector", data.IndustrySector);
+			formData.append("TinNumber", data.TinNumber);
+			formData.append("DateOfRegistration", data.DateOfRegistration);
+			formData.append("CountryOfIncorporation", data.CountryOfIncorporation);
+			formData.append("PhysicalAddress", data.PhysicalAddress);
+			if (data.WebsiteUrl) formData.append("WebsiteUrl", data.WebsiteUrl);
+
+			if (data.Files) {
+				if (data.Files.CertificateOfIncorporation)
+					formData.append(
+						"Files.CertificateOfIncorporation",
+						data.Files.CertificateOfIncorporation
+					);
+				if (data.Files.TradingLicense)
+					formData.append("Files.TradingLicense", data.Files.TradingLicense);
+				if (data.Files.RequestLetter)
+					formData.append("Files.RequestLetter", data.Files.RequestLetter);
+				if (data.Files.CompanyForm7)
+					formData.append("Files.CompanyForm7", data.Files.CompanyForm7);
+				if (data.Files.CompanyForm18)
+					formData.append("Files.CompanyForm18", data.Files.CompanyForm18);
+			}
+
+			const response = await request.post("/company", formData, {
+				headers: {
+					"Content-Type": "multipart/form-data",
+				},
+			});
 			return response.data;
 		},
 		onSuccess: () => {

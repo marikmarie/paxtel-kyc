@@ -48,7 +48,11 @@ export interface CompanyFormData {
 	physicalAddress: string;
 	websiteUrl?: string;
 	files?: {
-		[key: string]: File;
+		certificateOfIncorporation?: File | null;
+		tradingLicense?: File | null;
+		requestLetter?: File | null;
+		companyForm7?: File | null;
+		companyForm18?: File | null;
 	};
 }
 
@@ -64,7 +68,11 @@ export interface CompanyApiPayload {
 	PhysicalAddress: string;
 	WebsiteUrl?: string;
 	Files?: {
-		[key: string]: File;
+		CertificateOfIncorporation?: File | null;
+		TradingLicense?: File | null;
+		RequestLetter?: File | null;
+		CompanyForm7?: File | null;
+		CompanyForm18?: File | null;
 	};
 }
 
