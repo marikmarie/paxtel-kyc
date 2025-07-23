@@ -87,7 +87,7 @@ export const subscriberColumns: ColumnDef<SubscriberDataDto>[] = [
 		accessorKey: "createdAt",
 		header: "Created",
 		cell: ({ row }) => {
-			const created = format_date(row.getValue("createdAt"));
+			const created = format_date(row.getValue("createdAt"), true);
 			return <span>{created}</span>;
 		},
 	},
