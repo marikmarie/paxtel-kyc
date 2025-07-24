@@ -263,6 +263,13 @@ export default function SubscribersList() {
 					</div>
 				)}
 
+				{filteredSubscribers && (
+					<div className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-gray-500 text-white rounded-full">
+						{filteredSubscribers.length} subscriber
+						{filteredSubscribers.length === 1 ? "" : "s"} match your filters
+					</div>
+				)}
+
 				<DataTable
 					data={filteredSubscribers || []}
 					columns={subscriberColumns}
