@@ -72,10 +72,10 @@ export default function SubscriberDetails() {
 		);
 	}
 
-	if (!subscriber) {
+	if (!isLoadingSubscribers && !subscriber) {
 		return (
 			<div className="flex items-center justify-center h-64">
-				<div className="">
+				<div>
 					<p className="text-center text-red-500 font-medium">Subscriber not found</p>
 					<p className="text-center text-red-500 font-medium">
 						No subscriber details found
@@ -201,7 +201,7 @@ export default function SubscriberDetails() {
 		<div className="h-full flex flex-col space-y-6 mx-auto">
 			<div className="flex justify-between items-center mb-2">
 				<h1 className="text-2xl font-bold">
-					{subscriber.givenName} {subscriber.surname}
+					{subscriber?.givenName} {subscriber?.surname}
 				</h1>
 				<div className="flex gap-2">
 					<Button
@@ -246,7 +246,7 @@ export default function SubscriberDetails() {
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Full Name:</span>
 								<span>
-									{subscriber.surname} {subscriber.givenName}
+									{subscriber?.surname} {subscriber?.givenName}
 								</span>
 							</div>
 							<div className="flex items-center">
@@ -255,50 +255,54 @@ export default function SubscriberDetails() {
 								</span>
 								<div className="flex items-center">
 									<Phone className="w-4 h-4 mr-1 text-gray-500" />
-									<span>{subscriber.subscriberMsisdn}</span>
+									<span>{subscriber?.subscriberMsisdn}</span>
 								</div>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Gender:</span>
-								<span>{subscriber.sex}</span>
+								<span>{subscriber?.sex}</span>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">
 									Date of Birth:
 								</span>
-								<span>{subscriber.dateOfBirth || "N/A"}</span>
+								<span>
+									{subscriber?.dateOfBirth
+										? format(new Date(subscriber?.dateOfBirth), "MMM d, yyyy")
+										: "N/A"}
+								</span>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">District:</span>
-								<span>{subscriber.district || "N/A"}</span>
+								<span>{subscriber?.district || "N/A"}</span>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">County:</span>
-								<span>{subscriber.county || "N/A"}</span>
+								<span>{subscriber?.county || "N/A"}</span>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Subcounty:</span>
-								<span>{subscriber.subcounty || "N/A"}</span>
+								<span>{subscriber?.subcounty || "N/A"}</span>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Parish:</span>
-								<span>{subscriber.parish || "N/A"}</span>
+								<span>{subscriber?.parish || "N/A"}</span>
 							</div>
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Village:</span>
-								<span>{subscriber.village || "N/A"}</span>
+								<span>{subscriber?.village || "N/A"}</span>
 							</div>
 						</div>
 						<div className="space-y-2">
-							{subscriber.status && (
+							{subscriber?.status && (
 								<div className="flex items-center">
 									<span className="w-32 text-gray-500 font-medium">Status:</span>
 									<div
 										className={`p-2 rounded-sm ${getStatusColor(
-											subscriber.status || ""
+											subscriber?.status || ""
 										)}`}
 									>
-										{changeCase(subscriber.status, "split")}
+										{changeCase(subscriber?.status, "split")}
 									</div>
 								</div>
 							)}
@@ -306,7 +310,7 @@ export default function SubscriberDetails() {
 								<span className="w-32 text-gray-500 font-medium">Nationality:</span>
 								<div className="flex items-center">
 									<Flag className="w-4 h-4 mr-1 text-gray-500" />
-									<span>{subscriber.nationality}</span>
+									<span>{subscriber?.nationality}</span>
 								</div>
 							</div>
 						</div>
@@ -325,8 +329,8 @@ export default function SubscriberDetails() {
 							<div className="flex items-start">
 								<span className="w-32 text-gray-500 font-medium">Created At:</span>
 								<span>
-									{subscriber.createdAt
-										? format(new Date(subscriber.createdAt), "MMM d, yyyy")
+									{subscriber?.createdAt
+										? format(new Date(subscriber?.createdAt), "MMM d, yyyy")
 										: "N/A"}
 								</span>
 							</div>
@@ -337,7 +341,7 @@ export default function SubscriberDetails() {
 								<div className="flex items-center">
 									<UserCheck className="w-4 h-4 mr-1 text-gray-500" />
 									<span>
-										{subscriber.agentFirstName} {subscriber.agentLastName}
+										{subscriber?.agentFirstName} {subscriber?.agentLastName}
 									</span>
 								</div>
 							</div>
@@ -345,11 +349,13 @@ export default function SubscriberDetails() {
 								<span className="w-32 text-gray-500 font-medium">
 									Registration Type:
 								</span>
-								<span>{subscriber.registrationType || "N/A"}</span>
+								<span>{subscriber?.registrationType || "N/A"}</span>
 							</div>
 							<div className="flex items-start">
 								<span className="w-32 text-gray-500 font-medium">Expiry Date:</span>
-								<span>{subscriber.expirydate ? subscriber.expirydate : "N/A"}</span>
+								<span>
+									{subscriber?.expirydate ? subscriber?.expirydate : "N/A"}
+								</span>
 							</div>
 						</div>
 					</CardContent>
@@ -367,11 +373,11 @@ export default function SubscriberDetails() {
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">ID Type:</span>
-							<span>{subscriber.idType}</span>
+							<span>{subscriber?.idType}</span>
 						</div>
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">ID Number:</span>
-							<span>{subscriber.idNumber}</span>
+							<span>{subscriber?.idNumber}</span>
 						</div>
 					</div>
 				</CardContent>
@@ -441,15 +447,15 @@ export default function SubscriberDetails() {
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">Handler Name:</span>
 							<span>
-								{subscriber.handlerFirstName} {subscriber.handlerLastName}{" "}
-								{!subscriber.handlerFirstName &&
-									!subscriber.handlerLastName &&
+								{subscriber?.handlerFirstName} {subscriber?.handlerLastName}{" "}
+								{!subscriber?.handlerFirstName &&
+									!subscriber?.handlerLastName &&
 									"(N/A)"}
 							</span>
 						</div>
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">Number:</span>
-							<span>{subscriber.handlerNumber || "(N/A)"}</span>
+							<span>{subscriber?.handlerNumber || "(N/A)"}</span>
 						</div>
 					</div>
 				</CardContent>
@@ -466,36 +472,36 @@ export default function SubscriberDetails() {
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">IMSI:</span>
-							<span>{subscriber.imsi}</span>
+							<span>{subscriber?.imsi}</span>
 						</div>
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">ICCID:</span>
-							<span>{subscriber.iccid}</span>
+							<span>{subscriber?.iccid}</span>
 						</div>
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">Category Type:</span>
-							<span>{subscriber.categoryType}</span>
+							<span>{subscriber?.categoryType}</span>
 						</div>
 						<div className="flex items-center">
 							<span className="w-32 text-gray-500 font-medium">SIM Type:</span>
-							<span>{subscriber.simType}</span>
+							<span>{subscriber?.simType}</span>
 						</div>
-						{subscriber.oldImsi && (
+						{subscriber?.oldImsi && (
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Old IMSI:</span>
-								<span>{subscriber.oldImsi}</span>
+								<span>{subscriber?.oldImsi}</span>
 							</div>
 						)}
-						{subscriber.oldIccid && (
+						{subscriber?.oldIccid && (
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Old ICCID:</span>
-								<span>{subscriber.oldIccid}</span>
+								<span>{subscriber?.oldIccid}</span>
 							</div>
 						)}
-						{subscriber.oldMsisdn && (
+						{subscriber?.oldMsisdn && (
 							<div className="flex items-center">
 								<span className="w-32 text-gray-500 font-medium">Old MSISDN:</span>
-								<span>{subscriber.oldMsisdn}</span>
+								<span>{subscriber?.oldMsisdn}</span>
 							</div>
 						)}
 					</div>

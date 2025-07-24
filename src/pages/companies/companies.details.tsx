@@ -4,14 +4,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
 import { useCompanies } from "@/hooks/useCompanies";
 import { Viewer } from "@react-pdf-viewer/core";
 import { format } from "date-fns";
 import {
-	BarChart3,
+	Activity,
 	Briefcase,
 	Building2,
 	Calendar,
+	ChevronRight,
 	Download,
 	Edit,
 	FileText,
@@ -20,20 +22,26 @@ import {
 	MapPin,
 	Phone,
 	Plus,
+	Shield,
+	TrendingUp,
 	User,
+	Users,
+	CheckCircle,
+	Clock,
+	AlertCircle,
+	X,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { companyMsisdnColumns } from "./company-msisdn.columns";
 import RepresentativeForm from "./representative.form";
+import ExportNumbers from "./export-numbers";
 
 export default function CompanyDetails() {
 	const { id } = useParams<{ id: string }>();
 	const companyId = id ? parseInt(id) : undefined;
 	const [showRepresentativeForm, setShowRepresentativeForm] = useState(false);
-
 	const { company, companyMsisdns, isLoadingCompany } = useCompanies(companyId);
-
 	const [activeTab, setActiveTab] = useState("overview");
 
 	if (isLoadingCompany) {
@@ -44,12 +52,16 @@ export default function CompanyDetails() {
 		return (
 			<div className="flex items-center justify-center h-64">
 				<div className="text-center">
+					<Building2 className="w-16 h-16 mx-auto text-gray-300 mb-4" />
 					<h2 className="text-2xl font-bold text-gray-700">Company Not Found</h2>
 					<p className="text-gray-500 mt-2">
 						The company you're looking for doesn't exist or you don't have access.
 					</p>
 					<Button className="mt-4" asChild>
-						<Link to="/companies">Back to Companies</Link>
+						<Link to="/companies">
+							<ChevronRight className="w-4 h-4 mr-2 rotate-180" />
+							Back to Companies
+						</Link>
 					</Button>
 				</div>
 			</div>
@@ -60,371 +72,543 @@ export default function CompanyDetails() {
 		? format(new Date(company.bio.dateOfRegistration), "MMMM dd, yyyy")
 		: "Not available";
 
+	const getVerificationIcon = (status: string) => {
+		switch (status?.toUpperCase()) {
+			case "VERIFIED":
+				return <CheckCircle className="h-4 w-4 text-green-600" />;
+			case "PENDING":
+				return <Clock className="h-4 w-4 text-yellow-600" />;
+			default:
+				return <AlertCircle className="h-4 w-4 text-red-600" />;
+		}
+	};
+
+	const getVerificationBadge = (status: string) => {
+		switch (status?.toUpperCase()) {
+			case "VERIFIED":
+				return (
+					<Badge className="bg-green-100 text-green-800 border-green-200">Verified</Badge>
+				);
+			case "PENDING":
+				return (
+					<Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+						Pending
+					</Badge>
+				);
+			default:
+				return <Badge className="bg-red-100 text-red-800 border-red-200">Unverified</Badge>;
+		}
+	};
+
 	return (
-		<div className="h-full flex flex-col space-y-6 mx-auto">
-			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b">
-				<div>
-					<h1 className="text-2xl font-bold flex items-center">
-						<Building2 className="mr-2 h-6 w-6 text-blue-600" />
-						{company.bio.companyName}
-						{company.bio.isVerified === "VERIFIED" && (
-							<Badge className="ml-2 bg-green-100 text-green-800">Verified</Badge>
-						)}
-					</h1>
-					<p className="text-gray-500 text-sm mt-1">
-						{company.bio.industrySector} · {company.bio.typeOfBusiness}
-					</p>
+		<div className="g-gray-50/50">
+			<div className="mx-auto space-y-8">
+				{/* Header Section */}
+				<div className="bg-white rounded-lg border shadow-sm">
+					<div className="p-6">
+						<div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+							<div className="flex-1">
+								<div className="flex items-center gap-3 mb-2">
+									<div className="p-2 bg-blue-100 rounded-lg">
+										<Building2 className="h-6 w-6 text-blue-600" />
+									</div>
+									<h1 className="text-3xl font-bold text-gray-900">
+										{company.bio.companyName}
+									</h1>
+									{getVerificationBadge(company.bio.isVerified)}
+								</div>
+								<p className="text-gray-600 flex items-center gap-2">
+									<Briefcase className="h-4 w-4" />
+									{company.bio.industrySector} • {company.bio.typeOfBusiness}
+								</p>
+								<p className="text-sm text-gray-500 mt-1 flex items-center gap-2">
+									<Calendar className="h-4 w-4" />
+									Registered on {formattedDate}
+								</p>
+							</div>
+							<div className="flex gap-3">
+								<Button variant="outline" asChild>
+									<Link to={`/companies/${id}/edit`}>
+										<Edit className="mr-2 h-4 w-4" />
+										Edit Company
+									</Link>
+								</Button>
+							</div>
+						</div>
+					</div>
 				</div>
-				<Button variant="outline" asChild>
-					<Link to={`/companies/${id}/edit`}>
-						<Edit className="mr-2 h-4 w-4" />
-						Edit Company
-					</Link>
-				</Button>
-			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-				<Card>
-					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-						<CardTitle className="text-sm font-medium">Total Numbers</CardTitle>
-						<Phone className="h-4 w-4 text-blue-600" />
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{company.Msisdns.totalNumbers}</div>
-					</CardContent>
-				</Card>
-				<Card>
-					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-						<CardTitle className="text-sm font-medium">Active Numbers</CardTitle>
-						<Badge className="bg-green-100 text-green-800">Active</Badge>
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{company.Msisdns.activeNumbers}</div>
-						<p className="text-xs text-gray-500 mt-1">
-							{company.Msisdns.totalNumbers > 0
-								? `${(
-										(company.Msisdns.activeNumbers /
-											company.Msisdns.totalNumbers) *
-										100
-								  ).toFixed(1)}%`
-								: "0%"}{" "}
-							of total
-						</p>
-					</CardContent>
-				</Card>
-				<Card>
-					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-						<CardTitle className="text-sm font-medium">Inactive Numbers</CardTitle>
-						<Badge className="bg-red-100 text-red-800">Inactive</Badge>
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{company.Msisdns.inActiveNumbers}</div>
-						<p className="text-xs text-gray-500 mt-1">
-							{company.Msisdns.totalNumbers > 0
-								? `${(
-										(company.Msisdns.inActiveNumbers /
-											company.Msisdns.totalNumbers) *
-										100
-								  ).toFixed(1)}%`
-								: "0%"}{" "}
-							of total
-						</p>
-					</CardContent>
-				</Card>
-			</div>
-
-			<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-				<TabsList>
-					<TabsTrigger value="overview">Company Overview</TabsTrigger>
-					<TabsTrigger value="numbers">Company Numbers</TabsTrigger>
-					<TabsTrigger value="documents">Documents</TabsTrigger>
-				</TabsList>
-
-				<TabsContent value="overview" className="space-y-6">
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-						{/* Company Information */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg font-medium flex items-center">
-									<Building2 className="h-5 w-5 mr-2 text-blue-600" />
-									Company Information
+				{/* Stats Cards */}
+				<div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+					<Card className="border-l-4 border-l-blue-500">
+						<CardHeader className="pb-2">
+							<div className="flex items-center justify-between">
+								<CardTitle className="text-sm font-medium text-gray-600">
+									Total Numbers
 								</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Company Name</p>
-										<p className="font-medium">{company.bio.companyName}</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">TIN Number</p>
-										<p className="font-medium">{company.bio.tinNumber}</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Business Type</p>
-										<p className="font-medium">{company.bio.typeOfBusiness}</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Industry Sector</p>
-										<p className="font-medium">{company.bio.industrySector}</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">Registration Date</p>
-										<p className="font-medium flex items-center">
-											<Calendar className="h-4 w-4 mr-1 text-gray-500" />
-											{formattedDate}
-										</p>
-									</div>
-									<div className="space-y-1">
-										<p className="text-sm text-gray-500">
-											Country of Incorporation
-										</p>
-										<p className="font-medium">
-											{company.bio.countryOfIncorporation}
-										</p>
-									</div>
-								</div>
-							</CardContent>
-						</Card>
+								<Phone className="h-5 w-5 text-blue-600" />
+							</div>
+						</CardHeader>
+						<CardContent>
+							<div className="text-3xl font-bold text-gray-900">
+								{company.Msisdns.totalNumbers.toLocaleString()}
+							</div>
+							<p className="text-sm text-gray-500 mt-1">All assigned numbers</p>
+						</CardContent>
+					</Card>
 
-						{/* Contact Information */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg font-medium flex items-center">
-									<Mail className="h-5 w-5 mr-2 text-blue-600" />
-									Contact Information
+					<Card className="border-l-4 border-l-green-500">
+						<CardHeader className="pb-2">
+							<div className="flex items-center justify-between">
+								<CardTitle className="text-sm font-medium text-gray-600">
+									Active Numbers
 								</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Email Address</p>
-									<p className="font-medium flex items-center">
-										<Mail className="h-4 w-4 mr-1 text-gray-500" />
-										{company.bio.emailAddress}
-									</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Phone Number</p>
-									<p className="font-medium flex items-center">
-										<Phone className="h-4 w-4 mr-1 text-gray-500" />
-										{company.bio.phoneNumber}
-									</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Website</p>
-									<p className="font-medium flex items-center">
-										<Globe className="h-4 w-4 mr-1 text-gray-500" />
-										{company.bio.websiteUrl || "Not provided"}
-									</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Physical Address</p>
-									<p className="font-medium flex items-center">
-										<MapPin className="h-4 w-4 mr-1 text-gray-500" />
-										{company.bio.physicalAddress}
-									</p>
-								</div>
-							</CardContent>
-						</Card>
+								<Activity className="h-5 w-5 text-green-600" />
+							</div>
+						</CardHeader>
+						<CardContent>
+							<div className="text-3xl font-bold text-gray-900">
+								{company.Msisdns.activeNumbers.toLocaleString()}
+							</div>
+							<div className="flex items-center gap-2 mt-1">
+								<TrendingUp className="h-3 w-3 text-green-600" />
+								<p className="text-sm text-green-600">
+									{company.Msisdns.totalNumbers > 0
+										? `${(
+												(company.Msisdns.activeNumbers /
+													company.Msisdns.totalNumbers) *
+												100
+										  ).toFixed(1)}%`
+										: "0%"}{" "}
+									of total
+								</p>
+							</div>
+						</CardContent>
+					</Card>
 
-						{/* Representative Information */}
-						<Card>
-							<CardHeader>
-								<div className="flex items-center justify-between">
-									<CardTitle className="text-lg font-medium flex items-center">
-										<User className="h-5 w-5 mr-2 text-blue-600" />
-										Company Representative
-									</CardTitle>
-									{!company.representative && (
-										<Button
-											variant="outline"
-											size="sm"
-											onClick={() =>
-												setShowRepresentativeForm(!showRepresentativeForm)
-											}
-										>
-											<Plus className="h-4 w-4 mr-2" />
-											{showRepresentativeForm
-												? "Cancel"
-												: "Add Representative"}
-										</Button>
-									)}
-								</div>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								{showRepresentativeForm ? (
-									<RepresentativeForm
-										onSuccess={() => setShowRepresentativeForm(false)}
+					<Card className="border-l-4 border-l-red-500">
+						<CardHeader className="pb-2">
+							<div className="flex items-center justify-between">
+								<CardTitle className="text-sm font-medium text-gray-600">
+									Inactive Numbers
+								</CardTitle>
+								<AlertCircle className="h-5 w-5 text-red-600" />
+							</div>
+						</CardHeader>
+						<CardContent>
+							<div className="text-3xl font-bold text-gray-900">
+								{company.Msisdns.inActiveNumbers.toLocaleString()}
+							</div>
+							<p className="text-sm text-red-600 mt-1">
+								{company.Msisdns.totalNumbers > 0
+									? `${(
+											(company.Msisdns.inActiveNumbers /
+												company.Msisdns.totalNumbers) *
+											100
+									  ).toFixed(1)}%`
+									: "0%"}{" "}
+								of total
+							</p>
+						</CardContent>
+					</Card>
+
+					<Card className="border-l-4 border-l-purple-500">
+						<CardHeader className="pb-2">
+							<div className="flex items-center justify-between">
+								<CardTitle className="text-sm font-medium text-gray-600">
+									Representatives
+								</CardTitle>
+								<Users className="h-5 w-5 text-purple-600" />
+							</div>
+						</CardHeader>
+						<CardContent>
+							<div className="text-3xl font-bold text-gray-900">
+								{company.representative ? "1" : "0"}
+							</div>
+							<p className="text-sm text-gray-500 mt-1">
+								{company.representative
+									? "Representative added"
+									: "No representative"}
+							</p>
+						</CardContent>
+					</Card>
+				</div>
+
+				{/* Main Content Tabs */}
+				<div className="bg-white rounded-lg border shadow-sm">
+					<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+						<div className="border-b px-6">
+							<TabsList className="grid w-full grid-cols-3 bg-transparent h-12">
+								<TabsTrigger
+									value="overview"
+									className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:border-b-2 data-[state=active]:border-blue-700"
+								>
+									Company Overview
+								</TabsTrigger>
+								<TabsTrigger
+									value="numbers"
+									className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:border-b-2 data-[state=active]:border-blue-700"
+								>
+									Company Numbers ({company.Msisdns.totalNumbers})
+								</TabsTrigger>
+								<TabsTrigger
+									value="documents"
+									className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:border-b-2 data-[state=active]:border-blue-700"
+								>
+									Documents ({company.files?.length || 0})
+								</TabsTrigger>
+							</TabsList>
+						</div>
+
+						<TabsContent value="overview" className="p-6 space-y-6">
+							<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+								{/* Company Information */}
+								<Card className="lg:col-span-1">
+									<CardHeader>
+										<CardTitle className="text-lg font-semibold flex items-center">
+											<Building2 className="h-5 w-5 mr-2 text-blue-600" />
+											Company Information
+										</CardTitle>
+									</CardHeader>
+									<CardContent className="space-y-4">
+										<div className="space-y-3">
+											<InfoItem
+												label="Company Name"
+												value={company.bio.companyName}
+											/>
+											<InfoItem
+												label="TIN Number"
+												value={company.bio.tinNumber}
+											/>
+											<InfoItem
+												label="Business Type"
+												value={company.bio.typeOfBusiness}
+											/>
+											<InfoItem
+												label="Industry Sector"
+												value={company.bio.industrySector}
+											/>
+											<InfoItem
+												label="Registration Date"
+												value={formattedDate}
+												icon={
+													<Calendar className="h-4 w-4 text-gray-500" />
+												}
+											/>
+											<InfoItem
+												label="Country of Incorporation"
+												value={company.bio.countryOfIncorporation}
+											/>
+										</div>
+									</CardContent>
+								</Card>
+
+								{/* Contact Information */}
+								<Card className="lg:col-span-1">
+									<CardHeader>
+										<CardTitle className="text-lg font-semibold flex items-center">
+											<Mail className="h-5 w-5 mr-2 text-blue-600" />
+											Contact Information
+										</CardTitle>
+									</CardHeader>
+									<CardContent className="space-y-4">
+										<div className="space-y-3">
+											<InfoItem
+												label="Email Address"
+												value={company.bio.emailAddress}
+												icon={<Mail className="h-4 w-4 text-gray-500" />}
+											/>
+											<InfoItem
+												label="Phone Number"
+												value={company.bio.phoneNumber}
+												icon={<Phone className="h-4 w-4 text-gray-500" />}
+											/>
+											<InfoItem
+												label="Website"
+												value={company.bio.websiteUrl || "Not provided"}
+												icon={<Globe className="h-4 w-4 text-gray-500" />}
+											/>
+											<InfoItem
+												label="Physical Address"
+												value={company.bio.physicalAddress}
+												icon={<MapPin className="h-4 w-4 text-gray-500" />}
+											/>
+										</div>
+									</CardContent>
+								</Card>
+
+								{/* Representative Information */}
+								<Card className="lg:col-span-1">
+									<CardHeader>
+										<div className="flex items-center justify-between">
+											<CardTitle className="text-lg font-semibold flex items-center">
+												<User className="h-5 w-5 mr-2 text-blue-600" />
+												Company Representative
+											</CardTitle>
+											{!company.representative && (
+												<Button
+													variant="outline"
+													size="sm"
+													onClick={() =>
+														setShowRepresentativeForm(
+															!showRepresentativeForm
+														)
+													}
+												>
+													{showRepresentativeForm ? (
+														<X className="h-4 w-4 mr-2" />
+													) : (
+														<Plus className="h-4 w-4 mr-2" />
+													)}
+													{showRepresentativeForm
+														? "Cancel"
+														: "Add Representative"}
+												</Button>
+											)}
+										</div>
+									</CardHeader>
+									<CardContent>
+										{showRepresentativeForm ? (
+											<RepresentativeForm
+												onSuccess={() => setShowRepresentativeForm(false)}
+											/>
+										) : company.representative ? (
+											<div className="space-y-3">
+												<InfoItem
+													label="Full Name"
+													value={`${company.representative.firstName} ${company.representative.lastName}`}
+												/>
+												<InfoItem
+													label="Position"
+													value={company.representative.position}
+													icon={
+														<Briefcase className="h-4 w-4 text-gray-500" />
+													}
+												/>
+												<InfoItem
+													label="Phone Number"
+													value={company.representative.msisdn}
+													icon={
+														<Phone className="h-4 w-4 text-gray-500" />
+													}
+												/>
+												<InfoItem
+													label="Email Address"
+													value={company.representative.emailAddress}
+													icon={
+														<Mail className="h-4 w-4 text-gray-500" />
+													}
+												/>
+												<InfoItem
+													label="NIN"
+													value={company.representative.nin}
+												/>
+											</div>
+										) : (
+											<div className="text-center py-8">
+												<User className="w-12 h-12 mx-auto text-gray-300 mb-3" />
+												<p className="text-gray-500 text-sm">
+													No representative added yet
+												</p>
+											</div>
+										)}
+									</CardContent>
+								</Card>
+
+								{/* Registration Status */}
+								<Card>
+									<CardHeader>
+										<CardTitle className="text-lg font-semibold flex items-center">
+											<Shield className="h-5 w-5 mr-2 text-blue-600" />
+											Registration Status
+										</CardTitle>
+									</CardHeader>
+									<CardContent className="space-y-4">
+										<div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+											<div className="flex items-center gap-2">
+												{getVerificationIcon(company.bio.isVerified)}
+												<span className="font-medium">
+													Verification Status
+												</span>
+											</div>
+											{getVerificationBadge(company.bio.isVerified)}
+										</div>
+										<Separator />
+										<div className="space-y-3">
+											<InfoItem
+												label="Registration Date"
+												value={formattedDate}
+											/>
+											<InfoItem
+												label="Account Created"
+												value={format(
+													new Date(company.bio.createdAt),
+													"MMMM dd, yyyy"
+												)}
+											/>
+											<InfoItem
+												label="Last Updated"
+												value={format(
+													new Date(company.bio.updatedAt),
+													"MMMM dd, yyyy"
+												)}
+											/>
+										</div>
+									</CardContent>
+								</Card>
+							</div>
+						</TabsContent>
+
+						<TabsContent value="numbers" className="p-0">
+							<div className="p-6 border-b bg-gray-50/50">
+								<div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+									<div>
+										<h3 className="text-lg font-semibold text-gray-900">
+											Company Numbers
+										</h3>
+										<p className="text-sm text-gray-600">
+											Manage and export all numbers assigned to this company
+										</p>
+									</div>
+									<ExportNumbers
+										companyId={companyId!}
+										totalNumbers={company.Msisdns.totalNumbers}
 									/>
-								) : company.representative ? (
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-										<div className="space-y-1">
-											<p className="text-sm text-gray-500">Full Name</p>
-											<p className="font-medium">
-												{company.representative?.firstName}{" "}
-												{company.representative?.lastName}
-											</p>
-										</div>
-										<div className="space-y-1">
-											<p className="text-sm text-gray-500">Position</p>
-											<p className="font-medium flex items-center">
-												<Briefcase className="h-4 w-4 mr-1 text-gray-500" />
-												{company.representative?.position}
-											</p>
-										</div>
-										<div className="space-y-1">
-											<p className="text-sm text-gray-500">Phone Number</p>
-											<p className="font-medium flex items-center">
-												<Phone className="h-4 w-4 mr-1 text-gray-500" />
-												{company.representative?.msisdn}
-											</p>
-										</div>
-										<div className="space-y-1">
-											<p className="text-sm text-gray-500">Email Address</p>
-											<p className="font-medium flex items-center">
-												<Mail className="h-4 w-4 mr-1 text-gray-500" />
-												{company.representative?.emailAddress}
-											</p>
-										</div>
-										<div className="space-y-1">
-											<p className="text-sm text-gray-500">NIN</p>
-											<p className="font-medium">
-												{company.representative?.nin}
-											</p>
-										</div>
+								</div>
+							</div>
+
+							<div className="p-6">
+								{companyMsisdns && companyMsisdns.length > 0 ? (
+									<div className="border rounded-lg overflow-hidden">
+										<DataTable
+											columns={companyMsisdnColumns}
+											data={companyMsisdns || []}
+										/>
 									</div>
 								) : (
-									<div className="text-center py-6">
-										<p className="text-gray-500">No representative added yet</p>
-									</div>
-								)}
-							</CardContent>
-						</Card>
-
-						{/* Registration Status */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg font-medium flex items-center">
-									<BarChart3 className="h-5 w-5 mr-2 text-blue-600" />
-									Registration Status
-								</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								<div className="flex items-center justify-between">
-									<span className="text-sm">Verification Status</span>
-									<div className="text-sm">
-										{company.bio.isVerified.toUpperCase() || "PENDING"}
-									</div>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Registration Date</p>
-									<p className="font-medium">{formattedDate}</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Account Created</p>
-									<p className="font-medium">
-										{format(new Date(company.bio.createdAt), "MMMM dd, yyyy")}
-									</p>
-								</div>
-								<div className="space-y-1">
-									<p className="text-sm text-gray-500">Last Updated</p>
-									<p className="font-medium">
-										{format(new Date(company.bio.updatedAt), "MMMM dd, yyyy")}
-									</p>
-								</div>
-							</CardContent>
-						</Card>
-					</div>
-				</TabsContent>
-
-				<TabsContent value="numbers" className="space-y-4">
-					{companyMsisdns && companyMsisdns.length > 0 ? (
-						<Card>
-							<CardContent className="p-0">
-								<DataTable
-									columns={companyMsisdnColumns}
-									data={companyMsisdns || []}
-								/>
-							</CardContent>
-						</Card>
-					) : (
-						<Card className="py-12">
-							<div className="text-center">
-								<Phone className="w-12 h-12 mx-auto text-gray-300" />
-								<h3 className="mt-4 text-lg font-medium">No Numbers Assigned</h3>
-								<p className="mt-2 text-sm text-gray-500">
-									This company doesn't have any assigned numbers yet.
-								</p>
-							</div>
-						</Card>
-					)}
-				</TabsContent>
-
-				<TabsContent value="documents">
-					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-						{company.files &&
-							company.files.map((file, index) => {
-								const isPdf = file.fileUrl.endsWith(".pdf");
-								const isImage =
-									file.fileUrl.endsWith(".jpg") ||
-									file.fileUrl.endsWith(".jpeg") ||
-									file.fileUrl.endsWith(".png");
-								return (
-									<div key={index} className="overflow-hidden">
-										<div className="p-4">
-											<h4 className="font-medium mb-1">
-												{formatFileType(file.fileType)}
-											</h4>
-											{isPdf ? (
-												<Viewer fileUrl={file.fileUrl} plugins={[]} />
-											) : isImage ? (
-												<img
-													src={file.fileUrl}
-													alt={file.fileType}
-													className="w-full h-auto"
-												/>
-											) : null}
-											<p className="text-sm text-gray-500">
-												Uploaded with company registration
+									<Card className="py-16">
+										<div className="text-center">
+											<Phone className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+											<h3 className="text-xl font-semibold text-gray-900 mb-2">
+												No Numbers Assigned
+											</h3>
+											<p className="text-gray-600 mb-6 max-w-md mx-auto">
+												This company doesn't have any assigned numbers yet.
+												Numbers will appear here once they are allocated.
 											</p>
-										</div>
-										<div className="bg-gray-50 border-t p-2">
-											<Button
-												variant="ghost"
-												size="sm"
-												className="w-full"
-												asChild
-											>
-												<a
-													href={file.fileUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													<Download className="h-4 w-4 mr-2" />
-													Download
-												</a>
+											<Button variant="outline" asChild>
+												<Link to="/numbers">
+													<Plus className="w-4 h-4 mr-2" />
+													Assign Numbers
+												</Link>
 											</Button>
 										</div>
-									</div>
-								);
-							})}
-					</div>
-					{(!company.files || company.files.length === 0) && (
-						<Card className="py-12">
-							<div className="text-center">
-								<FileText className="w-12 h-12 mx-auto text-gray-300" />
-								<h3 className="mt-4 text-lg font-medium">No Documents Available</h3>
-								<p className="mt-2 text-sm text-gray-500">
-									No documents have been uploaded for this company.
-								</p>
+									</Card>
+								)}
 							</div>
-						</Card>
-					)}
-				</TabsContent>
-			</Tabs>
+						</TabsContent>
+
+						<TabsContent value="documents" className="p-6">
+							{company.files && company.files.length > 0 ? (
+								<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+									{company.files.map((file, index) => {
+										const isPdf = file.fileUrl.endsWith(".pdf");
+										const isImage =
+											file.fileUrl.endsWith(".jpg") ||
+											file.fileUrl.endsWith(".jpeg") ||
+											file.fileUrl.endsWith(".png");
+
+										return (
+											<Card
+												key={index}
+												className="overflow-hidden hover:shadow-md transition-shadow"
+											>
+												<div className="aspect-video bg-gray-50 flex items-center justify-center border-b">
+													{isPdf ? (
+														<div className="w-full h-full">
+															<Viewer
+																fileUrl={file.fileUrl}
+																plugins={[]}
+															/>
+														</div>
+													) : isImage ? (
+														<img
+															src={file.fileUrl}
+															alt={file.fileType}
+															className="w-full h-full object-cover"
+														/>
+													) : (
+														<FileText className="w-12 h-12 text-gray-400" />
+													)}
+												</div>
+												<CardContent className="p-4">
+													<h4 className="font-semibold mb-1 truncate">
+														{formatFileType(file.fileType)}
+													</h4>
+													<p className="text-sm text-gray-500 mb-3">
+														Uploaded with company registration
+													</p>
+													<Button
+														variant="outline"
+														size="sm"
+														className="w-full"
+														asChild
+													>
+														<a
+															href={file.fileUrl}
+															target="_blank"
+															rel="noopener noreferrer"
+														>
+															<Download className="h-4 w-4 mr-2" />
+															Download
+														</a>
+													</Button>
+												</CardContent>
+											</Card>
+										);
+									})}
+								</div>
+							) : (
+								<Card className="py-16">
+									<div className="text-center">
+										<FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+										<h3 className="text-xl font-semibold text-gray-900 mb-2">
+											No Documents Available
+										</h3>
+										<p className="text-gray-600 max-w-md mx-auto">
+											No documents have been uploaded for this company.
+											Documents typically include registration certificates
+											and licenses.
+										</p>
+									</div>
+								</Card>
+							)}
+						</TabsContent>
+					</Tabs>
+				</div>
+			</div>
 		</div>
 	);
 }
+
+// Helper component for consistent info display
+const InfoItem = ({
+	label,
+	value,
+	icon,
+}: {
+	label: string;
+	value: string;
+	icon?: React.ReactNode;
+}) => (
+	<div className="space-y-1">
+		<p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>
+		<div className="flex items-center gap-2">
+			{icon}
+			<p className="font-medium text-gray-900 break-words">{value}</p>
+		</div>
+	</div>
+);
 
 // Helper function to format file type names
 function formatFileType(fileType: string): string {
@@ -442,32 +626,63 @@ function formatFileType(fileType: string): string {
 	return typeMap[fileType] || fileType;
 }
 
-// Skeleton loader for the company details page
+// Enhanced skeleton loader
 const CompanyDetailsSkeleton = () => {
 	return (
-		<div className="container mx-auto p-6 space-y-6">
-			<div className="flex justify-between items-center pb-4 border-b">
-				<div>
-					<Skeleton className="h-8 w-64" />
-					<Skeleton className="h-4 w-48 mt-2" />
+		<div className="min-h-screen bg-gray-50/50">
+			<div className="max-w-7xl mx-auto p-6 space-y-8">
+				{/* Header Skeleton */}
+				<div className="bg-white rounded-lg border shadow-sm p-6">
+					<div className="flex justify-between items-start">
+						<div className="flex-1">
+							<div className="flex items-center gap-3 mb-2">
+								<Skeleton className="h-10 w-10 rounded-lg" />
+								<Skeleton className="h-8 w-64" />
+								<Skeleton className="h-6 w-20 rounded-full" />
+							</div>
+							<Skeleton className="h-4 w-48 mt-2" />
+							<Skeleton className="h-3 w-32 mt-1" />
+						</div>
+						<Skeleton className="h-10 w-32" />
+					</div>
 				</div>
-				<div className="flex gap-2">
-					<Skeleton className="h-10 w-32" />
-					<Skeleton className="h-10 w-24" />
+
+				{/* Stats Cards Skeleton */}
+				<div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+					{[...Array(4)].map((_, i) => (
+						<div key={i} className="bg-white rounded-lg border shadow-sm p-6">
+							<div className="flex items-center justify-between mb-4">
+								<Skeleton className="h-4 w-24" />
+								<Skeleton className="h-5 w-5 rounded" />
+							</div>
+							<Skeleton className="h-8 w-16 mb-2" />
+							<Skeleton className="h-3 w-20" />
+						</div>
+					))}
 				</div>
-			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-				<Skeleton className="h-28 w-full" />
-				<Skeleton className="h-28 w-full" />
-				<Skeleton className="h-28 w-full" />
-			</div>
-
-			<div className="space-y-2">
-				<Skeleton className="h-10 w-full" />
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-					<Skeleton className="h-64 w-full" />
-					<Skeleton className="h-64 w-full" />
+				{/* Content Skeleton */}
+				<div className="bg-white rounded-lg border shadow-sm">
+					<div className="border-b px-6 py-4">
+						<Skeleton className="h-10 w-96" />
+					</div>
+					<div className="p-6">
+						<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+							{[...Array(3)].map((_, i) => (
+								<div key={i} className="space-y-4">
+									<Skeleton className="h-6 w-48" />
+									<div className="space-y-3">
+										{[...Array(4)].map((_, j) => (
+											<div key={j} className="space-y-1">
+												<Skeleton className="h-3 w-24" />
+												<Skeleton className="h-4 w-full" />
+											</div>
+										))}
+									</div>
+								</div>
+							))}
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

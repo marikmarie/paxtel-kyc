@@ -1,14 +1,13 @@
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { changeCase } from "@/utils/change-case";
 import { ColumnDef } from "@tanstack/react-table";
 
 export const columns: ColumnDef<any>[] = [
 	{
-		accessorKey: "firstName",
-		header: "First Name",
-	},
-	{
-		accessorKey: "lastName",
-		header: "Last Name",
+		accessorKey: "name",
+		header: "Name",
+		cell: ({ row }) => `${row.original.firstName} ${row.original.lastName}`,
 	},
 	{
 		accessorKey: "msisdn",
@@ -26,6 +25,41 @@ export const columns: ColumnDef<any>[] = [
 	{
 		accessorKey: "status",
 		header: "Status",
-		cell: ({ row }) => <>{changeCase(row.original.status, "upper")}</>,
+		cell: ({ row }) => (
+			<>
+				{row.original.status.toLowerCase() === "active" ? (
+					<Badge variant="outline" className="bg-blue-500 text-white">
+						ACTIVE
+					</Badge>
+				) : (
+					<Badge variant="outline" className="bg-gray-500 text-white">
+						INACTIVE
+					</Badge>
+				)}
+			</>
+		),
+	},
+	{
+		accessorKey: "actions",
+		header: "Actions",
+		cell: ({ row }) => (
+			<div>
+				{row.original.status.toLowerCase() === "active" ? (
+					<Button
+						variant="outline"
+						className="bg-red-500 text-white hover:bg-red-600 px-4"
+					>
+						Deactivate
+					</Button>
+				) : (
+					<Button
+						variant="outline"
+						className="bg-green-500 text-white hover:bg-green-600 px-4"
+					>
+						Activate
+					</Button>
+				)}
+			</div>
+		),
 	},
 ];

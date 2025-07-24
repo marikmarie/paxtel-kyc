@@ -62,7 +62,6 @@ export default function SubscribersList() {
 	};
 
 	const handleExport = () => {
-		// Use start/end of day for date range
 		const startDate = filters.date.fromDate ? getStartOfDay(filters.date.fromDate) : null;
 		const endDate = filters.date.toDate ? getEndOfDay(filters.date.toDate) : null;
 
