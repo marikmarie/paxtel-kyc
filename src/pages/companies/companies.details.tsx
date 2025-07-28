@@ -2,18 +2,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
 import { useCompanies } from "@/hooks/useCompanies";
 import { Viewer } from "@react-pdf-viewer/core";
 import { format } from "date-fns";
 import {
 	Activity,
+	AlertCircle,
 	Briefcase,
 	Building2,
 	Calendar,
+	CheckCircle,
 	ChevronRight,
+	Clock,
 	Download,
 	Edit,
 	FileText,
@@ -26,16 +29,13 @@ import {
 	TrendingUp,
 	User,
 	Users,
-	CheckCircle,
-	Clock,
-	AlertCircle,
 	X,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { companyMsisdnColumns } from "./company-msisdn.columns";
-import RepresentativeForm from "./representative.form";
 import ExportNumbers from "./export-numbers";
+import RepresentativeForm from "./representative.form";
 
 export default function CompanyDetails() {
 	const { id } = useParams<{ id: string }>();
@@ -591,7 +591,6 @@ export default function CompanyDetails() {
 	);
 }
 
-// Helper component for consistent info display
 const InfoItem = ({
 	label,
 	value,
@@ -610,7 +609,6 @@ const InfoItem = ({
 	</div>
 );
 
-// Helper function to format file type names
 function formatFileType(fileType: string): string {
 	const typeMap: Record<string, string> = {
 		certificateOfIncorporation: "Certificate of Incorporation",
@@ -626,11 +624,10 @@ function formatFileType(fileType: string): string {
 	return typeMap[fileType] || fileType;
 }
 
-// Enhanced skeleton loader
 const CompanyDetailsSkeleton = () => {
 	return (
 		<div className="min-h-screen bg-gray-50/50">
-			<div className="max-w-7xl mx-auto p-6 space-y-8">
+			<div className="space-y-8">
 				{/* Header Skeleton */}
 				<div className="bg-white rounded-lg border shadow-sm p-6">
 					<div className="flex justify-between items-start">

@@ -30,7 +30,9 @@ export const useSubscribers = (id?: number, phone?: string) => {
 	const { data: allSubscribers, isLoading: isLoadingSubscribers } = useQuery({
 		queryKey: SUBSCRIBERS_QUERY_KEY,
 		queryFn: async () => {
-			const response = await request.get<IResponse>("/reports/subscribers");
+			const response = await request.get<IResponse>(
+				"/reports/subscribers?pageSize=10&pageNumber=1"
+			);
 			originalDataRef.current = response.data;
 			return response.data;
 		},
@@ -40,11 +42,8 @@ export const useSubscribers = (id?: number, phone?: string) => {
 		queryKey: SUBSCRIBER_QUERY_KEY(id),
 		queryFn: async () =>
 			id
-				? (
-						await request.get<{ data: SubscriberDetails }>(
-							`/reports/getsubscriber?id=${id}`
-						)
-				  ).data.data
+				? (await request.get<{ data: SubscriberDetails }>(`/reports/subscriber${id}`)).data
+						.data
 				: undefined,
 		enabled: !!id,
 	});
@@ -73,7 +72,7 @@ export const useSubscribers = (id?: number, phone?: string) => {
 		AxiosError,
 		{ action: "activate" | "deactivate" }
 	>({
-		mutationFn: async ({ action }) => {
+		mutationFn: async ({ action }: { action: "activate" | "deactivate" }) => {
 			if (!id) throw new Error("Subscriber ID is required");
 			await request.post(`/users/activate_deactivate/${id}?action=${action}`);
 		},
@@ -84,7 +83,16 @@ export const useSubscribers = (id?: number, phone?: string) => {
 	});
 
 	const registerPaxSente = useMutation<void, AxiosError, SubscriberDetails>({
-		mutationFn: async (subscriber) => {
+		mutationFn: async (subscriber: {
+			sex: string;
+			dateOfBirth: string;
+			surname: any;
+			imsi: string;
+			givenName: any;
+			subscriberMsisdn: any;
+			idType: any;
+			idNumber: any;
+		}) => {
 			if (subscriber.sex !== "M" && subscriber.sex !== "F") {
 				throw new Error("Gender must be 'M' or 'F'");
 			}
@@ -133,32 +141,41 @@ export const useSubscribers = (id?: number, phone?: string) => {
 		(options: Partial<FilterOptions>) => {
 			if (!allSubscribers?.data?.subscriberDataDto) return;
 
-			const filtered = allSubscribers.data.subscriberDataDto.filter((subscriber) => {
-				const createdDate = new Date(subscriber.createdAt);
+			const filtered = allSubscribers.data.subscriberDataDto.filter(
+				(subscriber: {
+					createdAt: string | number | Date;
+					agentFirstName: string;
+					nationality: string;
+					sex: string;
+					idType: string;
+					status: string;
+				}) => {
+					const createdDate = new Date(subscriber.createdAt);
 
-				// Set fromDate to start of day, toDate to end of day
-				const fromDate = options?.date?.fromDate
-					? new Date(options.date.fromDate.setHours(0, 0, 0, 0))
-					: null;
-				const toDate = options?.date?.toDate
-					? new Date(options.date.toDate.setHours(23, 59, 59, 999))
-					: null;
+					// Set fromDate to start of day, toDate to end of day
+					const fromDate = options?.date?.fromDate
+						? new Date(options.date.fromDate.setHours(0, 0, 0, 0))
+						: null;
+					const toDate = options?.date?.toDate
+						? new Date(options.date.toDate.setHours(23, 59, 59, 999))
+						: null;
 
-				return (
-					(!fromDate || createdDate >= fromDate) &&
-					(!toDate || createdDate <= toDate) &&
-					(!options.agentName ||
-						new RegExp(options.agentName, "i").test(subscriber.agentFirstName)) &&
-					(!options.nationality ||
-						new RegExp(options.nationality, "i").test(subscriber.nationality)) &&
-					(!options.sex || subscriber.sex === options.sex) &&
-					(!options.idType || subscriber.idType === options.idType) &&
-					(!options.status ||
-						options.status.some((status) =>
-							new RegExp(`^${status}$`, "i").test(subscriber.status)
-						))
-				);
-			});
+					return (
+						(!fromDate || createdDate >= fromDate) &&
+						(!toDate || createdDate <= toDate) &&
+						(!options.agentName ||
+							new RegExp(options.agentName, "i").test(subscriber.agentFirstName)) &&
+						(!options.nationality ||
+							new RegExp(options.nationality, "i").test(subscriber.nationality)) &&
+						(!options.sex || subscriber.sex === options.sex) &&
+						(!options.idType || subscriber.idType === options.idType) &&
+						(!options.status ||
+							options.status.some((status) =>
+								new RegExp(`^${status}$`, "i").test(subscriber.status)
+							))
+					);
+				}
+			);
 
 			queryClient.setQueryData(SUBSCRIBERS_QUERY_KEY, {
 				...allSubscribers,

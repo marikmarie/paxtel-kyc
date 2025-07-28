@@ -9,7 +9,7 @@ import { CompanyDetails, CompanyMsisdn } from "@/types/company.types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
-export const useCompanies = ( companyId?: number ) => {
+export const useCompanies = (companyId?: number) => {
 	const queryClient = useQueryClient();
 	const request = useRequest();
 	const navigate = useNavigate();
@@ -18,47 +18,47 @@ export const useCompanies = ( companyId?: number ) => {
 		data: companies,
 		isLoading: isLoadingCompanies,
 		refetch: refetchCompanies,
-	} = useQuery( {
+	} = useQuery({
 		queryKey: ["companies"],
 		queryFn: async () => {
-			const response = await request.get( "/company/all" );
+			const response = await request.get("/company/all");
 			return response.data;
 		},
-	} );
+	});
 
-	const { data: company, isLoading: isLoadingCompany } = useQuery<CompanyDetails>( {
+	const { data: company, isLoading: isLoadingCompany } = useQuery<CompanyDetails>({
 		queryKey: ["company", companyId],
 		queryFn: async () => {
-			const response = await request.get( "/company", {
+			const response = await request.get("/company", {
 				params: { companyId },
-			} );
+			});
 			return response.data.data;
 		},
 		enabled: !!companyId,
-	} );
+	});
 
-	const { mutate: createCompany, isPending: isCreatingCompany } = useMutation( {
-		mutationFn: async ( formData: FormData ) => {
-			const response = await request.post( "/company", formData, {
+	const { mutate: createCompany, isPending: isCreatingCompany } = useMutation({
+		mutationFn: async (formData: FormData) => {
+			const response = await request.post("/company", formData, {
 				headers: {
 					"Content-Type": "multipart/form-data",
 				},
-			} );
+			});
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries( { queryKey: ["companies"] } );
-			navigate( "/companies" );
+			queryClient.invalidateQueries({ queryKey: ["companies"] });
+			navigate("/companies");
 		},
-	} );
+	});
 
-	const { mutate: updateCompany, isPending: isUpdatingCompany } = useMutation( {
-		mutationFn: async ( { id, data }: { id: number; data: Partial<CompanyFormData> } ) => {
+	const { mutate: updateCompany, isPending: isUpdatingCompany } = useMutation({
+		mutationFn: async ({ id, data }: { id: number; data: Partial<CompanyFormData> }) => {
 			const formData = new FormData();
-			if ( data.files ) {
-				Object.entries( data.files ).forEach( ( [key, file] ) => {
-					if ( file ) formData.append( `Files.${key}`, file );
-				} );
+			if (data.files) {
+				Object.entries(data.files).forEach(([key, file]) => {
+					if (file) formData.append(`Files.${key}`, file);
+				});
 			}
 			const queryParams = {
 				Id: id,
@@ -73,114 +73,110 @@ export const useCompanies = ( companyId?: number ) => {
 				CountryOfIncorporation: data.countryOfIncorporation,
 				PhysicalAddress: data.physicalAddress,
 			};
-			const response = await request.put( "/company/update", formData, {
+			const response = await request.put("/company/update", formData, {
 				params: queryParams,
 				headers: {
 					"Content-Type": "multipart/form-data",
 				},
-			} );
+			});
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries( { queryKey: ["companies"] } );
-			queryClient.invalidateQueries( { queryKey: ["company", companyId] } );
+			queryClient.invalidateQueries({ queryKey: ["companies"] });
+			queryClient.invalidateQueries({ queryKey: ["company", companyId] });
 		},
-	} );
+	});
 
-	const { mutate: addRepresentative, isPending: isAddingRepresentative } = useMutation( {
-		mutationFn: async ( { id, data }: { id: number; data: RepresentativeFormData } ) => {
-			const response = await request.post( `/company/representative/${id}`, data );
+	const { mutate: addRepresentative, isPending: isAddingRepresentative } = useMutation({
+		mutationFn: async ({ id, data }: { id: number; data: RepresentativeFormData }) => {
+			const response = await request.post(`/company/representative/${id}`, data);
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries( { queryKey: ["company", companyId] } );
+			queryClient.invalidateQueries({ queryKey: ["company", companyId] });
 		},
-	} );
+	});
 
-	const { mutate: reserveNumbers, isPending: isReservingNumbers } = useMutation( {
-		mutationFn: async ( { id, data }: { id: number; data: ReserveNumbersData } ) => {
-			const response = await request.patch( "/company/reserve-company-numbers", {
+	const { mutate: reserveNumbers, isPending: isReservingNumbers } = useMutation({
+		mutationFn: async ({ id, data }: { id: number; data: ReserveNumbersData }) => {
+			const response = await request.patch("/company/reserve-company-numbers", {
 				...data,
 				companyId: id,
-			} );
+			});
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries( { queryKey: ["company", companyId] } );
+			queryClient.invalidateQueries({ queryKey: ["company", companyId] });
 		},
-	} );
+	});
 
-	const { mutate: batchActivation, isPending: isBatchActivating } = useMutation( {
-		mutationFn: async ( data: BatchActivationData ) => {
-			const response = await request.post( "/company/batch-activation", data );
+	const { mutate: batchActivation, isPending: isBatchActivating } = useMutation({
+		mutationFn: async (data: BatchActivationData) => {
+			const response = await request.post("/company/batch-activation", data);
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries( { queryKey: ["company", companyId] } );
+			queryClient.invalidateQueries({ queryKey: ["company", companyId] });
 		},
-	} );
+	});
 
-	// Export company numbers mutation (pending API implementation)
-	const { mutate: exportCompanyNumbers, isPending: isExportingNumbers } = useMutation( {
-		mutationFn: async ( {
+	const { mutate: exportCompanyNumbers, isPending: isExportingNumbers } = useMutation({
+		mutationFn: async ({
 			companyId,
-			format = 'csv',
-			filters = {}
 		}: {
 			companyId: number;
-			format?: 'csv' | 'excel' | 'pdf';
+			format?: "csv" | "excel" | "pdf";
 			filters?: {
 				status?: string;
 				dateRange?: { start: string; end: string };
 				numberType?: string;
 			};
-		} ) => {
-			// TODO: Replace with actual API endpoint when available
-			const response = await request.post( `/company/export-numbers/${companyId}`, {
-				format,
-				filters,
-			}, {
-				responseType: 'blob', // For file download
-			} );
+		}) => {
+			const response = await request.get(`/company/export?id=${companyId}`, {
+				responseType: "blob",
+			});
 			return response.data;
 		},
-		onSuccess: ( data, variables ) => {
+		onSuccess: (data, variables) => {
 			// Create download link for the exported file
-			const url = window.URL.createObjectURL( new Blob( [data] ) );
-			const link = document.createElement( 'a' );
+			const url = window.URL.createObjectURL(new Blob([data]));
+			const link = document.createElement("a");
 			link.href = url;
-			link.setAttribute( 'download', `company-numbers-${variables.companyId}.${variables.format || 'csv'}` );
-			document.body.appendChild( link );
+			link.setAttribute(
+				"download",
+				`company-numbers-${variables.companyId}.${variables.format || "csv"}`
+			);
+			document.body.appendChild(link);
 			link.click();
 			link.remove();
-			window.URL.revokeObjectURL( url );
+			window.URL.revokeObjectURL(url);
 		},
-	} );
+	});
 
-	const { data: availableMsisdns, isLoading: isLoadingMsisdns } = useQuery( {
+	const { data: availableMsisdns, isLoading: isLoadingMsisdns } = useQuery({
 		queryKey: ["availableMsisdns", companyId],
 		queryFn: async () => {
-			const response = await request.get( `/company/available-msisdns/${companyId}` );
+			const response = await request.get(`/company/available-msisdns/${companyId}`);
 			return response.data;
 		},
 		enabled: !!companyId,
-	} );
+	});
 
-	const { data: companyMsisdns, isLoading: isLoadingCompanyMsisdns } = useQuery<CompanyMsisdn[]>( {
+	const { data: companyMsisdns, isLoading: isLoadingCompanyMsisdns } = useQuery<CompanyMsisdn[]>({
 		queryKey: ["companyMsisdns", companyId],
 		queryFn: async () => {
-			const response = await request.get( "/company/msisdns", {
+			const response = await request.get("/company/msisdns", {
 				params: { companyId },
-			} );
+			});
 			return response.data.data;
 		},
 		enabled: !!companyId,
-	} );
+	});
 
-	const checkIccidRange = async ( startRange: string, endRange: string ) => {
-		const response = await request.get( "/company/check-iccid-range", {
+	const checkIccidRange = async (startRange: string, endRange: string) => {
+		const response = await request.get("/company/check-iccid-range", {
 			params: { startRange, endRange },
-		} );
+		});
 		return response.data;
 	};
 
