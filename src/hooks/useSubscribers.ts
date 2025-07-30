@@ -146,7 +146,7 @@ export const useSubscribers = (
 			if ( debouncedSearchMsisdn ) params.append( "msisdn", debouncedSearchMsisdn );
 
 			const response = await request.get<SubscriberSearchResponse>(
-				`/api/v1/subscribers/search?${params.toString()}`
+				`/subscribers/search?${params.toString()}`
 			);
 			return response.data;
 		},
