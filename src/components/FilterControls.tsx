@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import {
 	Select,
 	SelectContent,
@@ -26,6 +27,7 @@ export function FilterControls({
 	onChange,
 	agentNames,
 	distributorNames,
+	onReset,
 }: FilterControlsProps) {
 	const handleDateChange = (key: "fromDate" | "toDate") => (date?: Date) => {
 		onChange("date", { ...state.date, [key]: date || null });
@@ -54,7 +56,7 @@ export function FilterControls({
 		(state.status.length > 0 ? 1 : 0);
 
 	return (
-		<div className="space-y-4">
+		<div className="space-y-4 w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col gap-4">
 			{activeFilterCount > 0 && (
 				<div className="flex flex-wrap gap-2">
 					{state.date.fromDate && (
@@ -245,6 +247,11 @@ export function FilterControls({
 						</SelectContent>
 					</Select>
 				</div>
+			</div>
+			<div className="flex justify-end">
+				<Button variant="outline" onClick={onReset}>
+					Clear All Filters
+				</Button>
 			</div>
 		</div>
 	);

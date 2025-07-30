@@ -120,6 +120,7 @@ export default function SubscribersList() {
 		(filters.date.fromDate ? 1 : 0) +
 		(filters.date.toDate ? 1 : 0) +
 		(filters.agentName ? 1 : 0) +
+		(filters.distributorName ? 1 : 0) +
 		(filters.nationality ? 1 : 0) +
 		(filters.sex ? 1 : 0) +
 		(filters.idType ? 1 : 0) +
