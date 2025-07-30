@@ -13,6 +13,15 @@ import { FilterState } from "@/types/filter";
 import { getUniqueAgentNames, getUniqueNationalities } from "@/utils/filter-utils";
 import { Download, Search, Users, X } from "lucide-react";
 import { useState } from "react";
+import {
+	Pagination,
+	PaginationContent,
+	PaginationEllipsis,
+	PaginationItem,
+	PaginationLink,
+	PaginationNext,
+	PaginationPrevious,
+} from "@/components/ui/pagination";
 
 const initialState: FilterState = {
 	date: { fromDate: null, toDate: null },
@@ -42,7 +51,14 @@ const getEndOfDay = (date: Date): Date => {
 };
 
 export default function SubscribersList() {
-	const { allSubscribers, isLoadingSubscribers } = useSubscribers();
+	const {
+		allSubscribers,
+		isLoadingSubscribers,
+		pageNumber,
+		pageSize,
+		setPagination,
+		totalPages,
+	} = useSubscribers();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [filters, setFilters] = useState<FilterState>(initialState);
 	const [isFilterExpanded, setIsFilterExpanded] = useState(false);
@@ -79,70 +95,7 @@ export default function SubscribersList() {
 		downloadFiltered.mutate(exportFilters);
 	};
 
-	const filteredSubscribers = allSubscribers?.data?.subscriberDataDto?.filter((subscriber) => {
-		const searchContent = [
-			subscriber.surname,
-			subscriber.givenName,
-			subscriber.agentFirstName,
-			subscriber.agentLastName,
-			subscriber.nationality,
-			subscriber.idType,
-			subscriber.status,
-			subscriber.subscriberMsisdn,
-			subscriber.distributorName,
-		]
-			.filter(Boolean)
-			.join(" ")
-			.toLowerCase();
-
-		const matchesSearch = searchQuery
-			? searchContent.includes(searchQuery.toLowerCase())
-			: true;
-
-		const matchesNationality = filters.nationality
-			? subscriber.nationality === filters.nationality
-			: true;
-
-		const matchesSex = filters.sex ? subscriber.sex === filters.sex : true;
-
-		const matchesIdType = filters.idType ? subscriber.idType === filters.idType : true;
-
-		const matchesAgent = filters.agentName
-			? subscriber.agentFirstName?.toUpperCase() === filters.agentName
-			: true;
-
-		const matchesStatus =
-			filters.status.length > 0 ? filters.status.includes(subscriber.status) : true;
-
-		const matchesDateRange = () => {
-			if (!filters.date.fromDate && !filters.date.toDate) return true;
-
-			const subscriberDate = new Date(subscriber.createdAt);
-			const fromDate = filters.date.fromDate ? getStartOfDay(filters.date.fromDate) : null;
-			const toDate = filters.date.toDate ? getEndOfDay(filters.date.toDate) : null;
-
-			if (fromDate && toDate) {
-				return subscriberDate >= fromDate && subscriberDate <= toDate;
-			}
-			if (fromDate) {
-				return subscriberDate >= fromDate;
-			}
-			if (toDate) {
-				return subscriberDate <= toDate;
-			}
-			return true;
-		};
-
-		return (
-			matchesSearch &&
-			matchesNationality &&
-			matchesSex &&
-			matchesIdType &&
-			matchesAgent &&
-			matchesStatus &&
-			matchesDateRange()
-		);
-	});
+	const filteredSubscribers = allSubscribers?.data?.subscriberDataDto || [];
 
 	const activeFilterCount =
 		(filters.date.fromDate ? 1 : 0) +
@@ -152,6 +105,55 @@ export default function SubscribersList() {
 		(filters.sex ? 1 : 0) +
 		(filters.idType ? 1 : 0) +
 		(filters.status.length > 0 ? 1 : 0);
+
+	const goToPage = (page: number) => {
+		setPagination(page, pageSize);
+	};
+
+	const nextPage = () => {
+		if (pageNumber < totalPages) {
+			setPagination(pageNumber + 1, pageSize);
+		}
+	};
+
+	const previousPage = () => {
+		if (pageNumber > 1) {
+			setPagination(pageNumber - 1, pageSize);
+		}
+	};
+
+	const generatePaginationItems = () => {
+		const items = [];
+		const maxVisiblePages = 5;
+		if (totalPages <= maxVisiblePages) {
+			for (let i = 1; i <= totalPages; i++) {
+				items.push(i);
+			}
+		} else {
+			if (pageNumber <= 3) {
+				for (let i = 1; i <= 4; i++) {
+					items.push(i);
+				}
+				items.push("ellipsis");
+				items.push(totalPages);
+			} else if (pageNumber >= totalPages - 2) {
+				items.push(1);
+				items.push("ellipsis");
+				for (let i = totalPages - 3; i <= totalPages; i++) {
+					items.push(i);
+				}
+			} else {
+				items.push(1);
+				items.push("ellipsis");
+				for (let i = pageNumber - 1; i <= pageNumber + 1; i++) {
+					items.push(i);
+				}
+				items.push("ellipsis");
+				items.push(totalPages);
+			}
+		}
+		return items;
+	};
 
 	return (
 		<div className="space-y-6">
@@ -237,7 +239,6 @@ export default function SubscribersList() {
 							className="pl-8"
 						/>
 					</div>
-
 					{activeFilterCount > 0 && (
 						<Button
 							variant="ghost"
@@ -271,10 +272,51 @@ export default function SubscribersList() {
 				)}
 
 				<DataTable
-					data={filteredSubscribers || []}
+					data={filteredSubscribers}
 					columns={subscriberColumns}
 					isLoading={isLoadingSubscribers}
 				/>
+				<div className="flex items-center justify-between mt-6">
+					<Pagination>
+						<PaginationContent>
+							<PaginationItem>
+								<PaginationPrevious
+									onClick={previousPage}
+									className={
+										pageNumber === 1
+											? "pointer-events-none opacity-50"
+											: "cursor-pointer"
+									}
+								/>
+							</PaginationItem>
+							{generatePaginationItems().map((item, index) => (
+								<PaginationItem key={index}>
+									{item === "ellipsis" ? (
+										<PaginationEllipsis />
+									) : (
+										<PaginationLink
+											onClick={() => goToPage(item as number)}
+											isActive={pageNumber === item}
+											className="cursor-pointer"
+										>
+											{item}
+										</PaginationLink>
+									)}
+								</PaginationItem>
+							))}
+							<PaginationItem>
+								<PaginationNext
+									onClick={nextPage}
+									className={
+										pageNumber === totalPages
+											? "pointer-events-none opacity-50"
+											: "cursor-pointer"
+									}
+								/>
+							</PaginationItem>
+						</PaginationContent>
+					</Pagination>
+				</div>
 			</div>
 		</div>
 	);

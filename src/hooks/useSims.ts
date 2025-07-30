@@ -16,26 +16,23 @@ export interface ISimsResponse {
 	data: {
 		sims: Sim[];
 		assignedIccids: number;
-		totalSimCards: number;
-		totalCount: number; // Added for pagination
-		currentPage: number; // Added for pagination
-		totalPages: number; // Added for pagination
+		totalSimCards: number; // Use this for pagination
 	};
 }
 
 const SIM_QUERY_KEY = ["sims"] as const;
 const INDIVIDUAL_SIM_QUERY_KEY = ["sim"] as const;
 
-export const useSimInformation = (id?: string, initialPageNumber = 1, initialPageSize = 10) => {
+export const useSimInformation = ( id?: string, initialPageNumber = 1, initialPageSize = 10 ) => {
 	const request = useRequest();
-	const [pageNumber, setPageNumber] = useState(initialPageNumber);
-	const [pageSize, setPageSize] = useState(initialPageSize);
+	const [pageNumber, setPageNumber] = useState( initialPageNumber );
+	const [pageSize, setPageSize] = useState( initialPageSize );
 
 	const {
 		data: sims,
 		isLoading: isLoadingAllSims,
 		refetch: refetchSims,
-	} = useQuery<ISimsResponse>({
+	} = useQuery<ISimsResponse>( {
 		queryKey: [...SIM_QUERY_KEY, pageNumber, pageSize],
 		queryFn: async () => {
 			const response = await request.get(
@@ -43,43 +40,43 @@ export const useSimInformation = (id?: string, initialPageNumber = 1, initialPag
 			);
 			return response.data;
 		},
-	});
+	} );
 
-	const { data: sim, isLoading: isLoadingSim } = useQuery<Sim>({
+	const { data: sim, isLoading: isLoadingSim } = useQuery<Sim>( {
 		queryKey: [...INDIVIDUAL_SIM_QUERY_KEY, id],
 		enabled: !!id,
 		queryFn: async () => {
-			const response = await request.get(`/reports/sims/${id}`);
+			const response = await request.get( `/reports/sims/${id}` );
 			return response.data as Sim;
 		},
-	});
+	} );
 
 	const setPagination = useCallback(
-		(newPageNumber: number, newPageSize?: number) => {
-			setPageNumber(newPageNumber);
-			if (newPageSize && newPageSize !== pageSize) {
-				setPageSize(newPageSize);
+		( newPageNumber: number, newPageSize?: number ) => {
+			setPageNumber( newPageNumber );
+			if ( newPageSize && newPageSize !== pageSize ) {
+				setPageSize( newPageSize );
 			}
 		},
 		[pageSize]
 	);
 
-	const goToPage = useCallback((page: number) => {
-		setPageNumber(page);
-	}, []);
+	const goToPage = useCallback( ( page: number ) => {
+		setPageNumber( page );
+	}, [] );
 
-	const nextPage = useCallback(() => {
-		const totalPages = Math.ceil((sims?.data?.totalCount || 0) / pageSize);
-		if (pageNumber < totalPages) {
-			setPageNumber((prev) => prev + 1);
+	const nextPage = useCallback( () => {
+		const totalPages = Math.ceil( ( sims?.data?.totalSimCards || 0 ) / pageSize );
+		if ( pageNumber < totalPages ) {
+			setPageNumber( ( prev ) => prev + 1 );
 		}
-	}, [pageNumber, pageSize, sims?.data?.totalCount]);
+	}, [pageNumber, pageSize, sims?.data?.totalSimCards] );
 
-	const previousPage = useCallback(() => {
-		if (pageNumber > 1) {
-			setPageNumber((prev) => prev - 1);
+	const previousPage = useCallback( () => {
+		if ( pageNumber > 1 ) {
+			setPageNumber( ( prev ) => prev - 1 );
 		}
-	}, [pageNumber]);
+	}, [pageNumber] );
 
 	return {
 		sims,
@@ -93,8 +90,8 @@ export const useSimInformation = (id?: string, initialPageNumber = 1, initialPag
 		nextPage,
 		previousPage,
 		refetchSims,
-		totalPages: Math.ceil((sims?.data?.totalCount || 0) / pageSize),
-		totalCount: sims?.data?.totalCount || 0,
+		totalPages: Math.ceil( ( sims?.data?.totalSimCards || 0 ) / pageSize ),
+		totalCount: sims?.data?.totalSimCards || 0,
 	};
 };
 
@@ -122,16 +119,16 @@ export interface MsisdnReportResponse {
 	status: number;
 }
 
-export const useMsisdnReport = (initialPageNumber = 1, initialPageSize = 10) => {
+export const useMsisdnReport = ( initialPageNumber = 1, initialPageSize = 10 ) => {
 	const request = useRequest();
-	const [pageNumber, setPageNumber] = useState(initialPageNumber);
-	const [pageSize, setPageSize] = useState(initialPageSize);
+	const [pageNumber, setPageNumber] = useState( initialPageNumber );
+	const [pageSize, setPageSize] = useState( initialPageSize );
 
 	const {
 		data: msisdnReport,
 		isLoading: isLoadingMsisdnReport,
 		refetch: refetchMsisdnReport,
-	} = useQuery<MsisdnReportResponse>({
+	} = useQuery<MsisdnReportResponse>( {
 		queryKey: ["msisdn-report", pageNumber, pageSize],
 		queryFn: async () => {
 			const response = await request.get(
@@ -139,12 +136,12 @@ export const useMsisdnReport = (initialPageNumber = 1, initialPageSize = 10) => 
 			);
 			return response.data;
 		},
-	});
+	} );
 
-	const setPagination = useCallback((newPageNumber: number, newPageSize: number) => {
-		setPageNumber(newPageNumber);
-		setPageSize(newPageSize);
-	}, []);
+	const setPagination = useCallback( ( newPageNumber: number, newPageSize: number ) => {
+		setPageNumber( newPageNumber );
+		setPageSize( newPageSize );
+	}, [] );
 
 	return {
 		msisdnReport,
@@ -153,5 +150,7 @@ export const useMsisdnReport = (initialPageNumber = 1, initialPageSize = 10) => 
 		pageSize,
 		setPagination,
 		refetchMsisdnReport,
+		totalPages: Math.ceil( ( msisdnReport?.data?.totalCount || 0 ) / pageSize ),
+		totalCount: msisdnReport?.data?.totalCount || 0,
 	};
 };

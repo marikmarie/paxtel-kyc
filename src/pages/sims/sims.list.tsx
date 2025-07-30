@@ -11,13 +11,6 @@ import {
 	PaginationNext,
 	PaginationPrevious,
 } from "@/components/ui/pagination";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMsisdnReport, useSimInformation } from "@/hooks/useSims";
@@ -171,24 +164,6 @@ export default function SimsList() {
 										className="pl-8"
 									/>
 								</div>
-								<div className="flex items-center gap-2">
-									<span className="text-sm text-gray-600">Show:</span>
-									<Select
-										value={pageSize.toString()}
-										onValueChange={handlePageSizeChange}
-									>
-										<SelectTrigger className="w-20">
-											<SelectValue />
-										</SelectTrigger>
-										<SelectContent>
-											<SelectItem value="5">5</SelectItem>
-											<SelectItem value="10">10</SelectItem>
-											<SelectItem value="20">20</SelectItem>
-											<SelectItem value="50">50</SelectItem>
-										</SelectContent>
-									</Select>
-									<span className="text-sm text-gray-600">per page</span>
-								</div>
 							</div>
 							<div className="text-sm text-gray-600">
 								{searchQuery ? (
@@ -212,11 +187,7 @@ export default function SimsList() {
 							isLoading={isLoadingAllSims}
 						/>
 
-						<div className="flex items-center justify-between mt-6">
-							<div className="text-sm text-gray-600">
-								Page {pageNumber} of {totalPages}
-							</div>
-
+						<div className="mt-6">
 							<Pagination>
 								<PaginationContent>
 									<PaginationItem>
