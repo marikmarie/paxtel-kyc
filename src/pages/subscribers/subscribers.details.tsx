@@ -267,9 +267,7 @@ export default function SubscriberDetails() {
 									Date of Birth:
 								</span>
 								<span>
-									{subscriber?.dateOfBirth
-										? format(new Date(subscriber?.dateOfBirth), "MMM d, yyyy")
-										: "N/A"}
+									{subscriber?.dateOfBirth ? subscriber?.dateOfBirth : "N/A"}
 								</span>
 							</div>
 							<div className="flex items-center">

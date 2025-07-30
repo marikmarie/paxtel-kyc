@@ -77,7 +77,7 @@ export const useAgents = ( id?: number, phone?: string ) => {
 		queryKey: [...AGENT_QUERY_KEY, id],
 		enabled: !!id,
 		queryFn: async () => {
-			const response = await request.get( `/reports/salesagent/${id}` );
+			const response = await request.get( `/reports/salesagents/${id}` );
 			return response.data.data;
 		},
 	} );

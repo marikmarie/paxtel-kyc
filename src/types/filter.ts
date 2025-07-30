@@ -23,6 +23,12 @@ export interface FilterState {
     sex: Sex;
     idType: IdType;
     status: string[];
+    // Search parameters
+    searchId?: number;
+    searchSurname: string;
+    searchGivenName: string;
+    searchIdNumber: string;
+    searchMsisdn: string;
 }
 
 export interface FilterProps {

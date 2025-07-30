@@ -1,13 +1,14 @@
 import useRequest from "@/hooks/useRequest";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { SubscriberDetails, SubscriberFiles } from "./types";
 
 const SUBSCRIBERS_QUERY_KEY = ["allSubscribers"] as const;
 const SUBSCRIBER_QUERY_KEY = ( id?: number ) => ["subscriber", id] as const;
 const SUBSCRIBER_FILES_QUERY_KEY = ( phone?: string ) => ["subscriberFiles", phone] as const;
+const SUBSCRIBER_SEARCH_QUERY_KEY = ["subscriberSearch"] as const;
 
 interface SubscribersApiResponse {
 	status: number;
@@ -18,6 +19,11 @@ interface SubscribersApiResponse {
 		totalDaily: number;
 		totalSubscribers: number;
 	};
+}
+
+interface SubscriberSearchResponse {
+	status: number;
+	data: any[];
 }
 
 interface UseSubscribersOptions {
@@ -31,7 +37,30 @@ interface UseSubscribersOptions {
 	sex?: string | null;
 	idType?: string | null;
 	status?: string[];
+	// Search parameters
+	searchId?: number;
+	searchSurname?: string;
+	searchGivenName?: string;
+	searchIdNumber?: string;
+	searchMsisdn?: string;
 }
+
+// Debounce hook
+const useDebounce = <T>( value: T, delay: number ): T => {
+	const [debouncedValue, setDebouncedValue] = useState<T>( value );
+
+	useEffect( () => {
+		const handler = setTimeout( () => {
+			setDebouncedValue( value );
+		}, delay );
+
+		return () => {
+			clearTimeout( handler );
+		};
+	}, [value, delay] );
+
+	return debouncedValue;
+};
 
 export const useSubscribers = (
 	id?: number,
@@ -43,6 +72,22 @@ export const useSubscribers = (
 
 	const [pageNumber, setPageNumber] = useState( options.pageNumber || 1 );
 	const [pageSize, setPageSize] = useState( options.pageSize || 10 );
+
+	// Debounce search parameters
+	const debouncedSearchId = useDebounce( options.searchId, 500 );
+	const debouncedSearchSurname = useDebounce( options.searchSurname, 500 );
+	const debouncedSearchGivenName = useDebounce( options.searchGivenName, 500 );
+	const debouncedSearchIdNumber = useDebounce( options.searchIdNumber, 500 );
+	const debouncedSearchMsisdn = useDebounce( options.searchMsisdn, 500 );
+
+	// Check if any search parameters are provided (using debounced values)
+	const hasSearchParams = !!(
+		debouncedSearchId ||
+		debouncedSearchSurname ||
+		debouncedSearchGivenName ||
+		debouncedSearchIdNumber ||
+		debouncedSearchMsisdn
+	);
 
 	const {
 		data: allSubscribers,
@@ -75,6 +120,37 @@ export const useSubscribers = (
 			);
 			return response.data;
 		},
+		enabled: !hasSearchParams, // Disable this query when search is active
+	} );
+
+	// Search query (using debounced values)
+	const {
+		data: searchResults,
+		isLoading: isLoadingSearch,
+		refetch: refetchSearch,
+	} = useQuery<SubscriberSearchResponse>( {
+		queryKey: [
+			...SUBSCRIBER_SEARCH_QUERY_KEY,
+			debouncedSearchId,
+			debouncedSearchSurname,
+			debouncedSearchGivenName,
+			debouncedSearchIdNumber,
+			debouncedSearchMsisdn,
+		],
+		queryFn: async () => {
+			const params = new URLSearchParams();
+			if ( debouncedSearchId ) params.append( "Id", String( debouncedSearchId ) );
+			if ( debouncedSearchSurname ) params.append( "Surname", debouncedSearchSurname );
+			if ( debouncedSearchGivenName ) params.append( "GivenName", debouncedSearchGivenName );
+			if ( debouncedSearchIdNumber ) params.append( "IdNumber", debouncedSearchIdNumber );
+			if ( debouncedSearchMsisdn ) params.append( "msisdn", debouncedSearchMsisdn );
+
+			const response = await request.get<SubscriberSearchResponse>(
+				`/api/v1/subscribers/search?${params.toString()}`
+			);
+			return response.data;
+		},
+		enabled: hasSearchParams, // Only enable when search parameters are provided
 	} );
 
 	const setPagination = useCallback( ( newPageNumber: number, newPageSize?: number ) => {
@@ -84,14 +160,21 @@ export const useSubscribers = (
 		}
 	}, [pageSize] );
 
-	const totalCount = allSubscribers?.data?.totalSubscribers || 0;
-	const totalPages = Math.ceil( totalCount / pageSize );
+	// Use search results if available, otherwise use regular subscribers
+	const currentData = hasSearchParams ? searchResults : allSubscribers;
+	const isLoading = hasSearchParams ? isLoadingSearch : isLoadingSubscribers;
+	const refetch = hasSearchParams ? refetchSearch : refetchSubscribers;
+
+	const totalCount = hasSearchParams
+		? ( searchResults?.data?.length || 0 )
+		: ( allSubscribers?.data?.totalSubscribers || 0 );
+	const totalPages = hasSearchParams ? 1 : Math.ceil( totalCount / pageSize );
 
 	const { data: subscriber, refetch: refetchSubscriber } = useQuery( {
 		queryKey: SUBSCRIBER_QUERY_KEY( id ),
 		queryFn: async () =>
 			id
-				? ( await request.get<{ data: SubscriberDetails }>( `/reports/subscriber/${id}` ) ).data
+				? ( await request.get<{ data: SubscriberDetails }>( `/reports/subscribers/${id}` ) ).data
 					.data
 				: undefined,
 		enabled: !!id,
@@ -189,10 +272,10 @@ export const useSubscribers = (
 	const resetFilters = useCallback( () => { }, [] );
 
 	return {
-		allSubscribers,
+		allSubscribers: currentData,
 		subscriber,
 		subscriberFiles,
-		isLoadingSubscribers,
+		isLoadingSubscribers: isLoading,
 		isLoadingSubscriberFiles,
 		isRegisteringOnPaxSente: registerPaxSente.isPending,
 		refetchSubscriber,
@@ -202,12 +285,15 @@ export const useSubscribers = (
 		filterSubscribers,
 		resetFilters,
 		registerPaxSente,
+		// Search functionality
+		searchResults,
+		isSearching: hasSearchParams,
 		// Pagination
 		pageNumber,
 		pageSize,
 		setPagination,
 		totalPages,
 		totalCount,
-		refetchSubscribers,
+		refetchSubscribers: refetch,
 	};
 };
