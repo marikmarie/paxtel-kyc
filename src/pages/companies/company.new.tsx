@@ -1,4 +1,7 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileUpload } from "@/components/ui/file-upload";
 import {
 	Form,
@@ -9,6 +12,8 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
 	Select,
 	SelectContent,
@@ -16,29 +21,24 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { useCompanies } from "@/hooks/useCompanies";
 import { CompanyFormData, companyFormSchema } from "@/schemas/company.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
 import {
 	Building2,
+	ChevronDownIcon,
 	FileText,
+	Flag,
 	Globe,
-	Phone,
+	Hash,
 	Mail,
 	MapPin,
-	Hash,
-	Flag,
-	ChevronDownIcon,
+	Phone,
 } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useState } from "react";
-import { Label } from "@/components/ui/label";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 
 const businessTypes = [
 	"Limited Company",
@@ -261,7 +261,7 @@ export default function AddCompanyForm() {
 									<FormField
 										control={form.control}
 										name="dateOfRegistration"
-										render={({ field }) => (
+										render={() => (
 											<FormItem>
 												<div className="flex flex-col gap-3">
 													<Label htmlFor="date" className="px-1">
