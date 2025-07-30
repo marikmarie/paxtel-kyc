@@ -261,7 +261,7 @@ export default function AddCompanyForm() {
 									<FormField
 										control={form.control}
 										name="dateOfRegistration"
-										render={({ field }) => (
+										render={() => (
 											<FormItem>
 												<div className="flex flex-col gap-3">
 													<Label htmlFor="date" className="px-1">

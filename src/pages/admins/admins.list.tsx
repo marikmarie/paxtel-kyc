@@ -48,9 +48,8 @@ export default function AdminsList() {
 		return matchesSearch && matchesStatus;
 	});
 
-	// Inject actions into columns
 	const columns = baseColumns.map((col) => {
-		if (col.accessorKey === "actions") {
+		if (col.id === "actions") {
 			return {
 				...col,
 				cell: ({ row }: any) => {
