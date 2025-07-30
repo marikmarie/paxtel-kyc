@@ -31,6 +31,22 @@ export interface FilterState {
     searchMsisdn: string;
 }
 
+// SIM Search Filter State
+export interface SimFilterState {
+    // Search parameters
+    searchId?: number;
+    searchIccid: string;
+    searchImsi: string;
+    searchMsisdn: string;
+}
+
+// MSISDN Search Filter State
+export interface MsisdnFilterState {
+    // Search parameters
+    searchId?: number;
+    searchMsisdn: string;
+}
+
 export interface FilterProps {
     allAgents: {
         data?: {

@@ -73,9 +73,22 @@ export const msisdnReportColumns: ColumnDef<any>[] = [
 		header: "MSISDN",
 	},
 	{
-		accessorKey: "type",
-		header: "Type",
-		cell: ({ row }) => <Badge variant="outline">{row.original.type || "N/A"}</Badge>,
+		accessorKey: "category",
+		header: "Category",
+		cell: ({ row }) => (
+			<Badge variant="outline" className="capitalize">
+				{row.original.category || "N/A"}
+			</Badge>
+		),
+	},
+	{
+		accessorKey: "simType",
+		header: "SIM Type",
+		cell: ({ row }) => (
+			<Badge variant="secondary" className="capitalize">
+				{row.original.simType?.replace("-", " ") || "N/A"}
+			</Badge>
+		),
 	},
 	{
 		accessorKey: "status",
@@ -86,6 +99,8 @@ export const msisdnReportColumns: ColumnDef<any>[] = [
 
 			if (status === "assigned" || status === "ACTIVE") {
 				badgeClass = "bg-green-100 text-green-800";
+			} else if (status === "available") {
+				badgeClass = "bg-blue-100 text-blue-800";
 			} else if (status === "INACTIVE") {
 				badgeClass = "bg-red-100 text-red-800";
 			} else if (status === "PENDING") {
@@ -100,12 +115,22 @@ export const msisdnReportColumns: ColumnDef<any>[] = [
 		},
 	},
 	{
-		accessorKey: "expirydate",
+		accessorKey: "expiryDate",
 		header: "Expiry Date",
-		cell: ({ row }) =>
-			row.original.expirydate
-				? format(new Date(row.original.expirydate), "MMM dd, yyyy")
-				: "-",
+		cell: ({ row }) => {
+			const expiryDate = row.original.expiryDate;
+			if (!expiryDate) return "-";
+
+			// Handle DD/MM/YYYY format
+			if (expiryDate.includes("/")) {
+				const [day, month, year] = expiryDate.split("/");
+				const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+				return format(date, "MMM dd, yyyy");
+			}
+
+			// Handle ISO date format
+			return format(new Date(expiryDate), "MMM dd, yyyy");
+		},
 	},
 	{
 		accessorKey: "companyId",
@@ -115,6 +140,7 @@ export const msisdnReportColumns: ColumnDef<any>[] = [
 	{
 		accessorKey: "tenantId",
 		header: "Tenant ID",
+		cell: ({ row }) => row.original.tenantId || "-",
 	},
 	{
 		accessorKey: "createdAt",
