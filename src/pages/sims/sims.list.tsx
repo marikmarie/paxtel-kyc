@@ -22,19 +22,17 @@ import { useMemo, useState } from "react";
 export default function SimsList() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [tab, setTab] = useState("sims");
-	const [pageSize, setPageSize] = useState(10);
 
 	const {
 		sims,
 		isLoadingAllSims,
 		pageNumber,
-		setPagination,
 		goToPage,
 		nextPage,
 		previousPage,
 		totalPages,
 		totalCount,
-	} = useSimInformation(undefined, 1, pageSize);
+	} = useSimInformation(undefined, 1, 10);
 
 	const {
 		msisdnReport,
@@ -95,12 +93,6 @@ export default function SimsList() {
 		}
 
 		return items;
-	};
-
-	const handlePageSizeChange = (newPageSize: string) => {
-		const size = parseInt(newPageSize);
-		setPageSize(size);
-		setPagination(1, size);
 	};
 
 	return (
