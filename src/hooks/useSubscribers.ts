@@ -23,6 +23,14 @@ interface SubscribersApiResponse {
 interface UseSubscribersOptions {
 	pageNumber?: number;
 	pageSize?: number;
+	date?: { fromDate: Date | null; toDate: Date | null };
+	userId?: string;
+	nationality?: string;
+	agentId?: string;
+	distributorId?: string;
+	sex?: string | null;
+	idType?: string | null;
+	status?: string[];
 }
 
 export const useSubscribers = (
@@ -44,11 +52,26 @@ export const useSubscribers = (
 		queryKey: [
 			...SUBSCRIBERS_QUERY_KEY,
 			pageNumber,
-			pageSize
+			pageSize,
+			options,
 		],
 		queryFn: async () => {
+			const params = new URLSearchParams();
+			params.append( "pageSize", String( pageSize ) );
+			params.append( "pageNumber", String( pageNumber ) );
+			if ( options.date?.fromDate )
+				params.append( "startDate", options.date.fromDate.toISOString() );
+			if ( options.date?.toDate )
+				params.append( "endDate", options.date.toDate.toISOString() );
+			if ( options.userId ) params.append( "UserId", options.userId );
+			if ( options.nationality ) params.append( "Nationality", options.nationality );
+			if ( options.sex ) params.append( "sex", options.sex );
+			if ( options.idType ) params.append( "idType", options.idType );
+			if ( options.status && options.status.length > 0 ) params.append( "RegistrationType", options.status[0] );
+			if ( options.distributorId ) params.append( "DistributorId", options.distributorId );
+
 			const response = await request.get<SubscribersApiResponse>(
-				`/reports/subscribers?pageSize=${pageSize}&pageNumber=${pageNumber}`
+				`/reports/subscribers?${params.toString()}`
 			);
 			return response.data;
 		},

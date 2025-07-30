@@ -3,15 +3,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAgents } from "@/hooks/useAgents";
-import { useDownloadReport } from "@/hooks/useReportDownload";
+import { useDistributors } from "@/hooks/useDistributors";
 import { useSubscribers } from "@/hooks/useSubscribers";
 import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
 import { FilterState } from "@/types/filter";
-import { getUniqueAgentNames, getUniqueNationalities } from "@/utils/filter-utils";
-import { Download, Search, Users, X } from "lucide-react";
+import {
+	getUniqueAgentNames,
+	getUniqueDistributors,
+	getUniqueNationalities,
+} from "@/utils/filter-utils";
+import { Download, Users } from "lucide-react";
 import { useState } from "react";
 import {
 	Pagination,
@@ -22,17 +25,7 @@ import {
 	PaginationNext,
 	PaginationPrevious,
 } from "@/components/ui/pagination";
-
-const initialState: FilterState = {
-	date: { fromDate: null, toDate: null },
-	agentName: "",
-	agentId: "",
-	userId: "",
-	nationality: "",
-	sex: null,
-	idType: null,
-	status: [],
-};
+import { useDownloadReport } from "@/hooks/useReportDownload";
 
 const formatDateForApi = (date: Date): string => {
 	return date.toISOString();
@@ -51,6 +44,30 @@ const getEndOfDay = (date: Date): Date => {
 };
 
 export default function SubscribersList() {
+	const [filters, setFilters] = useState<FilterState>({
+		date: { fromDate: null, toDate: null },
+		agentName: "",
+		agentId: "",
+		userId: "",
+		distributorName: "",
+		distributorId: "",
+		nationality: "",
+		sex: null,
+		idType: null,
+		status: [],
+	});
+
+	const [isFilterExpanded, setIsFilterExpanded] = useState(false);
+
+	const { agents } = useAgents();
+	const { distributors } = useDistributors();
+	const { downloadFiltered } = useDownloadReport();
+
+	const agentNames = getUniqueAgentNames(agents?.data?.salesAgentsData || []);
+	const distributorNames = getUniqueDistributors(distributors?.data || []);
+
+	const nationalities = getUniqueNationalities([]); // Optionally fetch from backend if needed
+
 	const {
 		allSubscribers,
 		isLoadingSubscribers,
@@ -58,23 +75,27 @@ export default function SubscribersList() {
 		pageSize,
 		setPagination,
 		totalPages,
-	} = useSubscribers();
-	const [searchQuery, setSearchQuery] = useState("");
-	const [filters, setFilters] = useState<FilterState>(initialState);
-	const [isFilterExpanded, setIsFilterExpanded] = useState(false);
-	const { agents } = useAgents();
-	const { downloadFiltered } = useDownloadReport();
-
-	const agentNames = getUniqueAgentNames(agents?.data?.salesAgentsData || []);
-	const nationalities = getUniqueNationalities(allSubscribers?.data?.subscriberDataDto || []);
+	} = useSubscribers(undefined, undefined, { ...filters, pageNumber: 1, pageSize: 10 });
 
 	const handleStateChange = (key: keyof FilterState, value: any) => {
 		setFilters((prev) => ({ ...prev, [key]: value }));
+		setPagination(1, pageSize); // Reset to first page on filter change
 	};
 
 	const resetFilters = () => {
-		setFilters(initialState);
-		setSearchQuery("");
+		setFilters({
+			date: { fromDate: null, toDate: null },
+			agentName: "",
+			agentId: "",
+			userId: "",
+			distributorName: "",
+			distributorId: "",
+			nationality: "",
+			sex: null,
+			idType: null,
+			status: [],
+		});
+		setPagination(1, pageSize);
 	};
 
 	const handleExport = () => {
@@ -94,8 +115,6 @@ export default function SubscribersList() {
 
 		downloadFiltered.mutate(exportFilters);
 	};
-
-	const filteredSubscribers = allSubscribers?.data?.subscriberDataDto || [];
 
 	const activeFilterCount =
 		(filters.date.fromDate ? 1 : 0) +
@@ -229,50 +248,20 @@ export default function SubscribersList() {
 			</div>
 
 			<div className="bg-white rounded-lg">
-				<div className="flex flex-col md:flex-row items-start justify-between mb-4 gap-4">
-					<div className="relative w-full md:w-64">
-						<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-						<Input
-							placeholder="Search subscribers..."
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							className="pl-8"
-						/>
-					</div>
-					{activeFilterCount > 0 && (
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={resetFilters}
-							className="flex items-center text-sm text-gray-500 hover:text-gray-700"
-						>
-							<X className="h-3 w-3 mr-1" />
-							Clear all filters
-						</Button>
-					)}
-				</div>
-
 				{isFilterExpanded && (
-					<div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+					<div className="flex flex-col md:flex-row items-start justify-between mb-4 gap-4">
 						<FilterControls
 							state={filters}
 							onChange={handleStateChange}
 							agentNames={agentNames}
+							distributorNames={distributorNames}
 							nationalities={nationalities}
 							onReset={resetFilters}
 						/>
 					</div>
 				)}
-
-				{filteredSubscribers && (
-					<div className="inline-block px-3 py-1 mb-4 text-sm font-medium bg-gray-500 text-white rounded-full">
-						{filteredSubscribers.length} subscriber
-						{filteredSubscribers.length === 1 ? "" : "s"} match your filters
-					</div>
-				)}
-
 				<DataTable
-					data={filteredSubscribers}
+					data={allSubscribers?.data?.subscriberDataDto || []}
 					columns={subscriberColumns}
 					isLoading={isLoadingSubscribers}
 				/>

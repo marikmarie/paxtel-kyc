@@ -17,6 +17,8 @@ export interface FilterState {
     agentName: string;
     agentId: string;
     userId: string;
+    distributorName: string;
+    distributorId: string;
     nationality: string;
     sex: Sex;
     idType: IdType;

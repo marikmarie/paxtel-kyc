@@ -16,6 +16,7 @@ interface FilterControlsProps {
 	state: FilterState;
 	onChange: (key: keyof FilterState, value: any) => void;
 	agentNames: Array<{ value: string; label: string; id: string }>;
+	distributorNames: Array<{ value: string; label: string; id: string }>;
 	nationalities: string[];
 	onReset: () => void;
 }
@@ -24,7 +25,7 @@ export function FilterControls({
 	state,
 	onChange,
 	agentNames,
-	nationalities,
+	distributorNames,
 }: FilterControlsProps) {
 	const handleDateChange = (key: "fromDate" | "toDate") => (date?: Date) => {
 		onChange("date", { ...state.date, [key]: date || null });
@@ -34,6 +35,13 @@ export function FilterControls({
 		const selectedAgent = agentNames.find((agent) => agent.value === value);
 		onChange("agentName", value);
 		onChange("agentId", selectedAgent?.id || "");
+		onChange("userId", selectedAgent?.id || "");
+	};
+
+	const handleDistributorChange = (value: string) => {
+		const selectedDistributor = distributorNames.find((d) => d.value === value);
+		onChange("distributorName", value);
+		onChange("distributorId", selectedDistributor?.id || "");
 	};
 
 	const activeFilterCount =
@@ -159,19 +167,16 @@ export function FilterControls({
 
 				<div className="space-y-2">
 					<div className="flex items-center gap-2">
-						<Label>Nationality</Label>
+						<Label>Distributor</Label>
 					</div>
-					<Select
-						value={state.nationality}
-						onValueChange={(value) => onChange("nationality", value)}
-					>
+					<Select value={state.distributorName} onValueChange={handleDistributorChange}>
 						<SelectTrigger>
-							<SelectValue placeholder="Select nationality" />
+							<SelectValue placeholder="Select distributor" />
 						</SelectTrigger>
 						<SelectContent>
-							{nationalities.map((nationality) => (
-								<SelectItem key={nationality} value={nationality}>
-									{nationality}
+							{distributorNames.map((distributor) => (
+								<SelectItem key={distributor.id} value={distributor.value}>
+									{distributor.label}
 								</SelectItem>
 							))}
 						</SelectContent>

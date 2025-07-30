@@ -30,6 +30,25 @@ export const getUniqueNationalities = ( allSubscribers: SubscriberDataDto[] ) =>
         } ) ?? [];
 };
 
+export const getUniqueDistributors = ( allDistributors: any[] ) => {
+    const seenDistributorNames = new Set<string>();
+    const distributorMap: Array<{ value: string; label: string; id: string }> = [];
+
+    allDistributors?.forEach( ( distributor ) => {
+        const name = distributor?.businessName?.toUpperCase();
+        if ( name && !seenDistributorNames.has( name ) && distributor.id ) {
+            seenDistributorNames.add( name );
+            distributorMap.push( {
+                value: name,
+                label: name,
+                id: distributor.id.toString(),
+            } );
+        }
+    } );
+
+    return distributorMap;
+};
+
 export const REGISTRATION_TYPES = ['SimSwap', 'NewRegistration', 'Deregistration'] as const;
 
 export const ID_TYPE_OPTIONS = [
