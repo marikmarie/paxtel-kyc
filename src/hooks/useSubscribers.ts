@@ -91,7 +91,7 @@ export const useSubscribers = (
 		queryKey: SUBSCRIBER_QUERY_KEY( id ),
 		queryFn: async () =>
 			id
-				? ( await request.get<{ data: SubscriberDetails }>( `/reports/subscriber${id}` ) ).data
+				? ( await request.get<{ data: SubscriberDetails }>( `/reports/subscriber/${id}` ) ).data
 					.data
 				: undefined,
 		enabled: !!id,

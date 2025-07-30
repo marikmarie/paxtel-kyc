@@ -49,7 +49,7 @@ const AGENTS_QUERY_KEY = ["allAgents"] as const;
 const AGENT_QUERY_KEY = ["agent"] as const;
 const AGENT_FILES_QUERY_KEY = ["agentFiles"] as const;
 
-export const useAgents = (id?: number, phone?: string) => {
+export const useAgents = ( id?: number, phone?: string ) => {
 	const queryClient = useQueryClient();
 	const request = useRequest();
 
@@ -65,74 +65,74 @@ export const useAgents = (id?: number, phone?: string) => {
 			totalAgentsToday: number;
 			totalSalesAgents: number;
 		};
-	}>({
+	}>( {
 		queryKey: AGENTS_QUERY_KEY,
 		queryFn: async () => {
-			const response = await request.get("/reports/salesagents");
+			const response = await request.get( "/reports/salesagents" );
 			return response.data;
 		},
-	});
+	} );
 
-	const { data: agent, isLoading: isLoadingAgent } = useQuery<AgentDetailsResponse>({
+	const { data: agent, isLoading: isLoadingAgent } = useQuery<AgentDetailsResponse>( {
 		queryKey: [...AGENT_QUERY_KEY, id],
 		enabled: !!id,
 		queryFn: async () => {
-			const response = await request.get(`/reports/salesagent${id}`);
+			const response = await request.get( `/reports/salesagent/${id}` );
 			return response.data.data;
 		},
-	});
+	} );
 
 	const {
 		data: agentFiles,
 		isLoading: isLoadingFiles,
 		refetch: getAgentFiles,
-	} = useQuery<AgentFilesResponse>({
+	} = useQuery<AgentFilesResponse>( {
 		queryKey: [...AGENT_FILES_QUERY_KEY, phone],
 		enabled: !!phone,
 		queryFn: async () => {
-			const response = await request.get(`/users/getfile?msisdn=${phone}`);
+			const response = await request.get( `/users/getfile?msisdn=${phone}` );
 			return response.data;
 		},
-	});
+	} );
 
 	const {
 		data: agentPerformance,
 		isLoading: isLoadingAgentPerformance,
 		refetch: refetchAgentPerformance,
-	} = useQuery<AgentPerformanceResponse>({
+	} = useQuery<AgentPerformanceResponse>( {
 		queryKey: ["agent-performance", id],
 		queryFn: async () => {
-			if (!id) {
-				throw new Error("Agent ID is required");
+			if ( !id ) {
+				throw new Error( "Agent ID is required" );
 			}
-			const response = await request.get(`/distributors/report/agent-perfomance/${id}`);
+			const response = await request.get( `/distributors/report/agent-perfomance/${id}` );
 			return response.data;
 		},
 		enabled: !!id,
-	});
+	} );
 
-	const createAgent = useMutation({
-		mutationFn: async (formData: FormData) => {
-			return request.post("/users", formData);
+	const createAgent = useMutation( {
+		mutationFn: async ( formData: FormData ) => {
+			return request.post( "/users", formData );
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
-			toast.success("Agent created successfully");
+			queryClient.invalidateQueries( { queryKey: AGENTS_QUERY_KEY } );
+			toast.success( "Agent created successfully" );
 		},
-		onError: (error: any) => {
-			toast.error(error?.response?.data?.message || "Failed to create agent");
+		onError: ( error: any ) => {
+			toast.error( error?.response?.data?.message || "Failed to create agent" );
 		},
-	});
+	} );
 
-	const toggleAgentStatus = useMutation({
-		mutationFn: async ({ id, action }: { id: number; action: "activate" | "deactivate" }) => {
-			return request.post(`/users/activate_deactivate/${id}?action=${action}`);
+	const toggleAgentStatus = useMutation( {
+		mutationFn: async ( { id, action }: { id: number; action: "activate" | "deactivate" } ) => {
+			return request.post( `/users/activate_deactivate/${id}?action=${action}` );
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
-			queryClient.invalidateQueries({ queryKey: [...AGENT_QUERY_KEY, id] });
+			queryClient.invalidateQueries( { queryKey: AGENTS_QUERY_KEY } );
+			queryClient.invalidateQueries( { queryKey: [...AGENT_QUERY_KEY, id] } );
 		},
-	});
+	} );
 
 	return {
 		agents,
@@ -147,7 +147,7 @@ export const useAgents = (id?: number, phone?: string) => {
 		isLoadingFiles,
 		getAgentFiles,
 		createAgent,
-		activateAgent: (id: number) => toggleAgentStatus.mutate({ id, action: "activate" }),
-		deactivateAgent: (id: number) => toggleAgentStatus.mutate({ id, action: "deactivate" }),
+		activateAgent: ( id: number ) => toggleAgentStatus.mutate( { id, action: "activate" } ),
+		deactivateAgent: ( id: number ) => toggleAgentStatus.mutate( { id, action: "deactivate" } ),
 	};
 };

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdmins } from "@/hooks/useAdmins";
-import { columns as baseColumns } from "@/pages/admins/admins.columns";
+import { createColumns } from "@/pages/admins/admins.columns";
 import { PlusCircle, Search, Users } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -48,38 +48,7 @@ export default function AdminsList() {
 		return matchesSearch && matchesStatus;
 	});
 
-	const columns = baseColumns.map((col) => {
-		if (col.id === "actions") {
-			return {
-				...col,
-				cell: ({ row }: any) => {
-					const admin = row.original;
-					return (
-						<div>
-							{admin.status.toLowerCase() === "active" ? (
-								<Button
-									variant="outline"
-									className="bg-red-500 text-white hover:bg-red-600 px-4"
-									onClick={() => deactivateAdmin(admin.id)}
-								>
-									Deactivate
-								</Button>
-							) : (
-								<Button
-									variant="outline"
-									className="bg-green-500 text-white hover:bg-green-600 px-4"
-									onClick={() => activateAdmin(admin.id)}
-								>
-									Activate
-								</Button>
-							)}
-						</div>
-					);
-				},
-			};
-		}
-		return col;
-	});
+	const columns = createColumns(activateAdmin, deactivateAdmin);
 
 	const statCards = [
 		{

@@ -2,9 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { changeCase } from "@/utils/change-case";
 import { ColumnDef } from "@tanstack/react-table";
-import { useAdmins } from "@/hooks/useAdmins";
 
-export const columns: ColumnDef<any>[] = [
+export const createColumns = (
+	activateAdmin: (id: number) => void,
+	deactivateAdmin: (id: number) => void
+): ColumnDef<any>[] => [
 	{
 		accessorKey: "name",
 		header: "Name",
@@ -44,7 +46,6 @@ export const columns: ColumnDef<any>[] = [
 		accessorKey: "actions",
 		header: "Actions",
 		cell: ({ row }) => {
-			const { activateAdmin, deactivateAdmin } = useAdmins();
 			const admin = row.original;
 			return (
 				<div>
