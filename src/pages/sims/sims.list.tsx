@@ -165,9 +165,8 @@ export default function SimsList() {
 									</span>
 								) : (
 									<span>
-										Showing {(pageNumber - 1) * pageSize + 1} to{" "}
-										{Math.min(pageNumber * pageSize, totalCount)} of{" "}
-										{totalCount} SIMs
+										Showing {(pageNumber - 1) * 10 + 1} to{" "}
+										{Math.min(pageNumber * 10, totalCount)} of {totalCount} SIMs
 									</span>
 								)}
 							</div>
