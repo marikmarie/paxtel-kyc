@@ -194,7 +194,7 @@ export default function SimsList() {
 				</div>
 			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+			<div className="grid grid-cols-1 md:grid-cols-6 gap-4">
 				<Card>
 					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
 						<CardTitle className="text-sm font-medium">
@@ -222,6 +222,90 @@ export default function SimsList() {
 							<Skeleton className="h-8 w-24" />
 						) : (
 							<div className="text-2xl font-bold">{simStats.assignedIccids}</div>
+						)}
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
+						<CardTitle className="text-sm font-medium">
+							{isMsisdnSearching ? "Search Results" : "Total Numbers"}
+						</CardTitle>
+						<Smartphone className="h-4 w-4 text-blue-600" />
+					</CardHeader>
+					<CardContent>
+						{isLoadingMsisdnReport ? (
+							<Skeleton className="h-8 w-24" />
+						) : (
+							<div className="text-2xl font-bold">
+								{isMsisdnSearching
+									? getMsisdnData().length
+									: msisdnReport?.data && !Array.isArray(msisdnReport.data)
+									? msisdnReport.data.totalCount || 0
+									: 0}
+							</div>
+						)}
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
+						<CardTitle className="text-sm font-medium">
+							{isMsisdnSearching ? "Search Results" : "Subscriber Numbers"}
+						</CardTitle>
+						<CheckCircle className="h-4 w-4 text-green-600" />
+					</CardHeader>
+					<CardContent>
+						{isLoadingMsisdnReport ? (
+							<Skeleton className="h-8 w-24" />
+						) : (
+							<div className="text-2xl font-bold">
+								{isMsisdnSearching
+									? getMsisdnData().length
+									: msisdnReport?.data && !Array.isArray(msisdnReport.data)
+									? msisdnReport.data.subscriberNumbers || 0
+									: 0}
+							</div>
+						)}
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
+						<CardTitle className="text-sm font-medium">
+							{isMsisdnSearching ? "Search Results" : "Company Numbers"}
+						</CardTitle>
+						<CheckCircle className="h-4 w-4 text-purple-600" />
+					</CardHeader>
+					<CardContent>
+						{isLoadingMsisdnReport ? (
+							<Skeleton className="h-8 w-24" />
+						) : (
+							<div className="text-2xl font-bold">
+								{isMsisdnSearching
+									? getMsisdnData().length
+									: msisdnReport?.data && !Array.isArray(msisdnReport.data)
+									? msisdnReport.data.companyNumbers || 0
+									: 0}
+							</div>
+						)}
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
+						<CardTitle className="text-sm font-medium">
+							{isMsisdnSearching ? "Search Results" : "Tenant Numbers"}
+						</CardTitle>
+						<CheckCircle className="h-4 w-4 text-orange-600" />
+					</CardHeader>
+					<CardContent>
+						{isLoadingMsisdnReport ? (
+							<Skeleton className="h-8 w-24" />
+						) : (
+							<div className="text-2xl font-bold">
+								{isMsisdnSearching
+									? getMsisdnData().length
+									: msisdnReport?.data && !Array.isArray(msisdnReport.data)
+									? msisdnReport.data.tenantNumbers || 0
+									: 0}
+							</div>
 						)}
 					</CardContent>
 				</Card>
@@ -324,100 +408,6 @@ export default function SimsList() {
 
 				<TabsContent value="msisdn">
 					<div className="bg-white rounded-lg">
-						{/* MSISDN Statistics Cards */}
-						<div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-							<Card>
-								<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-									<CardTitle className="text-sm font-medium">
-										{isMsisdnSearching ? "Search Results" : "Total Numbers"}
-									</CardTitle>
-									<Smartphone className="h-4 w-4 text-blue-600" />
-								</CardHeader>
-								<CardContent>
-									{isLoadingMsisdnReport ? (
-										<Skeleton className="h-8 w-24" />
-									) : (
-										<div className="text-2xl font-bold">
-											{isMsisdnSearching
-												? getMsisdnData().length
-												: msisdnReport?.data &&
-												  !Array.isArray(msisdnReport.data)
-												? msisdnReport.data.totalCount || 0
-												: 0}
-										</div>
-									)}
-								</CardContent>
-							</Card>
-							<Card>
-								<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-									<CardTitle className="text-sm font-medium">
-										{isMsisdnSearching
-											? "Search Results"
-											: "Subscriber Numbers"}
-									</CardTitle>
-									<CheckCircle className="h-4 w-4 text-green-600" />
-								</CardHeader>
-								<CardContent>
-									{isLoadingMsisdnReport ? (
-										<Skeleton className="h-8 w-24" />
-									) : (
-										<div className="text-2xl font-bold">
-											{isMsisdnSearching
-												? getMsisdnData().length
-												: msisdnReport?.data &&
-												  !Array.isArray(msisdnReport.data)
-												? msisdnReport.data.subscriberNumbers || 0
-												: 0}
-										</div>
-									)}
-								</CardContent>
-							</Card>
-							<Card>
-								<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-									<CardTitle className="text-sm font-medium">
-										{isMsisdnSearching ? "Search Results" : "Company Numbers"}
-									</CardTitle>
-									<CheckCircle className="h-4 w-4 text-purple-600" />
-								</CardHeader>
-								<CardContent>
-									{isLoadingMsisdnReport ? (
-										<Skeleton className="h-8 w-24" />
-									) : (
-										<div className="text-2xl font-bold">
-											{isMsisdnSearching
-												? getMsisdnData().length
-												: msisdnReport?.data &&
-												  !Array.isArray(msisdnReport.data)
-												? msisdnReport.data.companyNumbers || 0
-												: 0}
-										</div>
-									)}
-								</CardContent>
-							</Card>
-							<Card>
-								<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-									<CardTitle className="text-sm font-medium">
-										{isMsisdnSearching ? "Search Results" : "Tenant Numbers"}
-									</CardTitle>
-									<CheckCircle className="h-4 w-4 text-orange-600" />
-								</CardHeader>
-								<CardContent>
-									{isLoadingMsisdnReport ? (
-										<Skeleton className="h-8 w-24" />
-									) : (
-										<div className="text-2xl font-bold">
-											{isMsisdnSearching
-												? getMsisdnData().length
-												: msisdnReport?.data &&
-												  !Array.isArray(msisdnReport.data)
-												? msisdnReport.data.tenantNumbers || 0
-												: 0}
-										</div>
-									)}
-								</CardContent>
-							</Card>
-						</div>
-
 						<div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
 							<div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
 								<Button
