@@ -33,7 +33,6 @@ const agentFormSchema = z.object({
 	EmailAddress: z.string().email("Invalid email address"),
 	BusinessName: z.string().min(1, "Business name is required"),
 	TinNumber: z.string().min(1, "TIN number is required"),
-	Distributor: z.string().optional(),
 	Location: z.object({
 		District: z.string().min(1, "District is required"),
 		County: z.string().optional(),
@@ -44,7 +43,6 @@ const agentFormSchema = z.object({
 	TradingLicence: z.instanceof(File).optional(),
 	LCLetter: z.instanceof(File).optional(),
 	SiteVisitReport: z.instanceof(File).optional(),
-	FingerPrint: z.instanceof(File).optional(),
 });
 
 type AgentFormData = z.infer<typeof agentFormSchema>;
@@ -63,7 +61,6 @@ export default function AddNewAgent() {
 			EmailAddress: "",
 			BusinessName: "",
 			TinNumber: "",
-			Distributor: "",
 			Location: {
 				District: "",
 				County: "",
@@ -199,20 +196,6 @@ export default function AddNewAgent() {
 													</SelectItem>
 												</SelectContent>
 											</Select>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
-								<FormField
-									control={form.control}
-									name="Distributor"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Distributor (Optional)</FormLabel>
-											<FormControl>
-												<Input placeholder="Enter distributor" {...field} />
-											</FormControl>
 											<FormMessage />
 										</FormItem>
 									)}
@@ -423,10 +406,10 @@ export default function AddNewAgent() {
 
 								<FormField
 									control={form.control}
-									name="FingerPrint"
+									name="TradingLicence"
 									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
-											<FormLabel>Fingerprint</FormLabel>
+											<FormLabel>Trading License</FormLabel>
 											<FormControl>
 												<FileUpload
 													{...field}
