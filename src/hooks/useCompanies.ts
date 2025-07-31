@@ -55,26 +55,31 @@ export const useCompanies = ( companyId?: number ) => {
 	const { mutate: updateCompany, isPending: isUpdatingCompany } = useMutation( {
 		mutationFn: async ( { id, data }: { id: number; data: Partial<CompanyFormData> } ) => {
 			const formData = new FormData();
+
+			// Add file fields if they exist
 			if ( data.files ) {
 				Object.entries( data.files ).forEach( ( [key, file] ) => {
-					if ( file ) formData.append( `Files.${key}`, file );
+					if ( file ) {
+						formData.append( `Files.${key}`, file );
+					}
 				} );
 			}
-			const queryParams = {
-				Id: id,
-				CompanyName: data.companyName,
-				EmailAddress: data.emailAddress,
-				PhoneNumber: data.phoneNumber,
-				WebsiteUrl: data.websiteUrl,
-				TypeOfBusiness: data.typeOfBusiness,
-				IndustrySector: data.industrySector,
-				TinNumber: data.tinNumber,
-				DateOfRegistration: data.dateOfRegistration,
-				CountryOfIncorporation: data.countryOfIncorporation,
-				PhysicalAddress: data.physicalAddress,
-			};
-			const response = await request.put( "/company/update", formData, {
-				params: queryParams,
+
+			// Build query parameters
+			const queryParams = new URLSearchParams();
+
+			if ( data.companyName ) queryParams.append( "CompanyName", data.companyName );
+			if ( data.emailAddress ) queryParams.append( "EmailAddress", data.emailAddress );
+			if ( data.phoneNumber ) queryParams.append( "PhoneNumber", data.phoneNumber );
+			if ( data.websiteUrl ) queryParams.append( "WebsiteUrl", data.websiteUrl );
+			if ( data.typeOfBusiness ) queryParams.append( "TypeOfBusiness", data.typeOfBusiness );
+			if ( data.industrySector ) queryParams.append( "IndustrySector", data.industrySector );
+			if ( data.tinNumber ) queryParams.append( "TinNumber", data.tinNumber );
+			if ( data.dateOfRegistration ) queryParams.append( "DateOfRegistration", data.dateOfRegistration );
+			if ( data.countryOfIncorporation ) queryParams.append( "CountryOfIncorporation", data.countryOfIncorporation );
+			if ( data.physicalAddress ) queryParams.append( "PhysicalAddress", data.physicalAddress );
+
+			const response = await request.patch( `/company/update/${id}?${queryParams.toString()}`, formData, {
 				headers: {
 					"Content-Type": "multipart/form-data",
 				},

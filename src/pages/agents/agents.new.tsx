@@ -343,27 +343,7 @@ export default function AddNewAgent() {
 							</p>
 						</CardHeader>
 						<CardContent>
-							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-								<FormField
-									control={form.control}
-									name="TradingLicence"
-									render={({ field: { value, onChange, ...field } }) => (
-										<FormItem>
-											<FormLabel>Trading License</FormLabel>
-											<FormControl>
-												<FileUpload
-													{...field}
-													value={value}
-													onChange={(file) => onChange(file || undefined)}
-													accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-													maxSize={10 * 1024 * 1024}
-												/>
-											</FormControl>
-											<FormMessage />
-										</FormItem>
-									)}
-								/>
-
+							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 								<FormField
 									control={form.control}
 									name="LCLetter"
