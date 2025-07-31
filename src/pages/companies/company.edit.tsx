@@ -364,7 +364,7 @@ export default function EditCompanyForm() {
 							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 								<FormField
 									control={form.control}
-									name="files.CertificateOfIncorporation"
+									name="files.certificateOfIncorporation"
 									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
 											<FormLabel>Certificate of Incorporation</FormLabel>
@@ -375,7 +375,6 @@ export default function EditCompanyForm() {
 													onChange={(file) => onChange(file || undefined)}
 													accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
 													maxSize={10 * 1024 * 1024}
-													placeholder="Upload certificate"
 												/>
 											</FormControl>
 											<FormMessage />
@@ -385,7 +384,7 @@ export default function EditCompanyForm() {
 
 								<FormField
 									control={form.control}
-									name="files.TradingLicense"
+									name="files.tradingLicense"
 									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
 											<FormLabel>Trading License</FormLabel>
@@ -396,7 +395,6 @@ export default function EditCompanyForm() {
 													onChange={(file) => onChange(file || undefined)}
 													accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
 													maxSize={10 * 1024 * 1024}
-													placeholder="Upload trading license"
 												/>
 											</FormControl>
 											<FormMessage />
@@ -406,7 +404,7 @@ export default function EditCompanyForm() {
 
 								<FormField
 									control={form.control}
-									name="files.RequestLetter"
+									name="files.requestLetter"
 									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
 											<FormLabel>Request Letter</FormLabel>
@@ -417,7 +415,6 @@ export default function EditCompanyForm() {
 													onChange={(file) => onChange(file || undefined)}
 													accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
 													maxSize={10 * 1024 * 1024}
-													placeholder="Upload request letter"
 												/>
 											</FormControl>
 											<FormMessage />
@@ -427,7 +424,7 @@ export default function EditCompanyForm() {
 
 								<FormField
 									control={form.control}
-									name="files.CompanyForm7"
+									name="files.companyForm7"
 									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
 											<FormLabel>Company Form 7</FormLabel>
@@ -438,7 +435,6 @@ export default function EditCompanyForm() {
 													onChange={(file) => onChange(file || undefined)}
 													accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
 													maxSize={10 * 1024 * 1024}
-													placeholder="Upload company form 7"
 												/>
 											</FormControl>
 											<FormMessage />
@@ -448,7 +444,7 @@ export default function EditCompanyForm() {
 
 								<FormField
 									control={form.control}
-									name="files.CompanyForm18"
+									name="files.companyForm18"
 									render={({ field: { value, onChange, ...field } }) => (
 										<FormItem>
 											<FormLabel>Company Form 18</FormLabel>
@@ -459,7 +455,6 @@ export default function EditCompanyForm() {
 													onChange={(file) => onChange(file || undefined)}
 													accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
 													maxSize={10 * 1024 * 1024}
-													placeholder="Upload company form 18"
 												/>
 											</FormControl>
 											<FormMessage />

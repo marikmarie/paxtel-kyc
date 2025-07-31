@@ -11,6 +11,13 @@ export const companyFormSchema = z.object( {
 	dateOfRegistration: z.string().min( 1, "Registration date is required" ),
 	countryOfIncorporation: z.string().min( 1, "Country of incorporation is required" ),
 	physicalAddress: z.string().min( 1, "Physical address is required" ),
+	files: z.object({
+		certificateOfIncorporation: z.instanceof(File).optional(),
+		tradingLicense: z.instanceof(File).optional(),
+		requestLetter: z.instanceof(File).optional(),
+		companyForm7: z.instanceof(File).optional(),
+		companyForm18: z.instanceof(File).optional(),
+	}).optional(),
 } );
 
 export const representativeFormSchema = z.object( {

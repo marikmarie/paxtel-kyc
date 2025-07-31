@@ -56,11 +56,19 @@ export const useCompanies = ( companyId?: number ) => {
 		mutationFn: async ( { id, data }: { id: number; data: Partial<CompanyFormData> } ) => {
 			const formData = new FormData();
 
-			// Add file fields if they exist
 			if ( data.files ) {
+				const fileFieldMapping = {
+					certificateOfIncorporation: "CertificateOfIncorporation",
+					tradingLicense: "TradingLicense",
+					requestLetter: "RequestLetter",
+					companyForm7: "CompanyForm7",
+					companyForm18: "CompanyForm18",
+				};
+
 				Object.entries( data.files ).forEach( ( [key, file] ) => {
-					if ( file ) {
-						formData.append( `Files.${key}`, file );
+					if ( file && key in fileFieldMapping ) {
+						const apiFieldName = fileFieldMapping[key as keyof typeof fileFieldMapping];
+						formData.append( `Files.${apiFieldName}`, file );
 					}
 				} );
 			}
