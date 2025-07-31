@@ -401,7 +401,7 @@ export default function CompanyDetails() {
 												/>
 												<InfoItem
 													label="NIN"
-													value={company.representative.nin}
+													value={company.representative.idNumber}
 												/>
 											</div>
 										) : (
@@ -496,12 +496,6 @@ export default function CompanyDetails() {
 												This company doesn't have any assigned numbers yet.
 												Numbers will appear here once they are allocated.
 											</p>
-											<Button variant="outline" asChild>
-												<Link to="/numbers">
-													<Plus className="w-4 h-4 mr-2" />
-													Assign Numbers
-												</Link>
-											</Button>
 										</div>
 									</Card>
 								)}

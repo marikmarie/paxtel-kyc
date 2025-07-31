@@ -24,7 +24,7 @@ export interface RepresentativeFormData {
 	msisdn: string;
 	emailAddress: string;
 	position: string;
-	nin: string;
+	idNumber: string;
 }
 
 export interface ReserveNumbersRequest {
@@ -83,7 +83,7 @@ export interface CompanyDetails {
 		msisdn: string;
 		emailAddress: string;
 		position: string;
-		nin: string;
+		idNumber: string;
 	};
 	Msisdns: {
 		totalNumbers: number;
@@ -102,7 +102,7 @@ export interface CompanyRepresentative {
 	msisdn: string;
 	emailAddress: string;
 	position: string;
-	nin: string;
+	idNumber: string;
 }
 
 export interface ICompanyListResponse {

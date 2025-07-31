@@ -86,7 +86,6 @@ export default function AddNewAgent() {
 			toast.success("Agent created successfully");
 			navigate("/agents");
 		} catch (error) {
-			toast.error("Failed to create agent");
 			console.error("Error creating agent:", error);
 		}
 	};

@@ -58,21 +58,21 @@ export interface HandlersQueryParams {
 const HANDLER_QUERY_KEY = ["handlers"] as const;
 const INDIVIDUAL_HANDLER_QUERY_KEY = ["handler"] as const;
 
-export const useHandlerInformation = (id?: string, queryParams?: HandlersQueryParams) => {
+export const useHandlerInformation = ( id?: string, queryParams?: HandlersQueryParams ) => {
 	const request = useRequest();
 	const queryClient = useQueryClient();
 
-	const buildQueryString = (params?: HandlersQueryParams): string => {
-		if (!params) return "";
+	const buildQueryString = ( params?: HandlersQueryParams ): string => {
+		if ( !params ) return "";
 
 		const searchParams = new URLSearchParams();
 
-		if (params.agentId) {
-			searchParams.append("agentId", params.agentId.toString());
+		if ( params.agentId ) {
+			searchParams.append( "agentId", params.agentId.toString() );
 		}
 
-		if (params.distributorId) {
-			searchParams.append("distributorId", params.distributorId.toString());
+		if ( params.distributorId ) {
+			searchParams.append( "distributorId", params.distributorId.toString() );
 		}
 
 		const queryString = searchParams.toString();
@@ -84,59 +84,53 @@ export const useHandlerInformation = (id?: string, queryParams?: HandlersQueryPa
 		isLoading: isLoadingAllHandlers,
 		error: handlersError,
 		refetch: refetchHandlers,
-	} = useQuery({
+	} = useQuery( {
 		queryKey: [...HANDLER_QUERY_KEY, queryParams],
 		queryFn: async (): Promise<HandlersListResponse> => {
-			const queryString = buildQueryString(queryParams);
-			const response = await request.get(`/handlers${queryString}`);
+			const queryString = buildQueryString( queryParams );
+			const response = await request.get( `/handlers${queryString}` );
 			return response.data;
 		},
-	});
+	} );
 
 	const {
 		data: handler,
 		isLoading: isLoadingHandler,
 		error: handlerError,
 		refetch: refetchHandler,
-	} = useQuery({
+	} = useQuery( {
 		queryKey: [...INDIVIDUAL_HANDLER_QUERY_KEY, id],
 		enabled: !!id,
 		queryFn: async (): Promise<IndividualHandlerResponse> => {
-			const response = await request.get(`/handlers/${id}`);
+			const response = await request.get( `/handlers/${id}` );
 			return response.data;
 		},
-	});
+	} );
 
 	// Handler activation/deactivation mutations
-	const { mutate: activateHandler, isPending: isActivatingHandler } = useMutation({
-		mutationFn: async (handlerId: number) => {
-			const response = await request.patch(`/handlers/status/${handlerId}?action=activate`);
+	const { mutate: activateHandler, isPending: isActivatingHandler } = useMutation( {
+		mutationFn: async ( handlerId: number ) => {
+			const response = await request.patch( `/handlers/status/${handlerId}?action=activate` );
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: HANDLER_QUERY_KEY });
-			queryClient.invalidateQueries({ queryKey: INDIVIDUAL_HANDLER_QUERY_KEY });
-			toast.success("Handler activated successfully");
+			queryClient.invalidateQueries( { queryKey: HANDLER_QUERY_KEY } );
+			queryClient.invalidateQueries( { queryKey: INDIVIDUAL_HANDLER_QUERY_KEY } );
+			toast.success( "Handler activated successfully" );
 		},
-		onError: (error: any) => {
-			toast.error(error?.response?.data?.message || "Failed to activate handler");
-		},
-	});
+	} );
 
-	const { mutate: deactivateHandler, isPending: isDeactivatingHandler } = useMutation({
-		mutationFn: async (handlerId: number) => {
-			const response = await request.patch(`/handlers/status/${handlerId}?action=deactivate`);
+	const { mutate: deactivateHandler, isPending: isDeactivatingHandler } = useMutation( {
+		mutationFn: async ( handlerId: number ) => {
+			const response = await request.patch( `/handlers/status/${handlerId}?action=deactivate` );
 			return response.data;
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: HANDLER_QUERY_KEY });
-			queryClient.invalidateQueries({ queryKey: INDIVIDUAL_HANDLER_QUERY_KEY });
-			toast.success("Handler deactivated successfully");
+			queryClient.invalidateQueries( { queryKey: HANDLER_QUERY_KEY } );
+			queryClient.invalidateQueries( { queryKey: INDIVIDUAL_HANDLER_QUERY_KEY } );
+			toast.success( "Handler deactivated successfully" );
 		},
-		onError: (error: any) => {
-			toast.error(error?.response?.data?.message || "Failed to deactivate handler");
-		},
-	});
+	} );
 
 	return {
 		handlers,

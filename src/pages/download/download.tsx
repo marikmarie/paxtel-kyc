@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Loader2, Download, Smartphone, Shield, CheckCircle } from "lucide-react";
-import { toast } from "sonner";
 import useRequest from "@/hooks/useRequest";
 
 export default function DownloadPage() {
@@ -32,9 +31,6 @@ export default function DownloadPage() {
 				URL.revokeObjectURL(anchorTag.href);
 				document.body.removeChild(anchorTag);
 			}, 100);
-		},
-		onError: (error: any) => {
-			toast.error(error?.response?.data?.message || "Failed to download app");
 		},
 	});
 

@@ -87,7 +87,6 @@ export default function EditCompanyForm() {
 			toast.success("Company updated successfully");
 			navigate(`/companies/${id}`);
 		} catch (error) {
-			toast.error("Failed to update company");
 			console.error("Error updating company:", error);
 		}
 	};

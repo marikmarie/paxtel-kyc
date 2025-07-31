@@ -199,9 +199,6 @@ export const useDistributors = ( distributorId?: string ) => {
             queryClient.invalidateQueries( { queryKey: ["distributors"] } );
             navigate( "/distributors" );
         },
-        onError: ( error: any ) => {
-            toast.error( error.response?.data?.message || "Failed to create distributor" );
-        },
     } );
 
     const { mutate: toggleDistributorStatus, isPending: isTogglingStatus } = useMutation( {
@@ -214,9 +211,6 @@ export const useDistributors = ( distributorId?: string ) => {
             const actionText = variables.action === 'activate' ? 'activated' : 'deactivated';
             toast.success( `Distributor ${actionText} successfully` );
         },
-        onError: ( error: any ) => {
-            toast.error( error.response?.data?.message || "Failed to update distributor status" );
-        }
     } );
 
     return {

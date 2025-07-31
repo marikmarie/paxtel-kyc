@@ -119,9 +119,6 @@ export const useAgents = ( id?: number, phone?: string ) => {
 			queryClient.invalidateQueries( { queryKey: AGENTS_QUERY_KEY } );
 			toast.success( "Agent created successfully" );
 		},
-		onError: ( error: any ) => {
-			toast.error( error?.response?.data?.message || "Failed to create agent" );
-		},
 	} );
 
 	const toggleAgentStatus = useMutation( {

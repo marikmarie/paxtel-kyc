@@ -58,9 +58,6 @@ export const useAdmins = ( id?: number ) => {
 			queryClient.invalidateQueries( { queryKey: ADMINS_QUERY_KEY } );
 			toast.success( "Admin created successfully" );
 		},
-		onError: ( error: any ) => {
-			toast.error( error?.response?.data?.message || "Failed to create admin" );
-		},
 	} );
 
 	const toggleAdminStatus = useMutation( {

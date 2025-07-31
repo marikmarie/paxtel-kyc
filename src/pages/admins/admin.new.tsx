@@ -58,7 +58,6 @@ export default function AddNewAdmin() {
 			navigate("/admins");
 		} catch (error) {
 			console.error("Error creating admin:", error);
-			toast.error("Failed to create admin");
 		}
 	};
 

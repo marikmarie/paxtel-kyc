@@ -72,7 +72,6 @@ export default function OtpVerification() {
 					setTimeLeft(30);
 					toast.success("OTP sent successfully");
 				},
-				onError: () => toast.error("Failed to send OTP"),
 			}
 		);
 	};
@@ -85,7 +84,6 @@ export default function OtpVerification() {
 					toast.success("Phone number verified successfully");
 					navigate("/password");
 				},
-				onError: () => toast.error("OTP verification failed"),
 			}
 		);
 	};
