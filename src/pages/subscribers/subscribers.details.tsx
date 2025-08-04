@@ -31,7 +31,6 @@ import {
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
-// Type definitions
 interface InfoItemProps {
 	label: string;
 	value: string | undefined | null;
