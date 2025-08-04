@@ -4,9 +4,9 @@ import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { useDistributors } from "@/hooks/useDistributors";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Building, FileText, Mail, MapPin, Phone, User } from "lucide-react";
+import { ArrowLeft, Building, FileText, Mail, MapPin, Phone, User } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 
 const distributorFormSchema = z.object({
@@ -69,19 +69,49 @@ export default function AddNewDistributor() {
 		createDistributor(data);
 	};
 
+	// Add CSS animations
+	const style = document.createElement("style");
+	style.textContent = `
+	@keyframes fade-in {
+		from { opacity: 0; transform: translateY(10px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+
+	.animate-fade-in {
+		animation: fade-in 0.5s ease-out;
+	}
+`;
+	document.head.appendChild(style);
+
 	return (
-		<div className="space-y-6">
-			<div>
-				<h1 className="text-2xl font-bold">Add New Distributor</h1>
-				<p className="text-sm text-gray-500">
-					Fill in the details below to register a new distributor
-				</p>
-			</div>
+		<div className="space-y-8 animate-fade-in">
+			{/* Header Section */}
+			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
+				<div className="flex items-center gap-4">
+					<Button variant="ghost" size="icon" asChild className="rounded-xl">
+						<Link to="/distributors">
+							<ArrowLeft className="h-4 w-4" />
+						</Link>
+					</Button>
+					<div className="space-y-2">
+						<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+							Add New Distributor
+						</h1>
+						<p className="text-gray-600 font-medium">
+							Fill in the details below to register a new distributor
+						</p>
+					</div>
+				</div>
+			</header>
 
 			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-				<Card>
-					<CardHeader>
-						<CardTitle>Personal information</CardTitle>
+				{/* Personal Information Section */}
+				<Card className="overflow-hidden border-gray-200/60 rounded-2xl shadow-sm">
+					<CardHeader className="bg-gradient-to-r from-blue-500/10 to-blue-600/10 border-b border-gray-100/50">
+						<CardTitle className="text-lg font-semibold flex items-center">
+							<User className="h-5 w-5 mr-2 text-blue-600" />
+							Personal Information
+						</CardTitle>
 					</CardHeader>
 					<CardContent className="grid gap-4 md:grid-cols-2">
 						<div className="space-y-2">
@@ -91,7 +121,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("FirstName")}
 									placeholder="Enter first name"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.FirstName && (
@@ -108,7 +138,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("LastName")}
 									placeholder="Enter last name"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.LastName && (
@@ -126,7 +156,7 @@ export default function AddNewDistributor() {
 									{...form.register("EmailAddress")}
 									type="email"
 									placeholder="Enter email address"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.EmailAddress && (
@@ -143,7 +173,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("PaxtelMasterNumber")}
 									placeholder="Enter master number"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.PaxtelMasterNumber && (
@@ -167,7 +197,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("BusinessName")}
 									placeholder="Enter business name"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.BusinessName && (
@@ -184,7 +214,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("TinNumber")}
 									placeholder="Enter TIN number"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.TinNumber && (
@@ -201,7 +231,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("IdNumber")}
 									placeholder="Enter ID number"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 							{form.formState.errors.IdNumber && (
@@ -213,9 +243,13 @@ export default function AddNewDistributor() {
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardHeader>
-						<CardTitle>Location information</CardTitle>
+				{/* Location Information Section */}
+				<Card className="overflow-hidden border-gray-200/60 rounded-2xl shadow-sm">
+					<CardHeader className="bg-gradient-to-r from-green-500/10 to-green-600/10 border-b border-gray-100/50">
+						<CardTitle className="text-lg font-semibold flex items-center">
+							<MapPin className="h-5 w-5 mr-2 text-green-600" />
+							Location Information
+						</CardTitle>
 					</CardHeader>
 					<CardContent className="grid gap-4 md:grid-cols-2">
 						<div className="space-y-2">
@@ -225,7 +259,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("Location.District")}
 									placeholder="Enter district"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 						</div>
@@ -237,7 +271,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("Location.County")}
 									placeholder="Enter county"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 						</div>
@@ -249,7 +283,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("Location.Subcounty")}
 									placeholder="Enter subcounty"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 						</div>
@@ -261,7 +295,7 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("Location.Parish")}
 									placeholder="Enter parish"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 						</div>
@@ -273,16 +307,20 @@ export default function AddNewDistributor() {
 								<Input
 									{...form.register("Location.Village")}
 									placeholder="Enter village"
-									className="pl-8"
+									className="pl-8 rounded-xl border-gray-200/60 focus:border-primary/30 focus:ring-primary/20"
 								/>
 							</div>
 						</div>
 					</CardContent>
 				</Card>
 
-				<Card>
-					<CardHeader>
-						<CardTitle>Required documents</CardTitle>
+				{/* Required Documents Section */}
+				<Card className="overflow-hidden border-gray-200/60 rounded-2xl shadow-sm">
+					<CardHeader className="bg-gradient-to-r from-purple-500/10 to-purple-600/10 border-b border-gray-100/50">
+						<CardTitle className="text-lg font-semibold flex items-center">
+							<FileText className="h-5 w-5 mr-2 text-purple-600" />
+							Required Documents
+						</CardTitle>
 					</CardHeader>
 					<CardContent className="grid gap-4 md:grid-cols-4">
 						<div className="space-y-2">
@@ -414,10 +452,15 @@ export default function AddNewDistributor() {
 						type="button"
 						variant="outline"
 						onClick={() => navigate("/distributors")}
+						className="px-6 py-2.5 rounded-xl border-gray-200/60 hover:border-gray-300/60 hover:bg-gray-50 transition-all duration-300"
 					>
 						Cancel
 					</Button>
-					<Button type="submit" disabled={isCreatingDistributor}>
+					<Button
+						type="submit"
+						disabled={isCreatingDistributor}
+						className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+					>
 						{isCreatingDistributor ? "Creating..." : "Create Distributor"}
 					</Button>
 				</div>

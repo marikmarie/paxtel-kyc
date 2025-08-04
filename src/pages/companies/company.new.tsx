@@ -134,19 +134,30 @@ export default function AddCompanyForm() {
 	};
 
 	return (
-		<div className="bg-gray-50/30">
-			<div className="space-y-8">
-				{/* Header Section */}
-				<div className="text-center space-y-2">
-					<div className="flex items-center justify-center gap-2 mb-4">
-						<Building2 className="h-8 w-8 text-primary" />
-						<h1 className="text-3xl font-bold text-gray-900">Register New Company</h1>
+		<div className="space-y-8 animate-fade-in">
+			<div className="space-y-8 animate-fade-in">
+				{/* Header */}
+				<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
+					<div className="flex items-center gap-4">
+						<Button
+							variant="ghost"
+							size="icon"
+							onClick={() => navigate("/companies")}
+							className="rounded-xl hover:bg-primary/10 transition-all duration-300"
+						>
+							<ChevronDownIcon className="h-4 w-4 rotate-90" />
+						</Button>
+						<div className="space-y-2">
+							<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+								Register New Company
+							</h1>
+							<p className="text-gray-600 font-medium">
+								Complete the form below to register your company. Required fields
+								are marked with an asterisk (*).
+							</p>
+						</div>
 					</div>
-					<p className="text-gray-600 max-w-2xl mx-auto">
-						Complete the form below to register your company. Required fields are marked
-						with an asterisk (*).
-					</p>
-				</div>
+				</header>
 
 				<Form {...form}>
 					<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -511,6 +522,23 @@ export default function AddCompanyForm() {
 					</form>
 				</Form>
 			</div>
+
+			<style>{`
+				@keyframes fade-in {
+					from {
+						opacity: 0;
+						transform: translateY(20px);
+					}
+					to {
+						opacity: 1;
+						transform: translateY(0);
+					}
+				}
+
+				.animate-fade-in {
+					animation: fade-in 0.6s ease-out;
+				}
+			`}</style>
 		</div>
 	);
 }

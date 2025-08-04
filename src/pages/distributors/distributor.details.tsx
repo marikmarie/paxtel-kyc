@@ -8,6 +8,7 @@ import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useDistributors } from "@/hooks/useDistributors";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { agentsColumns } from "@/pages/agents/agents.columns";
@@ -35,6 +36,25 @@ import {
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
+
+// InfoItem component definition
+const InfoItem = ({
+	label,
+	value,
+	icon,
+}: {
+	label: string;
+	value: string;
+	icon?: React.ReactNode;
+}) => (
+	<div className="space-y-1">
+		<p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>
+		<div className="flex items-center gap-2">
+			{icon}
+			<p className="font-medium text-gray-900 break-words">{value}</p>
+		</div>
+	</div>
+);
 
 const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
 	try {
@@ -215,113 +235,151 @@ export default function DistributorDetails() {
 	const handlersColumns: ColumnDef<any>[] = [
 		{
 			accessorKey: "fullName",
-			header: "Name",
-			cell: ({ row }) => (
-				<span>
-					{row.original.firstName} {row.original.lastName}
-				</span>
-			),
+			header: "Handler",
+			cell: ({ row }) => {
+				const firstName = row.original.firstName || "";
+				const lastName = row.original.lastName || "";
+				const fullName = `${firstName} ${lastName}`.trim();
+				const initials = (firstName[0] || "") + (lastName[0] || "");
+
+				return (
+					<div className="flex items-center space-x-3 hover:text-primary transition-colors duration-200">
+						<Avatar className="h-8 w-8">
+							<AvatarFallback>{initials.toUpperCase() || "NA"}</AvatarFallback>
+						</Avatar>
+						<Link to={`/handlers/${row.original.id}`} className="hover:underline">
+							<span className="text-sm font-medium">{fullName || "N/A"}</span>
+						</Link>
+					</div>
+				);
+			},
 		},
 		{
 			accessorKey: "emailAddress",
-			header: "Email",
-			cell: ({ row }) => row.original.emailAddress,
+			header: "Email Address",
+			cell: ({ row }) => (
+				<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+					<Mail className="h-4 w-4 text-primary" />
+					<span>{row.original.emailAddress || "N/A"}</span>
+				</div>
+			),
 		},
 		{
 			accessorKey: "msisdn",
-			header: "Phone",
-			cell: ({ row }) => row.original.msisdn,
+			header: "Phone Number",
+			cell: ({ row }) => (
+				<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+					<Phone className="h-4 w-4 text-primary" />
+					<span>{row.original.msisdn || "N/A"}</span>
+				</div>
+			),
 		},
 		{
 			accessorKey: "role",
 			header: "Role",
 			cell: ({ row }) => (
-				<span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">
-					{row.original.role}
-				</span>
+				<Badge className="bg-blue-100 text-blue-800 hover:bg-blue-200 rounded-full text-xs">
+					{row.original.role || "N/A"}
+				</Badge>
 			),
 		},
 		{
 			accessorKey: "status",
 			header: "Status",
 			cell: ({ row }) => (
-				<Badge className={getStatusColor(row.original.status)}>{row.original.status}</Badge>
+				<Badge className={`${getStatusColor(row.original.status)} rounded-full`}>
+					{row.original.status || "N/A"}
+				</Badge>
 			),
 		},
 		{
 			accessorKey: "createdAt",
 			header: "Created",
-			cell: ({ row }) =>
-				row.original.createdAt
-					? format(new Date(row.original.createdAt), "MMM d, yyyy")
-					: "N/A",
-		},
-		{
-			id: "actions",
-			header: "",
-			cell: ({ row }) => (
-				<Button variant="outline" size="sm" asChild>
-					<Link to={`/handlers/${row.original.id}`}>View Details</Link>
-				</Button>
-			),
+			cell: ({ row }) => {
+				const created = row.original.createdAt;
+				return (
+					<div className="flex items-center space-x-2 text-sm text-muted-foreground">
+						<Calendar className="h-4 w-4" />
+						<span>{created ? format(new Date(created), "MMM d, yyyy") : "N/A"}</span>
+					</div>
+				);
+			},
 		},
 	];
 
 	const documentCount = distributor.documents ? Object.keys(distributor.documents).length : 0;
 
 	return (
-		<div className="space-y-6">
-			<div className="flex items-center justify-between">
+		<div className="space-y-8 animate-fade-in">
+			{/* Header Section */}
+			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
 				<div className="flex items-center gap-4">
-					<Button variant="ghost" size="icon" asChild>
+					<Button variant="ghost" size="icon" asChild className="rounded-xl">
 						<Link to="/distributors">
 							<ArrowLeft className="h-4 w-4" />
 						</Link>
 					</Button>
-					<div>
-						<h1 className="text-2xl font-bold">
-							{distributor.firstName} {distributor.lastName}
-						</h1>
-						<p className="text-sm text-gray-500">
-							Distributor Details and performance report
-						</p>
+					<div className="space-y-2">
+						<div className="flex items-center gap-3">
+							<div className="p-2 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10">
+								<User className="h-6 w-6 text-primary" />
+							</div>
+							<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+								{distributor.firstName} {distributor.lastName}
+							</h1>
+						</div>
+						<div className="flex items-center gap-4 flex-wrap">
+							<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
+								<Building2 className="w-4 h-4 text-primary" />
+								{distributor.businessName || "No Business Name"}
+							</span>
+							<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
+								<Calendar className="w-4 h-4 text-primary" />
+								Joined {format(new Date(distributor.createdAt), "MMM d, yyyy")}
+							</span>
+						</div>
 					</div>
 				</div>
 
-				<div className="flex gap-2">
+				<div className="flex flex-wrap gap-3">
 					<Button
 						variant="outline"
 						onClick={() => handleToggleStatus("activate")}
 						disabled={isTogglingStatus}
+						className="rounded-xl border-gray-200/60 hover:border-green-300 hover:bg-green-50 transition-all duration-300"
 					>
 						<CheckCircle className="h-4 w-4 mr-2" />
 						Activate
 					</Button>
 					<Button
 						variant="outline"
-						className="text-destructive"
 						onClick={() => handleToggleStatus("deactivate")}
 						disabled={isTogglingStatus}
+						className="rounded-xl border-gray-200/60 hover:border-red-300 hover:bg-red-50 transition-all duration-300"
 					>
 						<XCircle className="h-4 w-4 mr-2" />
 						Deactivate
 					</Button>
 				</div>
-			</div>
+			</header>
 
-			{/* Summary Statistics */}
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+			{/* Performance Stats Cards */}
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 				{/* Agents Summary */}
-				<Card>
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Sales Agents Summary</CardTitle>
-						<Users className="h-4 w-4 text-muted-foreground" />
+				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg">
+					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-blue-500/10 to-blue-600/10 border-b border-gray-100/50">
+						<CardTitle className="text-sm font-semibold text-gray-600">
+							Sales Agents Summary
+						</CardTitle>
+						<div className="p-2 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200">
+							<Users className="h-5 w-5 text-blue-600" />
+						</div>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="pt-4 pb-4">
 						<div className="grid grid-cols-3 gap-4">
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Today</p>
-								<p className="text-2xl font-bold">
+								<p className="text-xs text-gray-500">Today</p>
+								<p className="text-2xl font-bold text-blue-600">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
 									) : (
@@ -331,8 +389,8 @@ export default function DistributorDetails() {
 								</p>
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">This Week</p>
-								<p className="text-2xl font-bold">
+								<p className="text-xs text-gray-500">This Week</p>
+								<p className="text-2xl font-bold text-blue-600">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
 									) : (
@@ -342,10 +400,8 @@ export default function DistributorDetails() {
 								</p>
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">
-									Registered This Month
-								</p>
-								<p className="text-2xl font-bold">
+								<p className="text-xs text-gray-500">This Month</p>
+								<p className="text-2xl font-bold text-blue-600">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
 									) : (
@@ -359,16 +415,20 @@ export default function DistributorDetails() {
 				</Card>
 
 				{/* Subscribers Summary */}
-				<Card>
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">Subscribers Summary</CardTitle>
-						<UserCheck className="h-4 w-4 text-muted-foreground" />
+				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg">
+					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-green-500/10 to-green-600/10 border-b border-gray-100/50">
+						<CardTitle className="text-sm font-semibold text-gray-600">
+							Subscribers Summary
+						</CardTitle>
+						<div className="p-2 rounded-lg bg-gradient-to-br from-green-100 to-green-200">
+							<UserCheck className="h-5 w-5 text-green-600" />
+						</div>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="pt-4 pb-4">
 						<div className="grid grid-cols-3 gap-4">
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">Today</p>
-								<p className="text-2xl font-bold">
+								<p className="text-xs text-gray-500">Today</p>
+								<p className="text-2xl font-bold text-green-600">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
 									) : (
@@ -377,8 +437,8 @@ export default function DistributorDetails() {
 								</p>
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">This Week</p>
-								<p className="text-2xl font-bold">
+								<p className="text-xs text-gray-500">This Week</p>
+								<p className="text-2xl font-bold text-green-600">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
 									) : (
@@ -387,10 +447,8 @@ export default function DistributorDetails() {
 								</p>
 							</div>
 							<div className="space-y-1">
-								<p className="text-sm text-muted-foreground">
-									Registered This Month
-								</p>
-								<p className="text-2xl font-bold">
+								<p className="text-xs text-gray-500">This Month</p>
+								<p className="text-2xl font-bold text-green-600">
 									{isLoadingReport ? (
 										<Skeleton className="h-8 w-12" />
 									) : (
@@ -403,236 +461,228 @@ export default function DistributorDetails() {
 				</Card>
 			</div>
 
-			<Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab}>
-				<TabsList>
-					<TabsTrigger value="overview">Overview</TabsTrigger>
-					<TabsTrigger value="documents">Documents ({documentCount})</TabsTrigger>
-					<TabsTrigger value="handlers">Handlers</TabsTrigger>
-					<TabsTrigger value="agents">Sales Agents</TabsTrigger>
-					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
-				</TabsList>
+			{/* Main Content Tabs */}
+			<div className="bg-white rounded-lg shadow-sm">
+				<Tabs value={activeTab} onValueChange={setActiveTab}>
+					<TabsList>
+						<TabsTrigger value="overview">Overview</TabsTrigger>
+						<TabsTrigger value="documents">Documents ({documentCount})</TabsTrigger>
+						<TabsTrigger value="handlers">
+							Handlers ({handlers?.data?.length || 0})
+						</TabsTrigger>
+						<TabsTrigger value="agents">Sales Agents</TabsTrigger>
+						<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
+					</TabsList>
 
-				<TabsContent value="overview" className="mt-6">
-					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-						{/* Personal Information */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg font-semibold flex items-center">
-									<User className="h-5 w-5 mr-2 text-blue-600" />
-									Personal Information
-								</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								<div className="space-y-3">
-									<InfoItem
-										label="Full Name"
-										value={`${distributor.firstName} ${distributor.lastName}`}
-									/>
-									<InfoItem
-										label="Phone Number"
-										value={distributor.msisdn}
-										icon={<Phone className="h-4 w-4 text-gray-500" />}
-									/>
-									<InfoItem
-										label="Email Address"
-										value={distributor.emailAddress}
-										icon={<Mail className="h-4 w-4 text-gray-500" />}
-									/>
-									<InfoItem label="ID Number" value={distributor.idNumber} />
-								</div>
-							</CardContent>
-						</Card>
+					<TabsContent value="overview" className="space-y-6">
+						<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+							{/* Personal Information */}
+							<Card className="lg:col-span-1">
+								<CardHeader>
+									<CardTitle className="text-lg font-semibold flex items-center">
+										<User className="h-5 w-5 mr-2 text-blue-600" />
+										Personal Information
+									</CardTitle>
+								</CardHeader>
+								<CardContent className="space-y-4">
+									<div className="space-y-3">
+										<InfoItem
+											label="Full Name"
+											value={`${distributor.firstName} ${distributor.lastName}`}
+										/>
+										<InfoItem
+											label="Phone Number"
+											value={distributor.msisdn}
+											icon={<Phone className="h-4 w-4 text-gray-500" />}
+										/>
+										<InfoItem
+											label="Email Address"
+											value={distributor.emailAddress}
+											icon={<Mail className="h-4 w-4 text-gray-500" />}
+										/>
+										<InfoItem label="ID Number" value={distributor.idNumber} />
+									</div>
+								</CardContent>
+							</Card>
 
-						{/* Business Information */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="text-lg font-semibold flex items-center">
-									<Building2 className="h-5 w-5 mr-2 text-blue-600" />
-									Business Information
-								</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-4">
-								<div className="space-y-3">
-									<InfoItem
-										label="Business Name"
-										value={distributor.businessName || "N/A"}
-									/>
-									<InfoItem
-										label="TIN Number"
-										value={distributor.tinNumber || "N/A"}
-									/>
-									<InfoItem
-										label="Created At"
-										value={format(
-											new Date(distributor.createdAt),
-											"MMM d, yyyy"
-										)}
-										icon={<Calendar className="h-4 w-4 text-gray-500" />}
-									/>
-									<InfoItem
-										label="Updated At"
-										value={format(
-											new Date(distributor.updatedAt),
-											"MMM d, yyyy"
-										)}
-										icon={<Calendar className="h-4 w-4 text-gray-500" />}
-									/>
-								</div>
-							</CardContent>
-						</Card>
+							{/* Business Information */}
+							<Card className="lg:col-span-1">
+								<CardHeader>
+									<CardTitle className="text-lg font-semibold flex items-center">
+										<Building2 className="h-5 w-5 mr-2 text-blue-600" />
+										Business Information
+									</CardTitle>
+								</CardHeader>
+								<CardContent className="space-y-4">
+									<div className="space-y-3">
+										<InfoItem
+											label="Business Name"
+											value={distributor.businessName || "N/A"}
+										/>
+										<InfoItem
+											label="TIN Number"
+											value={distributor.tinNumber || "N/A"}
+										/>
+										<InfoItem
+											label="Created At"
+											value={format(
+												new Date(distributor.createdAt),
+												"MMM d, yyyy"
+											)}
+											icon={<Calendar className="h-4 w-4 text-gray-500" />}
+										/>
+										<InfoItem
+											label="Updated At"
+											value={format(
+												new Date(distributor.updatedAt),
+												"MMM d, yyyy"
+											)}
+											icon={<Calendar className="h-4 w-4 text-gray-500" />}
+										/>
+									</div>
+								</CardContent>
+							</Card>
 
-						{/* Location Information */}
-						<Card className="lg:col-span-2">
-							<CardHeader>
-								<CardTitle className="text-lg font-semibold flex items-center">
-									<MapPin className="h-5 w-5 mr-2 text-blue-600" />
-									Location Information
-								</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-									<InfoItem
-										label="District"
-										value={distributor.location.district || "N/A"}
-									/>
-									<InfoItem
-										label="County"
-										value={distributor.location.county || "N/A"}
-									/>
-									<InfoItem
-										label="Subcounty"
-										value={distributor.location.subcounty || "N/A"}
-									/>
-									<InfoItem
-										label="Parish"
-										value={distributor.location.parish || "N/A"}
-									/>
-									<InfoItem
-										label="Village"
-										value={distributor.location.village || "N/A"}
-									/>
-								</div>
-							</CardContent>
-						</Card>
-					</div>
-				</TabsContent>
-
-				<TabsContent value="documents" className="mt-6">
-					{distributor.documents && Object.keys(distributor.documents).length > 0 ? (
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-							{Object.entries(distributor.documents).map(([fileType, fileUrl]) => (
-								<div key={fileType}>{renderFilePreview(fileType, fileUrl)}</div>
-							))}
+							{/* Location Information */}
+							<Card className="lg:col-span-2">
+								<CardHeader>
+									<CardTitle className="text-lg font-semibold flex items-center">
+										<MapPin className="h-5 w-5 mr-2 text-blue-600" />
+										Location Information
+									</CardTitle>
+								</CardHeader>
+								<CardContent>
+									<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+										<InfoItem
+											label="District"
+											value={distributor.location.district || "N/A"}
+										/>
+										<InfoItem
+											label="County"
+											value={distributor.location.county || "N/A"}
+										/>
+										<InfoItem
+											label="Subcounty"
+											value={distributor.location.subcounty || "N/A"}
+										/>
+										<InfoItem
+											label="Parish"
+											value={distributor.location.parish || "N/A"}
+										/>
+										<InfoItem
+											label="Village"
+											value={distributor.location.village || "N/A"}
+										/>
+									</div>
+								</CardContent>
+							</Card>
 						</div>
-					) : (
-						<Card className="py-16">
-							<div className="text-center">
-								<FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-								<h3 className="text-xl font-semibold text-gray-900 mb-2">
-									No Documents Available
+					</TabsContent>
+
+					<TabsContent value="documents" className="mt-6">
+						{distributor.documents && Object.keys(distributor.documents).length > 0 ? (
+							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+								{Object.entries(distributor.documents).map(
+									([fileType, fileUrl]) => (
+										<div key={fileType}>
+											{renderFilePreview(fileType, fileUrl)}
+										</div>
+									)
+								)}
+							</div>
+						) : (
+							<Card className="py-16">
+								<div className="text-center">
+									<FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+									<h3 className="text-xl font-semibold text-gray-900 mb-2">
+										No Documents Available
+									</h3>
+									<p className="text-gray-600 max-w-md mx-auto">
+										No documents have been uploaded for this distributor.
+										Documents typically include business registration
+										certificates, trading licenses, and identification
+										documents.
+									</p>
+								</div>
+							</Card>
+						)}
+					</TabsContent>
+
+					<TabsContent value="handlers" className="mt-6">
+						{isLoadingHandler ? (
+							<div className="space-y-4">
+								<Skeleton className="h-12 w-full" />
+								<Skeleton className="h-12 w-full" />
+								<Skeleton className="h-12 w-full" />
+							</div>
+						) : handlers?.data && handlers.data.length > 0 ? (
+							<DataTable
+								data={handlers.data}
+								columns={handlersColumns}
+								isLoading={isLoadingHandler}
+							/>
+						) : (
+							<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
+								<Users className="h-12 w-12 mx-auto text-gray-300" />
+								<h3 className="mt-4 text-lg font-medium text-gray-900">
+									No handlers found
 								</h3>
-								<p className="text-gray-600 max-w-md mx-auto">
-									No documents have been uploaded for this distributor. Documents
-									typically include business registration certificates, trading
-									licenses, and identification documents.
+								<p className="mt-2 text-sm text-gray-500">
+									This distributor doesn't have any handlers assigned yet.
 								</p>
 							</div>
-						</Card>
-					)}
-				</TabsContent>
+						)}
+					</TabsContent>
 
-				<TabsContent value="handlers" className="mt-6">
-					{isLoadingHandler ? (
-						<div className="space-y-4">
-							<Skeleton className="h-12 w-full" />
-							<Skeleton className="h-12 w-full" />
-							<Skeleton className="h-12 w-full" />
-						</div>
-					) : handlers?.data && handlers.data.length > 0 ? (
+					<TabsContent value="agents" className="mt-6">
 						<DataTable
-							data={handlers.data}
-							columns={handlersColumns}
-							isLoading={isLoadingHandler}
+							data={distributorReport?.data.salesAgentsSummary.salesAgentsData || []}
+							columns={agentsColumns}
+							isLoading={isLoadingReport}
 						/>
-					) : (
-						<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-							<Users className="h-12 w-12 mx-auto text-gray-300" />
-							<h3 className="mt-4 text-lg font-medium text-gray-900">
-								No handlers found
-							</h3>
-							<p className="mt-2 text-sm text-gray-500">
-								This distributor doesn't have any handlers assigned yet.
-							</p>
+					</TabsContent>
+
+					<TabsContent value="subscribers" className="mt-6">
+						<DataTable
+							data={distributorReport?.data.subscribersSummary.subscriberDto || []}
+							columns={subscriberColumns}
+							isLoading={isLoadingReport}
+						/>
+					</TabsContent>
+				</Tabs>
+
+				{/* File Viewer Modal */}
+				<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
+					<DialogContent className="max-w-4xl h-[80vh]">
+						<DialogHeader>
+							<DialogTitle className="flex items-center justify-between">
+								<span>File Preview</span>
+								<Button
+									variant="ghost"
+									size="icon"
+									onClick={() => setSelectedFile(null)}
+								>
+									<X className="h-4 w-4" />
+								</Button>
+							</DialogTitle>
+						</DialogHeader>
+						<div className="flex-1 overflow-auto">
+							{selectedFile &&
+								(selectedFile.endsWith(".pdf") ? (
+									<PDFViewer title="Document" pdfUrl={selectedFile} />
+								) : (
+									<div className="flex items-center justify-center h-full">
+										<Image
+											src={selectedFile}
+											alt="Preview"
+											className="max-h-full max-w-full object-contain"
+										/>
+									</div>
+								))}
 						</div>
-					)}
-				</TabsContent>
-
-				<TabsContent value="agents" className="mt-6">
-					<DataTable
-						data={distributorReport?.data.salesAgentsSummary.salesAgentsData || []}
-						columns={agentsColumns}
-						isLoading={isLoadingReport}
-					/>
-				</TabsContent>
-
-				<TabsContent value="subscribers" className="mt-6">
-					<DataTable
-						data={distributorReport?.data.subscribersSummary.subscriberDto || []}
-						columns={subscriberColumns}
-						isLoading={isLoadingReport}
-					/>
-				</TabsContent>
-			</Tabs>
-
-			{/* File Viewer Modal */}
-			<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
-				<DialogContent className="max-w-4xl h-[80vh]">
-					<DialogHeader>
-						<DialogTitle className="flex items-center justify-between">
-							<span>File Preview</span>
-							<Button
-								variant="ghost"
-								size="icon"
-								onClick={() => setSelectedFile(null)}
-							>
-								<X className="h-4 w-4" />
-							</Button>
-						</DialogTitle>
-					</DialogHeader>
-					<div className="flex-1 overflow-auto">
-						{selectedFile &&
-							(selectedFile.endsWith(".pdf") ? (
-								<PDFViewer title="Document" pdfUrl={selectedFile} />
-							) : (
-								<div className="flex items-center justify-center h-full">
-									<Image
-										src={selectedFile}
-										alt="Preview"
-										className="max-h-full max-w-full object-contain"
-									/>
-								</div>
-							))}
-					</div>
-				</DialogContent>
-			</Dialog>
+					</DialogContent>
+				</Dialog>
+			</div>
 		</div>
 	);
 }
-
-const InfoItem = ({
-	label,
-	value,
-	icon,
-}: {
-	label: string;
-	value: string;
-	icon?: React.ReactNode;
-}) => (
-	<div className="space-y-1">
-		<p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>
-		<div className="flex items-center gap-2">
-			{icon}
-			<p className="font-medium text-gray-900 break-words">{value}</p>
-		</div>
-	</div>
-);

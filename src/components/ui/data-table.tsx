@@ -243,7 +243,7 @@ export function DataTable<TData, TValue>({
 				</Table>
 			</div>
 
-			<div className="flex items-center justify-between">
+			<div className="p-2 flex items-center justify-between">
 				<div className="text-sm text-muted-foreground">
 					Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
 				</div>
