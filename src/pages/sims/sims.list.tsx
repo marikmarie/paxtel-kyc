@@ -42,7 +42,6 @@ export default function SimsList() {
 		setPagination: setMsisdnPagination,
 	} = useMsisdnReport();
 
-	// Filter SIMs based on search query
 	const filteredSims = useMemo(() => {
 		if (!sims?.data?.sims) return [];
 
@@ -59,7 +58,6 @@ export default function SimsList() {
 		});
 	}, [sims?.data?.sims, searchQuery]);
 
-	// Generate pagination items
 	const generatePaginationItems = () => {
 		const items = [];
 		const maxVisiblePages = 5;
