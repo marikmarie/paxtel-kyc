@@ -1,4 +1,12 @@
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
@@ -30,6 +38,7 @@ interface DataTableProps<TData, TValue> {
 	isLoading?: boolean;
 	enableSelection?: boolean;
 	getRowCanExpand?: (row: Row<TData>) => boolean;
+	renderSubComponent?: (props: { row: Row<TData> }) => React.ReactNode;
 	onSelectedRowsChange?: (rows: TData[]) => void;
 }
 
@@ -39,6 +48,7 @@ export function DataTable<TData, TValue>({
 	isLoading,
 	enableSelection,
 	getRowCanExpand,
+	renderSubComponent,
 }: DataTableProps<TData, TValue>) {
 	const [sorting, setSorting] = useState<SortingState>([]);
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -94,6 +104,10 @@ export function DataTable<TData, TValue>({
 		pageCount: Math.ceil(data.length / pageSize),
 	});
 
+	const handlePageSizeChange = (newSize: number) => {
+		setPagination((prev) => ({ ...prev, pageSize: newSize }));
+	};
+
 	if (isLoading) {
 		return (
 			<div className="space-y-4">
@@ -140,6 +154,21 @@ export function DataTable<TData, TValue>({
 							{table.getFilteredSelectedRowModel().rows.length} of{" "}
 							{table.getFilteredRowModel().rows.length} row(s) selected
 						</span>
+						<Select
+							value={pageSize.toString()}
+							onValueChange={(value) => handlePageSizeChange(Number(value))}
+						>
+							<SelectTrigger className="w-[120px]">
+								<SelectValue placeholder="Show" />
+							</SelectTrigger>
+							<SelectContent>
+								{[10, 20, 30, 40, 50].map((size) => (
+									<SelectItem key={size} value={size.toString()}>
+										Show {size}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
 					</div>
 				</div>
 			)}
@@ -177,20 +206,31 @@ export function DataTable<TData, TValue>({
 					</TableHeader>
 					<TableBody>
 						{table.getRowModel().rows?.length ? (
-							table.getRowModel().rows.map((row) => (
-								<TableRow
-									key={row.id}
-									data-state={row.getIsSelected() && "selected"}
-								>
-									{row.getVisibleCells().map((cell) => (
-										<TableCell key={cell.id}>
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext()
-											)}
-										</TableCell>
-									))}
-								</TableRow>
+							table.getRowModel().rows.map((row, index) => (
+								<>
+									<TableRow key={row.id + index}>
+										{row.getVisibleCells().map((cell) => (
+											<TableCell key={cell.id}>
+												{flexRender(
+													cell.column.columnDef.cell,
+													cell.getContext()
+												)}
+											</TableCell>
+										))}
+									</TableRow>
+									{row.getIsExpanded() && (
+										<TableRow>
+											<TableCell
+												colSpan={row.getVisibleCells().length}
+												className="p-0"
+											>
+												<div className="px-4 py-2 bg-muted/50">
+													{renderSubComponent?.({ row })}
+												</div>
+											</TableCell>
+										</TableRow>
+									)}
+								</>
 							))
 						) : (
 							<TableRow>
@@ -201,6 +241,30 @@ export function DataTable<TData, TValue>({
 						)}
 					</TableBody>
 				</Table>
+			</div>
+
+			<div className="flex items-center justify-between">
+				<div className="text-sm text-muted-foreground">
+					Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+				</div>
+				<div className="flex items-center space-x-2">
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => table.previousPage()}
+						disabled={!table.getCanPreviousPage()}
+					>
+						Previous
+					</Button>
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => table.nextPage()}
+						disabled={!table.getCanNextPage()}
+					>
+						Next
+					</Button>
+				</div>
 			</div>
 		</div>
 	);

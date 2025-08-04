@@ -5,7 +5,6 @@ import { useMutation } from "@tanstack/react-query";
 import { AxiosResponse } from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 interface LoginResponse {
 	status: number;
@@ -49,51 +48,50 @@ export function useAuth() {
 	const request = useRequest();
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
-	const createPasswordToken = useSelector((state: RootState) => state.auth.create_password_token);
+	const createPasswordToken = useSelector( ( state: RootState ) => state.auth.create_password_token );
 
-	const getOtp = useMutation({
-		mutationFn: ({ msisdn }: GetOtpPayload) => request.get(`/users/getOtp?MSISDN=${msisdn}`),
-	});
+	const getOtp = useMutation( {
+		mutationFn: ( { msisdn }: GetOtpPayload ) => request.get( `/users/getOtp?MSISDN=${msisdn}` ),
+	} );
 
-	const verifyOtp = useMutation({
-		mutationFn: ({ msisdn, otp }: VerifyOtpPayload) =>
-			request.post(`/users/${msisdn}/verifyOtp?otp=${otp}`),
-		onSuccess: (res: AxiosResponse<VerifyOtpResponse>) => {
-			dispatch(setCreate_password_token(res.data.token));
-			navigate("/password");
+	const verifyOtp = useMutation( {
+		mutationFn: ( { msisdn, otp }: VerifyOtpPayload ) =>
+			request.post( `/users/${msisdn}/verifyOtp?otp=${otp}` ),
+		onSuccess: ( res: AxiosResponse<VerifyOtpResponse> ) => {
+			dispatch( setCreate_password_token( res.data.token ) );
+			navigate( "/password" );
 		},
-		onError: () => toast.error("OTP verification failed"),
-	});
+	} );
 
-	const register = useMutation({
-		mutationFn: (data: RegisterPayload) => request.post("/users", data),
-	});
+	const register = useMutation( {
+		mutationFn: ( data: RegisterPayload ) => request.post( "/users", data ),
+	} );
 
-	const createPassword = useMutation({
-		mutationFn: (data: CreatePasswordPayload) =>
-			request.post("/users/createPassword", data, {
+	const createPassword = useMutation( {
+		mutationFn: ( data: CreatePasswordPayload ) =>
+			request.post( "/users/createPassword", data, {
 				headers: {
 					Authorization: `Bearer ${createPasswordToken}`,
 				},
-			}),
+			} ),
 		onSuccess: () => {
-			navigate("/signin");
+			navigate( "/signin" );
 		},
-	});
+	} );
 
-	const login = useMutation({
-		mutationFn: (data: LoginPayload) => request.post("/users/login", data),
-		onSuccess: (res: AxiosResponse<LoginResponse>) => {
+	const login = useMutation( {
+		mutationFn: ( data: LoginPayload ) => request.post( "/users/login", data ),
+		onSuccess: ( res: AxiosResponse<LoginResponse> ) => {
 			dispatch(
-				signin({
+				signin( {
 					token: res.data.token,
 					user: res.data.data,
 					refreshToken: "",
-				})
+				} )
 			);
-			navigate("/dashboard");
+			navigate( "/dashboard" );
 		},
-	});
+	} );
 
 	return {
 		getOtp,

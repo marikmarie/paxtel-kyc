@@ -1,25 +1,65 @@
+import { PDFViewer } from "@/components/pdf-viewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDistributors } from "@/hooks/useDistributors";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { agentsColumns } from "@/pages/agents/agents.columns";
 import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
 import { ColumnDef } from "@tanstack/react-table";
+import axios from "axios";
 import { format } from "date-fns";
-import { ArrowLeft, CheckCircle, UserCheck, Users, XCircle } from "lucide-react";
+import {
+	ArrowLeft,
+	Building2,
+	Calendar,
+	CheckCircle,
+	Download,
+	Eye,
+	FileText,
+	Mail,
+	MapPin,
+	Phone,
+	User,
+	UserCheck,
+	Users,
+	X,
+	XCircle,
+} from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
+const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
+	try {
+		setDownloading(true);
+		const response = await axios.get(path, { responseType: "blob" });
+		const blob = new Blob([response.data], { type: "application/pdf" });
+		const anchorTag = document.createElement("a");
+		anchorTag.href = URL.createObjectURL(blob);
+		anchorTag.download = path.split("/").pop() || "file";
+		document.body.appendChild(anchorTag);
+		anchorTag.click();
+		document.body.removeChild(anchorTag);
+		URL.revokeObjectURL(anchorTag.href);
+	} catch (error) {
+		console.error("Error downloading file:", error);
+	} finally {
+		setDownloading(false);
+	}
+};
+
 export default function DistributorDetails() {
 	const { id } = useParams();
 	const {
-		distributors,
-		isLoadingDistributor,
+		distributorDetails,
+		isLoadingDistributorDetails,
 		distributorReport,
 		isLoadingReport,
 		toggleDistributorStatus,
@@ -29,9 +69,11 @@ export default function DistributorDetails() {
 	const { isLoadingHandler, handlers } = useHandlerInformation(id, {
 		distributorId: Number(id),
 	});
-	const [activeTab, setActiveTab] = useState("agents");
+	const [activeTab, setActiveTab] = useState("overview");
+	const [selectedFile, setSelectedFile] = useState<string | null>(null);
+	const [downloading, setDownloading] = useState(false);
 
-	if (isLoadingDistributor) {
+	if (isLoadingDistributorDetails) {
 		return (
 			<div className="space-y-6">
 				<div className="flex items-center gap-4">
@@ -45,9 +87,8 @@ export default function DistributorDetails() {
 			</div>
 		);
 	}
-	const distributor = distributors?.data?.find(
-		(distributor) => distributor.distributorId === Number(id)
-	);
+
+	const distributor = distributorDetails?.data;
 
 	const handleToggleStatus = (action: "activate" | "deactivate") => {
 		if (!distributor?.id) return;
@@ -94,6 +135,81 @@ export default function DistributorDetails() {
 				return "bg-gray-100 text-gray-800";
 		}
 	}
+
+	const handleFileClick = (fileUrl: string) => {
+		setSelectedFile(fileUrl);
+	};
+
+	const handleDownload = (fileUrl: string) => {
+		downloadFile(fileUrl, setDownloading);
+	};
+
+	const renderFilePreview = (fileType: string, fileUrl: string) => {
+		const isPdf = fileUrl.endsWith(".pdf");
+
+		return (
+			<div className="border rounded-md p-4">
+				<div className="flex items-center justify-between mb-2">
+					<h3 className="font-medium">{formatFileType(fileType)}</h3>
+					<div className="flex gap-2">
+						<Tooltip>
+							<TooltipTrigger>
+								<Button
+									variant="ghost"
+									size="icon"
+									onClick={() => handleFileClick(fileUrl)}
+								>
+									<Eye className="h-4 w-4" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>{isPdf ? "View PDF" : "View Image"}</TooltipContent>
+						</Tooltip>
+						{isPdf && (
+							<Tooltip>
+								<TooltipTrigger>
+									<Button
+										variant="ghost"
+										size="icon"
+										onClick={() => handleDownload(fileUrl)}
+										disabled={downloading}
+									>
+										<Download className="h-4 w-4" />
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Download PDF</TooltipContent>
+							</Tooltip>
+						)}
+					</div>
+				</div>
+				<div className="relative aspect-video">
+					{isPdf ? (
+						<div className="bg-gray-100 p-4 rounded-md flex items-center justify-center h-full">
+							<FileText className="h-12 w-12 text-gray-400" />
+						</div>
+					) : (
+						<Image
+							src={fileUrl}
+							alt={fileType}
+							className="w-full h-full object-cover rounded-md"
+						/>
+					)}
+				</div>
+			</div>
+		);
+	};
+
+	const formatFileType = (fileType: string): string => {
+		const typeMap: Record<string, string> = {
+			NationalId: "National ID",
+			CompanyForm20: "Company Form 20",
+			TradingLicense: "Trading License",
+			BusinessOwnerPhoto: "Business Owner Photo",
+			CertificateOfIncorporation: "Certificate of Incorporation",
+			TaxRegistrationCertificate: "Tax Registration Certificate",
+			DirectorNationalId: "Director National ID",
+		};
+		return typeMap[fileType] || fileType;
+	};
 
 	// Handler columns for DataTable
 	const handlersColumns: ColumnDef<any>[] = [
@@ -150,6 +266,8 @@ export default function DistributorDetails() {
 			),
 		},
 	];
+
+	const documentCount = distributor.documents ? Object.keys(distributor.documents).length : 0;
 
 	return (
 		<div className="space-y-6">
@@ -285,13 +403,144 @@ export default function DistributorDetails() {
 				</Card>
 			</div>
 
-			<CardTitle className="text-lg font-medium flex items-center">Handlers List</CardTitle>
-			<Tabs defaultValue="agents" value={activeTab} onValueChange={setActiveTab}>
+			<Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab}>
 				<TabsList>
+					<TabsTrigger value="overview">Overview</TabsTrigger>
+					<TabsTrigger value="documents">Documents ({documentCount})</TabsTrigger>
 					<TabsTrigger value="handlers">Handlers</TabsTrigger>
 					<TabsTrigger value="agents">Sales Agents</TabsTrigger>
 					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
 				</TabsList>
+
+				<TabsContent value="overview" className="mt-6">
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+						{/* Personal Information */}
+						<Card>
+							<CardHeader>
+								<CardTitle className="text-lg font-semibold flex items-center">
+									<User className="h-5 w-5 mr-2 text-blue-600" />
+									Personal Information
+								</CardTitle>
+							</CardHeader>
+							<CardContent className="space-y-4">
+								<div className="space-y-3">
+									<InfoItem
+										label="Full Name"
+										value={`${distributor.firstName} ${distributor.lastName}`}
+									/>
+									<InfoItem
+										label="Phone Number"
+										value={distributor.msisdn}
+										icon={<Phone className="h-4 w-4 text-gray-500" />}
+									/>
+									<InfoItem
+										label="Email Address"
+										value={distributor.emailAddress}
+										icon={<Mail className="h-4 w-4 text-gray-500" />}
+									/>
+									<InfoItem label="ID Number" value={distributor.idNumber} />
+								</div>
+							</CardContent>
+						</Card>
+
+						{/* Business Information */}
+						<Card>
+							<CardHeader>
+								<CardTitle className="text-lg font-semibold flex items-center">
+									<Building2 className="h-5 w-5 mr-2 text-blue-600" />
+									Business Information
+								</CardTitle>
+							</CardHeader>
+							<CardContent className="space-y-4">
+								<div className="space-y-3">
+									<InfoItem
+										label="Business Name"
+										value={distributor.businessName || "N/A"}
+									/>
+									<InfoItem
+										label="TIN Number"
+										value={distributor.tinNumber || "N/A"}
+									/>
+									<InfoItem
+										label="Created At"
+										value={format(
+											new Date(distributor.createdAt),
+											"MMM d, yyyy"
+										)}
+										icon={<Calendar className="h-4 w-4 text-gray-500" />}
+									/>
+									<InfoItem
+										label="Updated At"
+										value={format(
+											new Date(distributor.updatedAt),
+											"MMM d, yyyy"
+										)}
+										icon={<Calendar className="h-4 w-4 text-gray-500" />}
+									/>
+								</div>
+							</CardContent>
+						</Card>
+
+						{/* Location Information */}
+						<Card className="lg:col-span-2">
+							<CardHeader>
+								<CardTitle className="text-lg font-semibold flex items-center">
+									<MapPin className="h-5 w-5 mr-2 text-blue-600" />
+									Location Information
+								</CardTitle>
+							</CardHeader>
+							<CardContent>
+								<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+									<InfoItem
+										label="District"
+										value={distributor.location.district || "N/A"}
+									/>
+									<InfoItem
+										label="County"
+										value={distributor.location.county || "N/A"}
+									/>
+									<InfoItem
+										label="Subcounty"
+										value={distributor.location.subcounty || "N/A"}
+									/>
+									<InfoItem
+										label="Parish"
+										value={distributor.location.parish || "N/A"}
+									/>
+									<InfoItem
+										label="Village"
+										value={distributor.location.village || "N/A"}
+									/>
+								</div>
+							</CardContent>
+						</Card>
+					</div>
+				</TabsContent>
+
+				<TabsContent value="documents" className="mt-6">
+					{distributor.documents && Object.keys(distributor.documents).length > 0 ? (
+						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+							{Object.entries(distributor.documents).map(([fileType, fileUrl]) => (
+								<div key={fileType}>{renderFilePreview(fileType, fileUrl)}</div>
+							))}
+						</div>
+					) : (
+						<Card className="py-16">
+							<div className="text-center">
+								<FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+								<h3 className="text-xl font-semibold text-gray-900 mb-2">
+									No Documents Available
+								</h3>
+								<p className="text-gray-600 max-w-md mx-auto">
+									No documents have been uploaded for this distributor. Documents
+									typically include business registration certificates, trading
+									licenses, and identification documents.
+								</p>
+							</div>
+						</Card>
+					)}
+				</TabsContent>
+
 				<TabsContent value="handlers" className="mt-6">
 					{isLoadingHandler ? (
 						<div className="space-y-4">
@@ -317,6 +566,7 @@ export default function DistributorDetails() {
 						</div>
 					)}
 				</TabsContent>
+
 				<TabsContent value="agents" className="mt-6">
 					<DataTable
 						data={distributorReport?.data.salesAgentsSummary.salesAgentsData || []}
@@ -324,6 +574,7 @@ export default function DistributorDetails() {
 						isLoading={isLoadingReport}
 					/>
 				</TabsContent>
+
 				<TabsContent value="subscribers" className="mt-6">
 					<DataTable
 						data={distributorReport?.data.subscribersSummary.subscriberDto || []}
@@ -332,6 +583,56 @@ export default function DistributorDetails() {
 					/>
 				</TabsContent>
 			</Tabs>
+
+			{/* File Viewer Modal */}
+			<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
+				<DialogContent className="max-w-4xl h-[80vh]">
+					<DialogHeader>
+						<DialogTitle className="flex items-center justify-between">
+							<span>File Preview</span>
+							<Button
+								variant="ghost"
+								size="icon"
+								onClick={() => setSelectedFile(null)}
+							>
+								<X className="h-4 w-4" />
+							</Button>
+						</DialogTitle>
+					</DialogHeader>
+					<div className="flex-1 overflow-auto">
+						{selectedFile &&
+							(selectedFile.endsWith(".pdf") ? (
+								<PDFViewer title="Document" pdfUrl={selectedFile} />
+							) : (
+								<div className="flex items-center justify-center h-full">
+									<Image
+										src={selectedFile}
+										alt="Preview"
+										className="max-h-full max-w-full object-contain"
+									/>
+								</div>
+							))}
+					</div>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
+
+const InfoItem = ({
+	label,
+	value,
+	icon,
+}: {
+	label: string;
+	value: string;
+	icon?: React.ReactNode;
+}) => (
+	<div className="space-y-1">
+		<p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>
+		<div className="flex items-center gap-2">
+			{icon}
+			<p className="font-medium text-gray-900 break-words">{value}</p>
+		</div>
+	</div>
+);

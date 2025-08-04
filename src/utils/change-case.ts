@@ -18,6 +18,6 @@ export const changeCase = ( value: string, caseType: "upper" | "lower" | "title"
                                     : caseType === "pascal"
                                         ? value.replace( /(?:^|_)(\w)/g, ( _, char ) => char.toUpperCase() )
                                         : caseType === "split"
-                                            ? value.replace( /([A-Z])/g, ' $1' ).toUpperCase()
+                                            ? value?.replace( /([A-Z])/g, ' $1' ).toUpperCase()
                                             : value;
 };

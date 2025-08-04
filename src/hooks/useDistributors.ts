@@ -22,12 +22,13 @@ export interface Distributor {
         village: string | null;
     };
     documents: {
-        CompanyForm20: string;
-        TradingLicense: string;
-        BusinessOwnerPhoto: string;
-        CertificateOfIncorporation: string;
-        TaxRegistrationCertificate: string;
-        DirectorNationalId: string;
+        NationalId?: string;
+        CompanyForm20?: string;
+        TradingLicense?: string;
+        BusinessOwnerPhoto?: string;
+        CertificateOfIncorporation?: string;
+        TaxRegistrationCertificate?: string;
+        DirectorNationalId?: string;
     };
     createdAt: string;
     updatedAt: string;
@@ -95,6 +96,12 @@ export interface AgentPerformanceResponse {
     data: DistributorReportData;
 }
 
+export interface DistributorDetailsResponse {
+    status: number;
+    message: string;
+    data: Distributor;
+}
+
 export const useDistributors = ( distributorId?: string ) => {
     const queryClient = useQueryClient();
     const request = useRequest();
@@ -110,6 +117,23 @@ export const useDistributors = ( distributorId?: string ) => {
             const response = await request.get( "/distributors" );
             return response.data;
         },
+    } );
+
+    // New query for individual distributor details
+    const {
+        data: distributorDetails,
+        isLoading: isLoadingDistributorDetails,
+        refetch: refetchDistributorDetails,
+    } = useQuery<DistributorDetailsResponse>( {
+        queryKey: ["distributor-details", distributorId],
+        queryFn: async () => {
+            if ( !distributorId ) {
+                throw new Error( "Distributor ID is required" );
+            }
+            const response = await request.get( `/distributors/${distributorId}` );
+            return response.data;
+        },
+        enabled: !!distributorId,
     } );
 
     const {
@@ -199,9 +223,6 @@ export const useDistributors = ( distributorId?: string ) => {
             queryClient.invalidateQueries( { queryKey: ["distributors"] } );
             navigate( "/distributors" );
         },
-        onError: ( error: any ) => {
-            toast.error( error.response?.data?.message || "Failed to create distributor" );
-        },
     } );
 
     const { mutate: toggleDistributorStatus, isPending: isTogglingStatus } = useMutation( {
@@ -214,23 +235,23 @@ export const useDistributors = ( distributorId?: string ) => {
             const actionText = variables.action === 'activate' ? 'activated' : 'deactivated';
             toast.success( `Distributor ${actionText} successfully` );
         },
-        onError: ( error: any ) => {
-            toast.error( error.response?.data?.message || "Failed to update distributor status" );
-        }
     } );
 
     return {
         distributors,
+        distributorDetails,
         distributorReport,
         agentPerformance,
         isLoadingDistributors,
         isLoadingDistributor: isLoadingDistributors,
+        isLoadingDistributorDetails,
         isLoadingReport,
         isLoadingAgentPerformance,
         isCreatingDistributor,
         isTogglingStatus,
         createDistributor,
         refetchDistributors,
+        refetchDistributorDetails,
         refetchReport,
         refetchAgentPerformance,
         toggleDistributorStatus,

@@ -6,40 +6,40 @@ import { toast } from "sonner";
 
 const BASE_URL = import.meta.env.VITE_APP_BASE_URL;
 
-export default function useRequest(_requireAuth: boolean = false): AxiosInstance {
-	const token = useSelector((state: RootState) => state.auth.token);
+export default function useRequest( _requireAuth: boolean = false ): AxiosInstance {
+	const token = useSelector( ( state: RootState ) => state.auth.token );
 
 	const dispatch = useDispatch();
 
-	const instance = axios.create({
+	const instance = axios.create( {
 		baseURL: BASE_URL,
 		headers: { Authorization: `Bearer ${token}` },
-	});
+	} );
 
 	instance.interceptors.response.use(
-		(response) => {
-			if (Array.isArray(response.data)) {
+		( response ) => {
+			if ( Array.isArray( response.data ) ) {
 				return response;
 			}
 
-			if (!response.data.message) {
+			if ( !response.data.message ) {
 				return response;
 			}
 			return response;
 		},
-		(error: AxiosError) => {
-			if (error.response?.status === 401) {
-				dispatch(signout());
+		( error: AxiosError ) => {
+			if ( error.response?.status === 401 ) {
+				dispatch( signout() );
 			}
-			if (error.response?.data?.message === "File Does Not exist") {
+			if ( error.response?.data?.message === "File Does Not exist" ) {
 				return;
 			}
-			if (error.response?.data?.message === "Token not found") {
+			if ( error.response?.data?.message === "Token not found" ) {
 				return;
 			}
-			toast.error(error?.response?.data?.message);
+			toast.error( error?.response?.data?.message );
 
-			return Promise.reject(error);
+			return Promise.reject( error );
 		}
 	);
 
@@ -47,5 +47,5 @@ export default function useRequest(_requireAuth: boolean = false): AxiosInstance
 }
 
 function signout(): any {
-	throw new Error("Function not implemented.");
+	throw new Error( "Function not implemented." );
 }

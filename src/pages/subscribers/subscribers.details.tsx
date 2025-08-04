@@ -1,19 +1,17 @@
 import { PDFViewer } from "@/components/pdf-viewer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSubscribers } from "@/hooks/useSubscribers";
-import { changeCase } from "@/utils/change-case";
 import axios from "axios";
 import { format } from "date-fns";
 import {
-	ActivityIcon,
+	Activity,
 	Calendar,
-	CircleCheckIcon,
-	CircleXIcon,
+	CircleCheck,
+	CircleX,
 	CreditCard,
 	Download,
 	Eye,
@@ -24,9 +22,49 @@ import {
 	UserCheck,
 	Wallet,
 	X,
+	MapPin,
+	Clock,
+	Shield,
+	Smartphone,
+	AlertCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
+
+// Type definitions
+interface InfoItemProps {
+	label: string;
+	value: string | undefined | null;
+	icon?: React.ComponentType<{ className?: string }>;
+	className?: string;
+}
+
+interface StatusBadgeProps {
+	status: string | undefined;
+}
+
+interface ActionButtonProps {
+	variant?: "primary" | "success" | "danger" | "secondary";
+	size?: "sm" | "md" | "lg";
+	children: React.ReactNode;
+	disabled?: boolean;
+	onClick?: () => void;
+	"aria-label"?: string;
+}
+
+interface SectionProps {
+	title: string;
+	icon?: React.ComponentType<{ className?: string }>;
+	children: React.ReactNode;
+	className?: string;
+}
+
+interface DocumentPreviewProps {
+	file: { fileType: string; fileUrl: string };
+	onView: (file: { fileType: string; fileUrl: string }) => void;
+	onDownload: (fileUrl: string) => void;
+	downloading: boolean;
+}
 
 const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
 	try {
@@ -47,6 +85,200 @@ const downloadFile = async (path: string, setDownloading: (value: boolean) => vo
 	}
 };
 
+const InfoItem = ({ label, value, icon: Icon, className = "" }: InfoItemProps) => (
+	<div
+		className={`flex items-start gap-3 p-4 rounded-lg bg-gray-50/50 hover:bg-gray-50 transition-colors duration-200 ${className}`}
+	>
+		{Icon && <Icon className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />}
+		<div className="min-w-0 flex-1">
+			<dt className="text-sm font-medium text-gray-600 mb-1">{label}</dt>
+			<dd className="text-sm text-gray-900 font-medium break-words">
+				{value || <span className="text-gray-400 italic">Not provided</span>}
+			</dd>
+		</div>
+	</div>
+);
+
+const StatusBadge = ({ status }: StatusBadgeProps) => {
+	type StatusConfig = {
+		bg: string;
+		text: string;
+		border: string;
+		icon: React.ComponentType<{ className?: string }>;
+	};
+
+	const getStatusConfig = (status: string | undefined): StatusConfig => {
+		switch (status?.toLowerCase()) {
+			case "active":
+				return {
+					bg: "bg-emerald-50",
+					text: "text-emerald-700",
+					border: "border-emerald-200",
+					icon: CircleCheck,
+				};
+			case "pending":
+				return {
+					bg: "bg-amber-50",
+					text: "text-amber-700",
+					border: "border-amber-200",
+					icon: Clock,
+				};
+			case "inactive":
+			case "deactivated":
+				return {
+					bg: "bg-red-50",
+					text: "text-red-700",
+					border: "border-red-200",
+					icon: CircleX,
+				};
+			default:
+				return {
+					bg: "bg-gray-50",
+					text: "text-gray-700",
+					border: "border-gray-200",
+					icon: AlertCircle,
+				};
+		}
+	};
+
+	const config = getStatusConfig(status);
+	const StatusIcon = config.icon;
+
+	return (
+		<span
+			className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border ${config.bg} ${config.text} ${config.border}`}
+		>
+			<StatusIcon className="w-3.5 h-3.5" aria-hidden="true" />
+			{status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"}
+		</span>
+	);
+};
+
+const ActionButton = ({
+	variant = "primary",
+	size = "sm",
+	children,
+	disabled = false,
+	...props
+}: ActionButtonProps) => {
+	const baseClasses =
+		"inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+
+	const variants: Record<string, string> = {
+		primary: "bg-primary hover:bg-primary/90 text-white focus:ring-primary/50",
+		success: "bg-emerald-600 hover:bg-emerald-700 text-white focus:ring-emerald-500",
+		danger: "bg-red-600 hover:bg-red-700 text-white focus:ring-red-500",
+		secondary: "bg-secondary hover:bg-secondary/90 text-white focus:ring-secondary/50",
+	};
+
+	const sizes: Record<string, string> = {
+		sm: "px-3 py-2 text-sm h-9",
+		md: "px-4 py-2.5 text-sm h-10",
+		lg: "px-6 py-3 text-base h-11",
+	};
+
+	const variantClass = variants[variant] || variants.primary;
+	const sizeClass = sizes[size] || sizes.sm;
+
+	return (
+		<button
+			className={`${baseClasses} ${variantClass} ${sizeClass}`}
+			disabled={disabled}
+			{...props}
+		>
+			{children}
+		</button>
+	);
+};
+
+const Section = ({ title, icon: Icon, children, className = "" }: SectionProps) => (
+	<section
+		className={`bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden ${className}`}
+		role="region"
+		aria-labelledby={`section-${title.replace(/\s+/g, "-").toLowerCase()}`}
+	>
+		<header className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-gray-50/50">
+			<h2
+				id={`section-${title.replace(/\s+/g, "-").toLowerCase()}`}
+				className="text-lg font-semibold text-gray-900 flex items-center gap-2"
+			>
+				{Icon && <Icon className="w-5 h-5 text-primary" aria-hidden="true" />}
+				{title}
+			</h2>
+		</header>
+		<div className="p-6">{children}</div>
+	</section>
+);
+
+const DocumentPreview = ({ file, onView, onDownload, downloading }: DocumentPreviewProps) => {
+	const getFileTypeLabel = (type: string) => {
+		const labels: Record<string, string> = {
+			ApplicationForms: "Application Form",
+			NationalIds: "National ID",
+			Images: "Profile Image",
+			PassportBioPage: "Passport Bio Page",
+			PassportVisaPage: "Passport Visa Page",
+		};
+		return labels[type] || type;
+	};
+
+	const isImage = !file.fileUrl.endsWith(".pdf");
+	const label = getFileTypeLabel(file.fileType);
+
+	return (
+		<div className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-200 group">
+			<div className="aspect-video bg-gray-50 flex items-center justify-center relative overflow-hidden">
+				{isImage ? (
+					<Image
+						src={file.fileUrl}
+						alt={label}
+						className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+					/>
+				) : (
+					<div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-gray-500 transition-colors">
+						<FileText className="w-12 h-12 mb-2" aria-hidden="true" />
+						<span className="text-xs font-medium">PDF Document</span>
+					</div>
+				)}
+			</div>
+			<div className="p-4">
+				<h3 className="font-medium text-gray-900 mb-3 text-sm">{label}</h3>
+				<div className="flex gap-2">
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<ActionButton
+								size="sm"
+								onClick={() => onView(file)}
+								aria-label={`View ${label}`}
+							>
+								<Eye className="w-4 h-4" aria-hidden="true" />
+								View
+							</ActionButton>
+						</TooltipTrigger>
+						<TooltipContent>View {label}</TooltipContent>
+					</Tooltip>
+					{!isImage && (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<ActionButton
+									size="sm"
+									onClick={() => onDownload(file.fileUrl)}
+									disabled={downloading}
+									aria-label={`Download ${label}`}
+								>
+									<Download className="w-4 h-4" aria-hidden="true" />
+									{downloading ? "..." : "Download"}
+								</ActionButton>
+							</TooltipTrigger>
+							<TooltipContent>Download {label}</TooltipContent>
+						</Tooltip>
+					)}
+				</div>
+			</div>
+		</div>
+	);
+};
+
 export default function SubscriberDetails() {
 	const { id } = useParams<{ id: string }>();
 	const {
@@ -64,39 +296,44 @@ export default function SubscriberDetails() {
 
 	if (isLoadingSubscribers) {
 		return (
-			<div className="p-6 space-y-6">
-				<Skeleton className="h-12 w-1/3 mb-4" />
-				<Skeleton className="h-64 w-full" />
-				<Skeleton className="h-48 w-full" />
+			<div className="max-w-7xl mx-auto p-6 space-y-6">
+				<div className="flex justify-between items-center">
+					<Skeleton className="h-8 w-64" />
+					<div className="flex gap-3">
+						<Skeleton className="h-9 w-32" />
+						<Skeleton className="h-9 w-24" />
+						<Skeleton className="h-9 w-28" />
+					</div>
+				</div>
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+					<div className="lg:col-span-2">
+						<Skeleton className="h-96 w-full rounded-xl" />
+					</div>
+					<div>
+						<Skeleton className="h-64 w-full rounded-xl" />
+					</div>
+				</div>
+				<Skeleton className="h-48 w-full rounded-xl" />
 			</div>
 		);
 	}
 
 	if (!isLoadingSubscribers && !subscriber) {
 		return (
-			<div className="flex items-center justify-center h-64">
-				<div>
-					<p className="text-center text-red-500 font-medium">Subscriber not found</p>
-					<p className="text-center text-red-500 font-medium">
-						No subscriber details found
-					</p>
+			<div className="max-w-7xl mx-auto p-6">
+				<div className="flex items-center justify-center h-96">
+					<div className="text-center">
+						<AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+						<h2 className="text-xl font-semibold text-gray-900 mb-2">
+							Subscriber Not Found
+						</h2>
+						<p className="text-gray-600">
+							The subscriber you're looking for doesn't exist or has been removed.
+						</p>
+					</div>
 				</div>
 			</div>
 		);
-	}
-
-	function getStatusColor(status: string) {
-		switch (status.toLowerCase()) {
-			case "active":
-				return "bg-green-100 text-green-800";
-			case "pending":
-				return "bg-yellow-100 text-yellow-800";
-			case "inactive":
-			case "deactivated":
-				return "bg-red-100 text-red-800";
-			default:
-				return "bg-gray-100 text-gray-800";
-		}
 	}
 
 	const handleFileClick = (file: { fileUrl: string; fileType: string }) => {
@@ -112,401 +349,229 @@ export default function SubscriberDetails() {
 		registerPaxSente.mutateAsync(subscriber);
 	};
 
-	const renderFilePreview = (file: { fileType: string; fileUrl: string }) => {
-		switch (file.fileType) {
-			case "ApplicationForms":
-				return (
-					<div className="border rounded-md p-4">
-						<div className="flex items-center justify-between mb-2">
-							<h3 className="font-medium">Application Form</h3>
-							<div className="flex gap-2">
-								<Tooltip>
-									<TooltipTrigger>
-										<Button
-											variant="ghost"
-											size="icon"
-											onClick={() => handleFileClick(file)}
-										>
-											<Eye className="h-4 w-4" />
-										</Button>
-									</TooltipTrigger>
-									<TooltipContent>View PDF</TooltipContent>
-								</Tooltip>
-								<Tooltip>
-									<TooltipTrigger>
-										<Button
-											variant="ghost"
-											size="icon"
-											onClick={() => handleDownload(file.fileUrl)}
-											disabled={downloading}
-										>
-											<Download className="h-4 w-4" />
-										</Button>
-									</TooltipTrigger>
-									<TooltipContent>Download PDF</TooltipContent>
-								</Tooltip>
-							</div>
-						</div>
-						<div className="bg-gray-100 p-4 rounded-md flex items-center justify-center">
-							<FileText className="h-12 w-12 text-gray-400" />
-						</div>
-					</div>
-				);
-			case "NationalIds":
-			case "Images":
-			case "PassportBioPage":
-			case "PassportVisaPage":
-				return (
-					<div className="border rounded-md p-4">
-						<div className="flex items-center justify-between mb-2">
-							<h3 className="font-medium">
-								{file.fileType === "NationalIds"
-									? "National ID"
-									: file.fileType === "Images"
-									? "Profile Image"
-									: file.fileType === "PassportBioPage"
-									? "Passport Bio Page"
-									: file.fileType === "PassportVisaPage"
-									? "Passport Visa Page"
-									: file.fileType}
-							</h3>
-							<Tooltip>
-								<TooltipTrigger>
-									<Button
-										variant="ghost"
-										size="icon"
-										onClick={() => handleFileClick(file)}
-									>
-										<Eye className="h-4 w-4" />
-									</Button>
-								</TooltipTrigger>
-								<TooltipContent>View Image</TooltipContent>
-							</Tooltip>
-						</div>
-						<div className="relative aspect-video">
-							<Image
-								src={file.fileUrl}
-								alt={file.fileType}
-								className="w-full h-full object-cover rounded-md"
-							/>
-						</div>
-					</div>
-				);
-			default:
-				return null;
-		}
-	};
-
 	return (
-		<div className="h-full flex flex-col space-y-6 mx-auto">
-			<div className="flex justify-between items-center mb-2">
-				<h1 className="text-2xl font-bold">
-					{subscriber?.givenName} {subscriber?.surname}
-				</h1>
-				<div className="flex gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						className="flex bg-primary text-white items-center"
+		<div className="space-y-8">
+			{/* Header */}
+			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+				<div>
+					<h1 className="text-3xl font-bold text-gray-900 mb-2">
+						{subscriber?.givenName} {subscriber?.surname}
+					</h1>
+					<div className="flex items-center gap-3">
+						<StatusBadge status={subscriber?.status} />
+						<span className="text-sm text-gray-500 flex items-center gap-1">
+							<Phone className="w-3.5 h-3.5" aria-hidden="true" />
+							{subscriber?.subscriberMsisdn}
+						</span>
+					</div>
+				</div>
+				<div className="flex flex-wrap gap-3">
+					<ActionButton
+						variant="primary"
 						onClick={handlePaxSenteRegistration}
 						disabled={isRegisteringOnPaxSente}
+						aria-label="Register subscriber on Pax Sente"
 					>
-						<Wallet className="w-4 h-4 mr-2" />
+						<Wallet className="w-4 h-4" aria-hidden="true" />
 						{isRegisteringOnPaxSente ? "Registering..." : "Register Pax Sente"}
-					</Button>
-					<Button
-						variant="outline"
-						size="sm"
-						className="flex items-center"
+					</ActionButton>
+					<ActionButton
+						variant="success"
 						onClick={() => activateSubscriber()}
+						aria-label="Activate subscriber"
 					>
-						<CircleCheckIcon className="w-4 h-4 mr-2" /> Activate
-					</Button>
-					<Button
-						variant="destructive"
-						size="sm"
-						className="flex items-center"
+						<CircleCheck className="w-4 h-4" aria-hidden="true" />
+						Activate
+					</ActionButton>
+					<ActionButton
+						variant="danger"
 						onClick={() => deactivateSubscriber()}
+						aria-label="Deactivate subscriber"
 					>
-						<CircleXIcon className="w-4 h-4 mr-2" /> Deactivate
-					</Button>
+						<CircleX className="w-4 h-4" aria-hidden="true" />
+						Deactivate
+					</ActionButton>
+				</div>
+			</header>
+
+			{/* Main Content Grid */}
+			<div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+				{/* Personal Information - Takes 2 columns on large screens */}
+				<div className="lg:col-span-2">
+					<Section title="Personal Information" icon={User}>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<InfoItem
+								label="Full Name"
+								value={`${subscriber?.surname} ${subscriber?.givenName}`}
+								icon={User}
+							/>
+							<InfoItem
+								label="Phone Number"
+								value={subscriber?.subscriberMsisdn}
+								icon={Phone}
+							/>
+							<InfoItem label="Gender" value={subscriber?.sex} />
+							<InfoItem
+								label="Date of Birth"
+								value={subscriber?.dateOfBirth}
+								icon={Calendar}
+							/>
+							<InfoItem
+								label="Nationality"
+								value={subscriber?.nationality}
+								icon={Flag}
+							/>
+							<InfoItem
+								label="ID Type"
+								value={subscriber?.idType}
+								icon={CreditCard}
+							/>
+							<InfoItem
+								label="ID Number"
+								value={subscriber?.idNumber}
+								icon={Shield}
+							/>
+						</div>
+					</Section>
+				</div>
+
+				{/* Registration Information - Takes 1 column */}
+				<div>
+					<Section title="Registration Details" icon={Calendar}>
+						<div className="space-y-4">
+							<InfoItem
+								label="Created At"
+								value={
+									subscriber?.createdAt
+										? format(
+												new Date(subscriber?.createdAt),
+												"MMM d, yyyy 'at' h:mm a"
+										  )
+										: null
+								}
+								icon={Clock}
+							/>
+							<InfoItem
+								label="Registered By"
+								value={`${subscriber?.agentFirstName} ${subscriber?.agentLastName}`}
+								icon={UserCheck}
+							/>
+							<InfoItem
+								label="Registration Type"
+								value={subscriber?.registrationType}
+							/>
+							<InfoItem
+								label="Expiry Date"
+								value={subscriber?.expirydate}
+								icon={Calendar}
+							/>
+						</div>
+					</Section>
 				</div>
 			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-				<Card className="md:col-span-2">
-					<CardHeader className="pb-2">
-						<CardTitle className="text-lg font-medium flex items-center">
-							<User className="w-5 h-5 mr-2 text-blue-500" />
-							Personal Information
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Full Name:</span>
-								<span>
-									{subscriber?.surname} {subscriber?.givenName}
-								</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">
-									Phone Number:
-								</span>
-								<div className="flex items-center">
-									<Phone className="w-4 h-4 mr-1 text-gray-500" />
-									<span>{subscriber?.subscriberMsisdn}</span>
-								</div>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Gender:</span>
-								<span>{subscriber?.sex}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">
-									Date of Birth:
-								</span>
-								<span>
-									{subscriber?.dateOfBirth
-										? format(new Date(subscriber?.dateOfBirth), "MMM d, yyyy")
-										: "N/A"}
-								</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">District:</span>
-								<span>{subscriber?.district || "N/A"}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">County:</span>
-								<span>{subscriber?.county || "N/A"}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Subcounty:</span>
-								<span>{subscriber?.subcounty || "N/A"}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Parish:</span>
-								<span>{subscriber?.parish || "N/A"}</span>
-							</div>
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Village:</span>
-								<span>{subscriber?.village || "N/A"}</span>
-							</div>
-						</div>
-						<div className="space-y-2">
-							{subscriber?.status && (
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">Status:</span>
-									<div
-										className={`p-2 rounded-sm ${getStatusColor(
-											subscriber?.status || ""
-										)}`}
-									>
-										{changeCase(subscriber?.status, "split")}
-									</div>
-								</div>
-							)}
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Nationality:</span>
-								<div className="flex items-center">
-									<Flag className="w-4 h-4 mr-1 text-gray-500" />
-									<span>{subscriber?.nationality}</span>
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
+			{/* Location Information */}
+			<Section title="Location Information" icon={MapPin}>
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+					<InfoItem label="District" value={subscriber?.district} icon={MapPin} />
+					<InfoItem label="County" value={subscriber?.county} />
+					<InfoItem label="Subcounty" value={subscriber?.subcounty} />
+					<InfoItem label="Parish" value={subscriber?.parish} />
+					<InfoItem label="Village" value={subscriber?.village} />
+				</div>
+			</Section>
 
-				<Card>
-					<CardHeader className="pb-2">
-						<CardTitle className="text-lg font-medium flex items-center">
-							<Calendar className="w-5 h-5 mr-2 text-blue-500" />
-							Registration Information
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<div className="space-y-2">
-							<div className="flex items-start">
-								<span className="w-32 text-gray-500 font-medium">Created At:</span>
-								<span>
-									{subscriber?.createdAt
-										? format(new Date(subscriber?.createdAt), "MMM d, yyyy")
-										: "N/A"}
-								</span>
-							</div>
-							<div className="flex items-start">
-								<span className="w-32 text-gray-500 font-medium">
-									Registered By:
-								</span>
-								<div className="flex items-center">
-									<UserCheck className="w-4 h-4 mr-1 text-gray-500" />
-									<span>
-										{subscriber?.agentFirstName} {subscriber?.agentLastName}
-									</span>
-								</div>
-							</div>
-							<div className="flex items-start">
-								<span className="w-32 text-gray-500 font-medium">
-									Registration Type:
-								</span>
-								<span>{subscriber?.registrationType || "N/A"}</span>
-							</div>
-							<div className="flex items-start">
-								<span className="w-32 text-gray-500 font-medium">Expiry Date:</span>
-								<span>
-									{subscriber?.expirydate ? subscriber?.expirydate : "N/A"}
-								</span>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
-			</div>
+			{/* Handler Information */}
+			<Section title="Handler Information" icon={UserCheck}>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+					<InfoItem
+						label="Handler Name"
+						value={
+							subscriber?.handlerFirstName && subscriber?.handlerLastName
+								? `${subscriber?.handlerFirstName} ${subscriber?.handlerLastName}`
+								: null
+						}
+						icon={User}
+					/>
+					<InfoItem
+						label="Handler Number"
+						value={subscriber?.handlerNumber}
+						icon={Phone}
+					/>
+				</div>
+			</Section>
 
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<CreditCard className="w-5 h-5 mr-2 text-blue-500" />
-						ID Information
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">ID Type:</span>
-							<span>{subscriber?.idType}</span>
-						</div>
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">ID Number:</span>
-							<span>{subscriber?.idNumber}</span>
-						</div>
+			{/* SIM Information */}
+			<Section title="SIM Information" icon={Smartphone}>
+				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+					<InfoItem label="IMSI" value={subscriber?.imsi} icon={Smartphone} />
+					<InfoItem label="ICCID" value={subscriber?.iccid} icon={CreditCard} />
+					<InfoItem label="Category Type" value={subscriber?.categoryType} />
+					<InfoItem label="SIM Type" value={subscriber?.simType} icon={Activity} />
+					{subscriber?.oldImsi && (
+						<InfoItem label="Old IMSI" value={subscriber?.oldImsi} />
+					)}
+					{subscriber?.oldIccid && (
+						<InfoItem label="Old ICCID" value={subscriber?.oldIccid} />
+					)}
+					{subscriber?.oldMsisdn && (
+						<InfoItem label="Old MSISDN" value={subscriber?.oldMsisdn} />
+					)}
+				</div>
+			</Section>
+
+			{/* Documents Section */}
+			{subscriberFiles?.data?.data && subscriberFiles.data.data.length > 0 && (
+				<Section title="Uploaded Documents" icon={FileText}>
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+						{subscriberFiles.data.data.map(
+							(file: { fileType: string; fileUrl: string }, index: number) => (
+								<DocumentPreview
+									key={index}
+									file={file}
+									onView={handleFileClick}
+									onDownload={handleDownload}
+									downloading={downloading}
+								/>
+							)
+						)}
 					</div>
-				</CardContent>
-			</Card>
-
-			{subscriberFiles && (
-				<Card>
-					<CardHeader className="pb-2">
-						<CardTitle className="text-lg font-medium flex items-center">
-							<FileText className="w-5 h-5 mr-2 text-blue-500" />
-							Uploaded Documents
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-							{subscriberFiles.data.data.map(
-								(file: { fileType: string; fileUrl: string }, index: number) => (
-									<div key={index}>{renderFilePreview(file)}</div>
-								)
-							)}
-						</div>
-					</CardContent>
-				</Card>
+				</Section>
 			)}
 
 			{/* File Viewer Modal */}
 			<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
-				<DialogContent className="max-w-4xl h-[80vh]">
-					<DialogHeader>
-						<DialogTitle className="flex items-center justify-between">
-							<span>File Preview</span>
+				<DialogContent className="max-w-5xl h-[85vh] p-0">
+					<DialogHeader className="px-6 py-4 border-b">
+						<DialogTitle className="flex items-center justify-between text-lg">
+							<span>Document Preview</span>
 							<Button
 								variant="ghost"
-								size="icon"
+								size="sm"
 								onClick={() => setSelectedFile(null)}
+								className="h-8 w-8 p-0"
+								aria-label="Close preview"
 							>
 								<X className="h-4 w-4" />
 							</Button>
 						</DialogTitle>
 					</DialogHeader>
-					<div className="flex-1 overflow-auto">
+					<div className="flex-1 overflow-auto p-6">
 						{selectedFile &&
 							(selectedFile.endsWith(".pdf") ? (
-								<PDFViewer title="Application Form" pdfUrl={selectedFile} />
+								<PDFViewer title="Document Preview" pdfUrl={selectedFile} />
 							) : (
 								<div className="flex items-center justify-center h-full">
 									<Image
 										src={selectedFile}
-										alt="Preview"
-										className="max-h-full max-w-full object-contain"
+										alt="Document preview"
+										className="max-h-full max-w-full object-contain rounded-lg shadow-lg"
 									/>
 								</div>
 							))}
 					</div>
 				</DialogContent>
 			</Dialog>
-
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<User className="w-5 h-5 mr-2 text-blue-500" />
-						Handler Information
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">Handler Name:</span>
-							<span>
-								{subscriber?.handlerFirstName} {subscriber?.handlerLastName}{" "}
-								{!subscriber?.handlerFirstName &&
-									!subscriber?.handlerLastName &&
-									"(N/A)"}
-							</span>
-						</div>
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">Number:</span>
-							<span>{subscriber?.handlerNumber || "(N/A)"}</span>
-						</div>
-					</div>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<ActivityIcon className="w-5 h-5 mr-2 text-blue-500" />
-						SIM Information
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">IMSI:</span>
-							<span>{subscriber?.imsi}</span>
-						</div>
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">ICCID:</span>
-							<span>{subscriber?.iccid}</span>
-						</div>
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">Category Type:</span>
-							<span>{subscriber?.categoryType}</span>
-						</div>
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">SIM Type:</span>
-							<span>{subscriber?.simType}</span>
-						</div>
-						{subscriber?.oldImsi && (
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Old IMSI:</span>
-								<span>{subscriber?.oldImsi}</span>
-							</div>
-						)}
-						{subscriber?.oldIccid && (
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Old ICCID:</span>
-								<span>{subscriber?.oldIccid}</span>
-							</div>
-						)}
-						{subscriber?.oldMsisdn && (
-							<div className="flex items-center">
-								<span className="w-32 text-gray-500 font-medium">Old MSISDN:</span>
-								<span>{subscriber?.oldMsisdn}</span>
-							</div>
-						)}
-					</div>
-				</CardContent>
-			</Card>
 		</div>
 	);
 }

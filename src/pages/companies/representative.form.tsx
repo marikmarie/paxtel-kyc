@@ -20,24 +20,27 @@ interface RepresentativeFormProps {
 
 export default function RepresentativeForm({ onSuccess }: RepresentativeFormProps) {
 	const { id } = useParams<{ id: string }>();
-	const { addRepresentative, isAddingRepresentative } = useCompanies();
+	const companyId = id ? parseInt(id) : undefined;
+	const { addRepresentative, isAddingRepresentative } = useCompanies(companyId);
 
 	const form = useForm<RepresentativeFormData>({
 		resolver: zodResolver(representativeFormSchema),
 		defaultValues: {
 			firstName: "",
 			lastName: "",
-			msisdn: "",
-			emailAddress: "",
+			MSISDN: "",
+			EmailAddress: "",
 			position: "",
-			nin: "",
+			idType: "National ID",
+			idNumber: "",
+			nationality: "",
 		},
 	});
 
-	const onSubmit = async (data: RepresentativeFormData) => {
-		if (!id) return;
+	const onSubmit = (data: RepresentativeFormData) => {
+		if (!companyId) return;
 		try {
-			await addRepresentative({ id: parseInt(id), data });
+			addRepresentative({ id: companyId, data });
 			form.reset();
 			onSuccess?.();
 		} catch (error) {
@@ -47,7 +50,7 @@ export default function RepresentativeForm({ onSuccess }: RepresentativeFormProp
 
 	return (
 		<Form {...form}>
-			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+			<form className="space-y-6">
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 					<FormField
 						control={form.control}
@@ -79,7 +82,7 @@ export default function RepresentativeForm({ onSuccess }: RepresentativeFormProp
 
 					<FormField
 						control={form.control}
-						name="msisdn"
+						name="MSISDN"
 						render={({ field }) => (
 							<FormItem>
 								<FormLabel>Phone Number</FormLabel>
@@ -93,7 +96,7 @@ export default function RepresentativeForm({ onSuccess }: RepresentativeFormProp
 
 					<FormField
 						control={form.control}
-						name="emailAddress"
+						name="EmailAddress"
 						render={({ field }) => (
 							<FormItem>
 								<FormLabel>Email Address</FormLabel>
@@ -121,12 +124,12 @@ export default function RepresentativeForm({ onSuccess }: RepresentativeFormProp
 
 					<FormField
 						control={form.control}
-						name="nin"
+						name="idNumber"
 						render={({ field }) => (
 							<FormItem>
 								<FormLabel>National ID Number</FormLabel>
 								<FormControl>
-									<Input placeholder="Enter NIN" {...field} />
+									<Input placeholder="Enter ID number" {...field} />
 								</FormControl>
 								<FormMessage />
 							</FormItem>
@@ -135,7 +138,10 @@ export default function RepresentativeForm({ onSuccess }: RepresentativeFormProp
 				</div>
 
 				<div className="flex justify-end">
-					<Button type="submit" disabled={isAddingRepresentative}>
+					<Button
+						onClick={() => onSubmit(form.getValues())}
+						disabled={isAddingRepresentative}
+					>
 						{isAddingRepresentative ? "Adding..." : "Add Representative"}
 					</Button>
 				</div>

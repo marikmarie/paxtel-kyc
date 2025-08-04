@@ -12,13 +12,13 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdmins } from "@/hooks/useAdmins";
-import { columns } from "@/pages/admins/admins.columns";
+import { createColumns } from "@/pages/admins/admins.columns";
 import { PlusCircle, Search, Users } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function AdminsList() {
-	const { admins, isLoadingAllAdmins } = useAdmins();
+	const { admins, isLoadingAllAdmins, activateAdmin, deactivateAdmin } = useAdmins();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
 
@@ -47,6 +47,8 @@ export default function AdminsList() {
 
 		return matchesSearch && matchesStatus;
 	});
+
+	const columns = createColumns(activateAdmin, deactivateAdmin);
 
 	const statCards = [
 		{

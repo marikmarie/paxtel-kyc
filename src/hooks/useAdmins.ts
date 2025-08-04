@@ -17,7 +17,7 @@ export interface Admin {
 	role: UserRole;
 }
 
-export const useAdmins = (id?: number) => {
+export const useAdmins = ( id?: number ) => {
 	const queryClient = useQueryClient();
 	const request = useRequest();
 
@@ -27,51 +27,48 @@ export const useAdmins = (id?: number) => {
 		refetch: refetchAdmins,
 	} = useQuery<{
 		data: Admin[];
-	}>({
+	}>( {
 		queryKey: ADMINS_QUERY_KEY,
 		queryFn: async () => {
-			const response = await request.get("/admins");
+			const response = await request.get( "/admins" );
 			return response.data;
 		},
-	});
+	} );
 
-	const { data: admin, isLoading: isLoadingAdmin } = useQuery<Admin>({
+	const { data: admin, isLoading: isLoadingAdmin } = useQuery<Admin>( {
 		queryKey: [...ADMIN_QUERY_KEY, id],
 		enabled: !!id,
 		queryFn: async () => {
-			const response = await request.get(`/admins/${id}`);
+			const response = await request.get( `/admins/${id}` );
 			return response.data;
 		},
-	});
+	} );
 
-	const createAdmin = useMutation({
-		mutationFn: async (data: {
+	const createAdmin = useMutation( {
+		mutationFn: async ( data: {
 			firstName: string;
 			lastName: string;
 			emailAddress: string;
 			msisdn: string;
 			role: UserRole;
-		}) => {
-			return request.post("/admins", data);
+		} ) => {
+			return request.post( "/admins", data );
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ADMINS_QUERY_KEY });
-			toast.success("Admin created successfully");
+			queryClient.invalidateQueries( { queryKey: ADMINS_QUERY_KEY } );
+			toast.success( "Admin created successfully" );
 		},
-		onError: (error: any) => {
-			toast.error(error?.response?.data?.message || "Failed to create admin");
-		},
-	});
+	} );
 
-	const toggleAdminStatus = useMutation({
-		mutationFn: async ({ id, action }: { id: number; action: "activate" | "deactivate" }) => {
-			return request.post(`/admins/${id}/toggle-status?action=${action}`);
+	const toggleAdminStatus = useMutation( {
+		mutationFn: async ( { id, action }: { id: number; action: "activate" | "deactivate" } ) => {
+			return request.patch( `/admins/status/${id}?action=${action}` );
 		},
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ADMINS_QUERY_KEY });
-			queryClient.invalidateQueries({ queryKey: [...ADMIN_QUERY_KEY, id] });
+			queryClient.invalidateQueries( { queryKey: ADMINS_QUERY_KEY } );
+			queryClient.invalidateQueries( { queryKey: [...ADMIN_QUERY_KEY, id] } );
 		},
-	});
+	} );
 
 	return {
 		admins,
@@ -80,7 +77,7 @@ export const useAdmins = (id?: number) => {
 		isLoadingAdmin,
 		refetchAdmins,
 		createAdmin,
-		activateAdmin: (id: number) => toggleAdminStatus.mutate({ id, action: "activate" }),
-		deactivateAdmin: (id: number) => toggleAdminStatus.mutate({ id, action: "deactivate" }),
+		activateAdmin: ( id: number ) => toggleAdminStatus.mutate( { id, action: "activate" } ),
+		deactivateAdmin: ( id: number ) => toggleAdminStatus.mutate( { id, action: "deactivate" } ),
 	};
 };

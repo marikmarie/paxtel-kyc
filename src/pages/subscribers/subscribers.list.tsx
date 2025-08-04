@@ -55,6 +55,12 @@ export default function SubscribersList() {
 		sex: null,
 		idType: null,
 		status: [],
+		// Search parameters
+		searchId: undefined,
+		searchSurname: "",
+		searchGivenName: "",
+		searchIdNumber: "",
+		searchMsisdn: "",
 	});
 
 	const [isFilterExpanded, setIsFilterExpanded] = useState(false);
@@ -75,7 +81,18 @@ export default function SubscribersList() {
 		pageSize,
 		setPagination,
 		totalPages,
-	} = useSubscribers(undefined, undefined, { ...filters, pageNumber: 1, pageSize: 10 });
+		isSearching,
+	} = useSubscribers(undefined, undefined, {
+		...filters,
+		pageNumber: 1,
+		pageSize: 10,
+		// Pass search parameters
+		searchId: filters.searchId,
+		searchSurname: filters.searchSurname,
+		searchGivenName: filters.searchGivenName,
+		searchIdNumber: filters.searchIdNumber,
+		searchMsisdn: filters.searchMsisdn,
+	});
 
 	const handleStateChange = (key: keyof FilterState, value: any) => {
 		setFilters((prev) => ({ ...prev, [key]: value }));
@@ -94,6 +111,12 @@ export default function SubscribersList() {
 			sex: null,
 			idType: null,
 			status: [],
+			// Reset search parameters
+			searchId: undefined,
+			searchSurname: "",
+			searchGivenName: "",
+			searchIdNumber: "",
+			searchMsisdn: "",
 		});
 		setPagination(1, pageSize);
 	};
@@ -120,10 +143,16 @@ export default function SubscribersList() {
 		(filters.date.fromDate ? 1 : 0) +
 		(filters.date.toDate ? 1 : 0) +
 		(filters.agentName ? 1 : 0) +
+		(filters.distributorName ? 1 : 0) +
 		(filters.nationality ? 1 : 0) +
 		(filters.sex ? 1 : 0) +
 		(filters.idType ? 1 : 0) +
-		(filters.status.length > 0 ? 1 : 0);
+		(filters.status.length > 0 ? 1 : 0) +
+		(filters.searchId ? 1 : 0) +
+		(filters.searchSurname ? 1 : 0) +
+		(filters.searchGivenName ? 1 : 0) +
+		(filters.searchIdNumber ? 1 : 0) +
+		(filters.searchMsisdn ? 1 : 0);
 
 	const goToPage = (page: number) => {
 		setPagination(page, pageSize);
@@ -179,7 +208,9 @@ export default function SubscribersList() {
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
 				<div>
 					<h1 className="text-2xl font-bold text-gray-900">Subscribers</h1>
-					<p className="text-sm text-gray-500">Manage and track your subscriber base</p>
+					<p className="text-sm text-gray-500">
+						{isSearching ? "Search results" : "Manage and track your subscriber base"}
+					</p>
 				</div>
 
 				<div className="flex gap-2">
@@ -214,22 +245,40 @@ export default function SubscribersList() {
 					: [
 							{
 								label: "Registered Today",
-								value: allSubscribers?.data.totalDaily || 0,
+								value: isSearching
+									? 0
+									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
+									? allSubscribers.data.totalDaily || 0
+									: 0,
 								icon: <Users className="h-4 w-4 text-blue-500" />,
 							},
 							{
 								label: "Registered This Week",
-								value: allSubscribers?.data.totalWeekly || 0,
+								value: isSearching
+									? 0
+									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
+									? allSubscribers.data.totalWeekly || 0
+									: 0,
 								icon: <Users className="h-4 w-4 text-green-500" />,
 							},
 							{
 								label: "Registered This Month",
-								value: allSubscribers?.data.totalMonthly || 0,
+								value: isSearching
+									? 0
+									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
+									? allSubscribers.data.totalMonthly || 0
+									: 0,
 								icon: <Users className="h-4 w-4 text-purple-500" />,
 							},
 							{
-								label: "Total",
-								value: allSubscribers?.data.totalSubscribers || 0,
+								label: isSearching ? "Search Results" : "Total",
+								value: isSearching
+									? Array.isArray(allSubscribers?.data)
+										? allSubscribers.data.length
+										: 0
+									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
+									? allSubscribers.data.totalSubscribers || 0
+									: 0,
 								icon: <Users className="h-4 w-4 text-gray-500" />,
 							},
 					  ].map((stat, index) => (
@@ -261,51 +310,61 @@ export default function SubscribersList() {
 					</div>
 				)}
 				<DataTable
-					data={allSubscribers?.data?.subscriberDataDto || []}
+					data={
+						isSearching
+							? Array.isArray(allSubscribers?.data)
+								? allSubscribers.data
+								: [] // Search results are directly in data array
+							: allSubscribers?.data && !Array.isArray(allSubscribers.data)
+							? allSubscribers.data.subscriberDataDto || []
+							: [] // Regular results are in subscriberDataDto
+					}
 					columns={subscriberColumns}
 					isLoading={isLoadingSubscribers}
 				/>
-				<div className="flex items-center justify-between mt-6">
-					<Pagination>
-						<PaginationContent>
-							<PaginationItem>
-								<PaginationPrevious
-									onClick={previousPage}
-									className={
-										pageNumber === 1
-											? "pointer-events-none opacity-50"
-											: "cursor-pointer"
-									}
-								/>
-							</PaginationItem>
-							{generatePaginationItems().map((item, index) => (
-								<PaginationItem key={index}>
-									{item === "ellipsis" ? (
-										<PaginationEllipsis />
-									) : (
-										<PaginationLink
-											onClick={() => goToPage(item as number)}
-											isActive={pageNumber === item}
-											className="cursor-pointer"
-										>
-											{item}
-										</PaginationLink>
-									)}
+				{!isSearching && (
+					<div className="flex items-center justify-between mt-6">
+						<Pagination>
+							<PaginationContent>
+								<PaginationItem>
+									<PaginationPrevious
+										onClick={previousPage}
+										className={
+											pageNumber === 1
+												? "pointer-events-none opacity-50"
+												: "cursor-pointer"
+										}
+									/>
 								</PaginationItem>
-							))}
-							<PaginationItem>
-								<PaginationNext
-									onClick={nextPage}
-									className={
-										pageNumber === totalPages
-											? "pointer-events-none opacity-50"
-											: "cursor-pointer"
-									}
-								/>
-							</PaginationItem>
-						</PaginationContent>
-					</Pagination>
-				</div>
+								{generatePaginationItems().map((item, index) => (
+									<PaginationItem key={index}>
+										{item === "ellipsis" ? (
+											<PaginationEllipsis />
+										) : (
+											<PaginationLink
+												onClick={() => goToPage(item as number)}
+												isActive={pageNumber === item}
+												className="cursor-pointer"
+											>
+												{item}
+											</PaginationLink>
+										)}
+									</PaginationItem>
+								))}
+								<PaginationItem>
+									<PaginationNext
+										onClick={nextPage}
+										className={
+											pageNumber === totalPages
+												? "pointer-events-none opacity-50"
+												: "cursor-pointer"
+										}
+									/>
+								</PaginationItem>
+							</PaginationContent>
+						</Pagination>
+					</div>
+				)}
 			</div>
 		</div>
 	);

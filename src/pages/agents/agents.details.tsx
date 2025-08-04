@@ -1,30 +1,58 @@
+import { PDFViewer } from "@/components/pdf-viewer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAgents } from "@/hooks/useAgents";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { BusinessLocation } from "@/types/agent.types";
-import { Viewer } from "@react-pdf-viewer/core";
 import { ColumnDef } from "@tanstack/react-table";
+import axios from "axios";
 import { format } from "date-fns";
 import {
-	Briefcase,
+	ArrowLeft,
+	Building2,
 	CircleCheckIcon,
 	DotSquareIcon,
 	Download,
+	Eye,
 	FileText,
 	Hash,
+	Mail,
 	MapPin,
 	Phone,
 	TrendingUp,
 	User,
 	Users,
+	X,
 } from "lucide-react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { subscriberColumns } from "./cols";
+
+const downloadFile = async (path: string, setDownloading: (value: boolean) => void) => {
+	try {
+		setDownloading(true);
+		const response = await axios.get(path, { responseType: "blob" });
+		const blob = new Blob([response.data], { type: "application/pdf" });
+		const anchorTag = document.createElement("a");
+		anchorTag.href = URL.createObjectURL(blob);
+		anchorTag.download = path.split("/").pop() || "file";
+		document.body.appendChild(anchorTag);
+		anchorTag.click();
+		document.body.removeChild(anchorTag);
+		URL.revokeObjectURL(anchorTag.href);
+	} catch (error) {
+		console.error("Error downloading file:", error);
+	} finally {
+		setDownloading(false);
+	}
+};
 
 const handlersColumns: ColumnDef<any>[] = [
 	{
@@ -91,10 +119,13 @@ export default function AgentDetailsPage() {
 	} = useAgents(Number(id));
 
 	const { agentFiles, isLoadingFiles } = useAgents(Number(id), agent?.msisdn || "");
-
 	const { handlers, isLoadingHandler } = useHandlerInformation(id, {
 		agentId: Number(id),
 	});
+
+	const [activeTab, setActiveTab] = useState("overview");
+	const [selectedFile, setSelectedFile] = useState<string | null>(null);
+	const [downloading, setDownloading] = useState(false);
 
 	if (isLoadingAgent) {
 		return (
@@ -145,17 +176,95 @@ export default function AgentDetailsPage() {
 				return "Site Visit Report";
 			case "TradingLicense":
 				return "Trading License";
+			case "FingerPrint":
+				return "Fingerprint";
 			default:
 				return fileType;
 		}
 	}
 
+	const handleFileClick = (fileUrl: string) => {
+		setSelectedFile(fileUrl);
+	};
+
+	const handleDownload = (fileUrl: string) => {
+		downloadFile(fileUrl, setDownloading);
+	};
+
+	const renderFilePreview = (file: { fileType: string; fileUrl: string }) => {
+		const isPdf = file.fileUrl.endsWith(".pdf");
+
+		return (
+			<div className="border rounded-md p-4">
+				<div className="flex items-center justify-between mb-2">
+					<h3 className="font-medium">{getFileTypeLabel(file.fileType)}</h3>
+					<div className="flex gap-2">
+						<Tooltip>
+							<TooltipTrigger>
+								<Button
+									variant="ghost"
+									size="icon"
+									onClick={() => handleFileClick(file.fileUrl)}
+								>
+									<Eye className="h-4 w-4" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>{isPdf ? "View PDF" : "View Image"}</TooltipContent>
+						</Tooltip>
+						{isPdf && (
+							<Tooltip>
+								<TooltipTrigger>
+									<Button
+										variant="ghost"
+										size="icon"
+										onClick={() => handleDownload(file.fileUrl)}
+										disabled={downloading}
+									>
+										<Download className="h-4 w-4" />
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Download PDF</TooltipContent>
+							</Tooltip>
+						)}
+					</div>
+				</div>
+				<div className="relative aspect-video">
+					{isPdf ? (
+						<div className="bg-gray-100 p-4 rounded-md flex items-center justify-center h-full">
+							<FileText className="h-12 w-12 text-gray-400" />
+						</div>
+					) : (
+						<Image
+							src={file.fileUrl}
+							alt={file.fileType}
+							className="w-full h-full object-cover rounded-md"
+						/>
+					)}
+				</div>
+			</div>
+		);
+	};
+
+	const documentCount = agentFiles?.data ? agentFiles.data.length : 0;
+
 	return (
 		<div className="h-full flex flex-col space-y-6 mx-auto">
-			<div className="flex justify-between items-center mb-2">
-				<h1 className="text-2xl font-bold">
-					{details?.firstName} {details?.lastName}
-				</h1>
+			{/* Header */}
+			<div className="flex items-center justify-between">
+				<div className="flex items-center gap-4">
+					<Button variant="ghost" size="icon" asChild>
+						<Link to="/agents">
+							<ArrowLeft className="h-4 w-4" />
+						</Link>
+					</Button>
+					<div>
+						<h1 className="text-2xl font-bold">
+							{details?.firstName} {details?.lastName}
+						</h1>
+						<p className="text-sm text-gray-500">Agent Details and Performance</p>
+					</div>
+				</div>
+
 				<div className="flex gap-2">
 					{agent.status === "INACTIVE" ? (
 						<Button
@@ -179,6 +288,7 @@ export default function AgentDetailsPage() {
 				</div>
 			</div>
 
+			{/* Performance Stats */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
 				{isLoadingAgentPerformance ? (
 					Array(4)
@@ -240,7 +350,7 @@ export default function AgentDetailsPage() {
 							</CardHeader>
 							<CardContent className="pt-4">
 								<div className="text-2xl font-bold">
-									{agentPerformance?.data?.registeredThisMonth || 0}
+									{agentPerformance?.data?.totalSold || 0}
 								</div>
 								<p className="text-xs mt-1 text-gray-500">Total Subscribers</p>
 							</CardContent>
@@ -249,112 +359,118 @@ export default function AgentDetailsPage() {
 				)}
 			</div>
 
-			<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-				<Card className="md:col-span-2">
-					<CardHeader className="pb-2">
-						<CardTitle className="text-lg font-medium flex items-center">
-							<User className="w-5 h-5 mr-2 text-blue-500" />
-							Personal Information
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-							<div className="space-y-2">
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">
-										Full Name:
-									</span>
-									<span>
-										{details?.firstName} {details?.lastName}
-									</span>
-								</div>
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">
-										Phone Number:
-									</span>
-									<div className="flex items-center">
-										<Phone className="w-4 h-4 mr-1 text-gray-500" />
-										<span>{details?.msisdn}</span>
-									</div>
-								</div>
-							</div>
-							<div className="space-y-2">
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">Status:</span>
-									<div
-										className={`p-2 rounded-sm ${getStatusColor(
-											details?.status || ""
-										)}`}
-									>
-										{details?.status}
-									</div>
-								</div>
-								<div className="flex items-center">
-									<span className="w-32 text-gray-500 font-medium">ID:</span>
-									<span className="text-gray-600 text-sm">{id}</span>
-								</div>
-							</div>
-						</div>
-					</CardContent>
-				</Card>
+			{/* Main Content Tabs */}
+			<Tabs defaultValue="overview" value={activeTab} onValueChange={setActiveTab}>
+				<TabsList>
+					<TabsTrigger value="overview">Overview</TabsTrigger>
+					<TabsTrigger value="documents">Documents ({documentCount})</TabsTrigger>
+					<TabsTrigger value="handlers">Handlers</TabsTrigger>
+					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
+				</TabsList>
 
-				<Card>
-					<CardHeader className="pb-2">
-						<CardTitle className="text-lg font-medium flex items-center">
-							<MapPin className="w-5 h-5 mr-2 text-blue-500" />
-							Business Location
-						</CardTitle>
-					</CardHeader>
-					<CardContent>
-						{businessLocation ? (
-							<div className="space-y-2">
-								<div className="flex items-start">
-									<span className="w-24 text-gray-500 font-medium">Address:</span>
-									<span>
-										{businessLocation.District}, {businessLocation.Parish},{" "}
-										{businessLocation.Village}
-									</span>
+				<TabsContent value="overview" className="mt-6">
+					<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+						{/* Personal Information */}
+						<Card>
+							<CardHeader>
+								<CardTitle className="text-lg font-semibold flex items-center">
+									<User className="h-5 w-5 mr-2 text-blue-600" />
+									Personal Information
+								</CardTitle>
+							</CardHeader>
+							<CardContent className="space-y-4">
+								<div className="space-y-3">
+									<InfoItem
+										label="Full Name"
+										value={`${details?.firstName} ${details?.lastName}`}
+									/>
+									<InfoItem
+										label="Phone Number"
+										value={details?.msisdn || ""}
+										icon={<Phone className="h-4 w-4 text-gray-500" />}
+									/>
+									<InfoItem
+										label="Email Address"
+										value={details?.emailAddress || ""}
+										icon={<Mail className="h-4 w-4 text-gray-500" />}
+									/>
+									<InfoItem
+										label="Status"
+										value={details?.status || ""}
+										badge={true}
+										badgeColor={getStatusColor(details?.status || "")}
+									/>
+									<InfoItem label="Agent ID" value={id || ""} />
 								</div>
-							</div>
-						) : (
-							<p className="text-gray-500 italic">No location data available</p>
-						)}
-					</CardContent>
-				</Card>
-			</div>
+							</CardContent>
+						</Card>
 
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<Briefcase className="w-5 h-5 mr-2 text-blue-500" />
-						Business Details
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">Business Name:</span>
-							<span className="font-medium">{details?.businessName}</span>
-						</div>
-						<div className="flex items-center">
-							<span className="w-32 text-gray-500 font-medium">TIN Number:</span>
-							<div className="flex items-center">
-								<Hash className="w-4 h-4 mr-1 text-gray-500" />
-								<span>{details?.tinNumber}</span>
-							</div>
-						</div>
+						{/* Business Information */}
+						<Card>
+							<CardHeader>
+								<CardTitle className="text-lg font-semibold flex items-center">
+									<Building2 className="h-5 w-5 mr-2 text-blue-600" />
+									Business Information
+								</CardTitle>
+							</CardHeader>
+							<CardContent className="space-y-4">
+								<div className="space-y-3">
+									<InfoItem
+										label="Business Name"
+										value={details?.businessName || "N/A"}
+									/>
+									<InfoItem
+										label="TIN Number"
+										value={details?.tinNumber || "N/A"}
+										icon={<Hash className="h-4 w-4 text-gray-500" />}
+									/>
+								</div>
+							</CardContent>
+						</Card>
+
+						{/* Location Information */}
+						<Card className="lg:col-span-2">
+							<CardHeader>
+								<CardTitle className="text-lg font-semibold flex items-center">
+									<MapPin className="h-5 w-5 mr-2 text-blue-600" />
+									Business Location
+								</CardTitle>
+							</CardHeader>
+							<CardContent>
+								{businessLocation ? (
+									<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+										<InfoItem
+											label="District"
+											value={businessLocation.District || "N/A"}
+										/>
+										<InfoItem
+											label="County"
+											value={businessLocation.County || "N/A"}
+										/>
+										<InfoItem
+											label="Subcounty"
+											value={businessLocation.Subcounty || "N/A"}
+										/>
+										<InfoItem
+											label="Parish"
+											value={businessLocation.Parish || "N/A"}
+										/>
+										<InfoItem
+											label="Village"
+											value={businessLocation.Village || "N/A"}
+										/>
+									</div>
+								) : (
+									<p className="text-gray-500 italic">
+										No location data available
+									</p>
+								)}
+							</CardContent>
+						</Card>
 					</div>
-				</CardContent>
-			</Card>
+				</TabsContent>
 
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-lg font-medium flex items-center">
-						<FileText className="w-5 h-5 mr-2 text-blue-500" />
-						Agent Documents
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
+				<TabsContent value="documents" className="mt-6">
 					{isLoadingFiles ? (
 						<div className="space-y-4">
 							<Skeleton className="h-12 w-full" />
@@ -362,55 +478,28 @@ export default function AgentDetailsPage() {
 							<Skeleton className="h-12 w-full" />
 						</div>
 					) : agentFiles?.data && agentFiles.data.length > 0 ? (
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-							{agentFiles.data &&
-								agentFiles.data.map((file, index) => (
-									<div key={index} className="overflow-hidden">
-										<div className="p-4">
-											<h4 className="font-medium mb-1">
-												{getFileTypeLabel(file.fileType)}
-											</h4>
-											{file.fileUrl.endsWith(".pdf") ? (
-												<Viewer fileUrl={file.fileUrl} plugins={[]} />
-											) : (
-												<img src={file.fileUrl} />
-											)}
-										</div>
-										<div className="bg-gray-50 border-t p-2">
-											<Button
-												variant="ghost"
-												size="sm"
-												className="w-full"
-												asChild
-											>
-												<a
-													href={file.fileUrl}
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													<Download className="h-4 w-4 mr-2" />
-													Download
-												</a>
-											</Button>
-										</div>
-									</div>
-								))}
+						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+							{agentFiles.data.map((file, index) => (
+								<div key={index}>{renderFilePreview(file)}</div>
+							))}
 						</div>
 					) : (
-						<p className="text-gray-500 italic">No documents available</p>
+						<Card className="py-16">
+							<div className="text-center">
+								<FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+								<h3 className="text-xl font-semibold text-gray-900 mb-2">
+									No Documents Available
+								</h3>
+								<p className="text-gray-600 max-w-md mx-auto">
+									No documents have been uploaded for this agent. Documents
+									typically include trading licenses, LC letters, site visit
+									reports, and fingerprints.
+								</p>
+							</div>
+						</Card>
 					)}
-				</CardContent>
-			</Card>
+				</TabsContent>
 
-			<CardTitle className="text-lg font-medium flex items-center">
-				<Users className="w-5 h-5 mr-2 text-blue-500" />
-				Data
-			</CardTitle>
-			<Tabs defaultValue="handlers">
-				<TabsList>
-					<TabsTrigger value="handlers">Handlers</TabsTrigger>
-					<TabsTrigger value="subscribers">Subscribers</TabsTrigger>
-				</TabsList>
 				<TabsContent value="handlers" className="mt-6">
 					{isLoadingHandler ? (
 						<div className="space-y-4">
@@ -436,6 +525,7 @@ export default function AgentDetailsPage() {
 						</div>
 					)}
 				</TabsContent>
+
 				<TabsContent value="subscribers" className="mt-6">
 					{isLoadingAgentPerformance ? (
 						<div className="space-y-4">
@@ -463,6 +553,64 @@ export default function AgentDetailsPage() {
 					)}
 				</TabsContent>
 			</Tabs>
+
+			{/* File Viewer Modal */}
+			<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
+				<DialogContent className="max-w-4xl h-[80vh]">
+					<DialogHeader>
+						<DialogTitle className="flex items-center justify-between">
+							<span>File Preview</span>
+							<Button
+								variant="ghost"
+								size="icon"
+								onClick={() => setSelectedFile(null)}
+							>
+								<X className="h-4 w-4" />
+							</Button>
+						</DialogTitle>
+					</DialogHeader>
+					<div className="flex-1 overflow-auto">
+						{selectedFile &&
+							(selectedFile.endsWith(".pdf") ? (
+								<PDFViewer title="Document" pdfUrl={selectedFile} />
+							) : (
+								<div className="flex items-center justify-center h-full">
+									<Image
+										src={selectedFile}
+										alt="Preview"
+										className="max-h-full max-w-full object-contain"
+									/>
+								</div>
+							))}
+					</div>
+				</DialogContent>
+			</Dialog>
 		</div>
 	);
 }
+
+const InfoItem = ({
+	label,
+	value,
+	icon,
+	badge = false,
+	badgeColor = "",
+}: {
+	label: string;
+	value: string;
+	icon?: React.ReactNode;
+	badge?: boolean;
+	badgeColor?: string;
+}) => (
+	<div className="space-y-1">
+		<p className="text-xs font-medium text-gray-500 uppercase tracking-wider">{label}</p>
+		<div className="flex items-center gap-2">
+			{icon}
+			{badge ? (
+				<Badge className={badgeColor}>{value}</Badge>
+			) : (
+				<p className="font-medium text-gray-900 break-words">{value}</p>
+			)}
+		</div>
+	</div>
+);
