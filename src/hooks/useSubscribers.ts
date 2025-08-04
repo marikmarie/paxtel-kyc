@@ -4,6 +4,7 @@ import { AxiosError } from "axios";
 import { useCallback, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { SubscriberDetails, SubscriberFiles } from "./types";
+import { formatDate } from "date-fns";
 
 const SUBSCRIBERS_QUERY_KEY = ["allSubscribers"] as const;
 const SUBSCRIBER_QUERY_KEY = ( id?: number ) => ["subscriber", id] as const;
@@ -105,9 +106,9 @@ export const useSubscribers = (
 			params.append( "pageSize", String( pageSize ) );
 			params.append( "pageNumber", String( pageNumber ) );
 			if ( options.date?.fromDate )
-				params.append( "startDate", options.date.fromDate.toISOString() );
+				params.append( "startDate", formatDate( options.date.fromDate, "yyyy-MM-dd" ) );
 			if ( options.date?.toDate )
-				params.append( "endDate", options.date.toDate.toISOString() );
+				params.append( "endDate", formatDate( options.date.toDate, "yyyy-MM-dd" ) );
 			if ( options.userId ) params.append( "UserId", options.userId );
 			if ( options.nationality ) params.append( "Nationality", options.nationality );
 			if ( options.sex ) params.append( "sex", options.sex );

@@ -14,7 +14,7 @@ import {
 	getUniqueDistributors,
 	getUniqueNationalities,
 } from "@/utils/filter-utils";
-import { Download, Users } from "lucide-react";
+import { Download, Users, Filter, X } from "lucide-react";
 import { useState } from "react";
 import {
 	Pagination,
@@ -204,44 +204,67 @@ export default function SubscribersList() {
 	};
 
 	return (
-		<div className="space-y-6">
-			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-				<div>
-					<h1 className="text-2xl font-bold text-gray-900">Subscribers</h1>
-					<p className="text-sm text-gray-500">
+		<div className="space-y-8 animate-fade-in">
+			{/* Header */}
+			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
+				<div className="space-y-2">
+					<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+						Subscribers
+					</h1>
+					<p className="text-gray-600 font-medium">
 						{isSearching ? "Search results" : "Manage and track your subscriber base"}
 					</p>
 				</div>
 
-				<div className="flex gap-2">
+				<div className="flex gap-3">
 					<Button
 						variant="outline"
-						className="flex items-center gap-2"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
 						onClick={() => setIsFilterExpanded(!isFilterExpanded)}
 					>
 						{activeFilterCount > 0 && (
-							<Badge className="text-white mr-1">{activeFilterCount}</Badge>
+							<Badge className="bg-gradient-to-r from-primary to-primary/90 text-white text-xs px-2 py-0.5 rounded-full animate-pulse">
+								{activeFilterCount}
+							</Badge>
 						)}
-						<span>{isFilterExpanded ? "Hide Filters" : "Show Filters"}</span>
+						{isFilterExpanded ? (
+							<X className="h-4 w-4 text-gray-600" />
+						) : (
+							<Filter className="h-4 w-4 text-gray-600" />
+						)}
+						<span className="font-medium">
+							{isFilterExpanded ? "Hide Filters" : "Show Filters"}
+						</span>
 					</Button>
 
 					<Button
 						variant="outline"
-						className="flex items-center gap-2"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-secondary/30 hover:bg-secondary/5 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
 						onClick={handleExport}
 						disabled={downloadFiltered.isPending}
 					>
-						<Download className="h-4 w-4" />
-						<span>Export</span>
+						<Download
+							className={`h-4 w-4 text-gray-600 ${
+								downloadFiltered.isPending ? "animate-bounce" : ""
+							}`}
+						/>
+						<span className="font-medium">
+							{downloadFiltered.isPending ? "Exporting..." : "Export"}
+						</span>
 					</Button>
 				</div>
 			</div>
 
-			<div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+			{/* Statistics Cards */}
+			<div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
 				{isLoadingSubscribers
 					? Array(4)
 							.fill(0)
-							.map((_, index) => <Skeleton key={index} className="h-24 w-full" />)
+							.map((_, index) => (
+								<Card key={index} className="overflow-hidden animate-pulse">
+									<Skeleton className="h-32 w-full rounded-2xl" />
+								</Card>
+							))
 					: [
 							{
 								label: "Registered Today",
@@ -250,7 +273,10 @@ export default function SubscribersList() {
 									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
 									? allSubscribers.data.totalDaily || 0
 									: 0,
-								icon: <Users className="h-4 w-4 text-blue-500" />,
+								icon: <Users className="h-5 w-5 text-primary" />,
+								gradient: "from-primary/10 to-secondary/10",
+								iconBg: "from-primary/20 to-secondary/20",
+								textColor: "text-primary",
 							},
 							{
 								label: "Registered This Week",
@@ -259,7 +285,10 @@ export default function SubscribersList() {
 									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
 									? allSubscribers.data.totalWeekly || 0
 									: 0,
-								icon: <Users className="h-4 w-4 text-green-500" />,
+								icon: <Users className="h-5 w-5 text-secondary" />,
+								gradient: "from-secondary/10 to-secondary/5",
+								iconBg: "from-secondary/20 to-secondary/10",
+								textColor: "text-secondary",
 							},
 							{
 								label: "Registered This Month",
@@ -268,7 +297,10 @@ export default function SubscribersList() {
 									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
 									? allSubscribers.data.totalMonthly || 0
 									: 0,
-								icon: <Users className="h-4 w-4 text-purple-500" />,
+								icon: <Users className="h-5 w-5 text-primary/80" />,
+								gradient: "from-primary/5 to-primary/10",
+								iconBg: "from-primary/15 to-primary/25",
+								textColor: "text-primary/80",
 							},
 							{
 								label: isSearching ? "Search Results" : "Total",
@@ -279,36 +311,55 @@ export default function SubscribersList() {
 									: allSubscribers?.data && !Array.isArray(allSubscribers.data)
 									? allSubscribers.data.totalSubscribers || 0
 									: 0,
-								icon: <Users className="h-4 w-4 text-gray-500" />,
+								icon: <Users className="h-5 w-5 text-gray-600" />,
+								gradient: "from-gray-50 to-slate-50",
+								iconBg: "from-gray-100 to-slate-100",
+								textColor: "text-gray-700",
 							},
 					  ].map((stat, index) => (
-							<Card key={index} className="overflow-hidden border-gray-200">
-								<CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0 bg-gray-50 border-b">
-									<CardTitle className="text-sm font-medium text-gray-500">
+							<Card
+								key={index}
+								className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group"
+							>
+								<CardHeader
+									className={`pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r ${stat.gradient} border-b border-gray-100/50`}
+								>
+									<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 										{stat.label}
 									</CardTitle>
-									{stat.icon}
+									<div
+										className={`p-2 rounded-lg bg-gradient-to-br ${stat.iconBg} group-hover:scale-110 transition-transform duration-300`}
+									>
+										{stat.icon}
+									</div>
 								</CardHeader>
-								<CardContent className="pt-4">
-									<div className="text-2xl font-bold">{stat.value}</div>
+								<CardContent className="pt-4 pb-4">
+									<div
+										className={`text-3xl font-bold ${stat.textColor} group-hover:scale-105 transition-transform duration-300`}
+									>
+										{stat.value.toLocaleString()}
+									</div>
 								</CardContent>
 							</Card>
 					  ))}
 			</div>
 
-			<div className="bg-white rounded-lg">
+			<div className="bg-white rounded-2xl shadow-sm border border-gray-100/50 overflow-hidden hover:shadow-lg transition-all duration-500">
 				{isFilterExpanded && (
-					<div className="flex flex-col md:flex-row items-start justify-between mb-4 gap-4">
-						<FilterControls
-							state={filters}
-							onChange={handleStateChange}
-							agentNames={agentNames}
-							distributorNames={distributorNames}
-							nationalities={nationalities}
-							onReset={resetFilters}
-						/>
+					<div className="my-2 bg-gradient-to-r from-gray-50/50 to-white border-b border-gray-100/50 animate-slide-down">
+						<div className="flex flex-col md:flex-row items-start justify-between gap-4">
+							<FilterControls
+								state={filters}
+								onChange={handleStateChange}
+								agentNames={agentNames}
+								distributorNames={distributorNames}
+								nationalities={nationalities}
+								onReset={resetFilters}
+							/>
+						</div>
 					</div>
 				)}
+
 				<DataTable
 					data={
 						isSearching
@@ -322,50 +373,89 @@ export default function SubscribersList() {
 					columns={subscriberColumns}
 					isLoading={isLoadingSubscribers}
 				/>
+
 				{!isSearching && (
-					<div className="flex items-center justify-between mt-6">
-						<Pagination>
-							<PaginationContent>
-								<PaginationItem>
-									<PaginationPrevious
-										onClick={previousPage}
-										className={
-											pageNumber === 1
-												? "pointer-events-none opacity-50"
-												: "cursor-pointer"
-										}
-									/>
-								</PaginationItem>
-								{generatePaginationItems().map((item, index) => (
-									<PaginationItem key={index}>
-										{item === "ellipsis" ? (
-											<PaginationEllipsis />
-										) : (
-											<PaginationLink
-												onClick={() => goToPage(item as number)}
-												isActive={pageNumber === item}
-												className="cursor-pointer"
-											>
-												{item}
-											</PaginationLink>
-										)}
+					<div className="pb-6 pt-2 border-t border-gray-100/50 bg-gradient-to-r from-gray-50/30 to-white">
+						<div className="flex items-center justify-center">
+							<Pagination>
+								<PaginationContent className="gap-1">
+									<PaginationItem>
+										<PaginationPrevious
+											onClick={previousPage}
+											className={`rounded-xl transition-all duration-300 hover:scale-105 ${
+												pageNumber === 1
+													? "pointer-events-none opacity-50"
+													: "cursor-pointer hover:bg-primary/5 hover:border-primary/20"
+											}`}
+										/>
 									</PaginationItem>
-								))}
-								<PaginationItem>
-									<PaginationNext
-										onClick={nextPage}
-										className={
-											pageNumber === totalPages
-												? "pointer-events-none opacity-50"
-												: "cursor-pointer"
-										}
-									/>
-								</PaginationItem>
-							</PaginationContent>
-						</Pagination>
+									{generatePaginationItems().map((item, index) => (
+										<PaginationItem key={index}>
+											{item === "ellipsis" ? (
+												<PaginationEllipsis className="text-gray-400" />
+											) : (
+												<PaginationLink
+													onClick={() => goToPage(item as number)}
+													isActive={pageNumber === item}
+													className={`cursor-pointer rounded-xl transition-all duration-300 hover:scale-105 ${
+														pageNumber === item
+															? "bg-gradient-to-r from-primary to-primary/90 text-white shadow-md hover:shadow-lg"
+															: "hover:bg-primary/5 hover:border-primary/20"
+													}`}
+												>
+													{item}
+												</PaginationLink>
+											)}
+										</PaginationItem>
+									))}
+									<PaginationItem>
+										<PaginationNext
+											onClick={nextPage}
+											className={`rounded-xl transition-all duration-300 hover:scale-105 ${
+												pageNumber === totalPages
+													? "pointer-events-none opacity-50"
+													: "cursor-pointer hover:bg-primary/5 hover:border-primary/20"
+											}`}
+										/>
+									</PaginationItem>
+								</PaginationContent>
+							</Pagination>
+						</div>
 					</div>
 				)}
 			</div>
+
+			<style>{`
+				@keyframes fade-in {
+					from {
+						opacity: 0;
+						transform: translateY(20px);
+					}
+					to {
+						opacity: 1;
+						transform: translateY(0);
+					}
+				}
+
+				@keyframes slide-down {
+					from {
+						opacity: 0;
+						transform: translateY(-10px);
+					}
+					to {
+						opacity: 1;
+						transform: translateY(0);
+					}
+				}
+
+				.animate-fade-in {
+					animation: fade-in 0.6s ease-out;
+				}
+
+				.animate-slide-down {
+					animation: slide-down 0.4s ease-out;
+				}
+			`}</style>
 		</div>
 	);
 }

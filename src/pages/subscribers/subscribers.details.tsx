@@ -86,13 +86,26 @@ const downloadFile = async (path: string, setDownloading: (value: boolean) => vo
 
 const InfoItem = ({ label, value, icon: Icon, className = "" }: InfoItemProps) => (
 	<div
-		className={`flex items-start gap-3 p-4 rounded-lg bg-gray-50/50 hover:bg-gray-50 transition-colors duration-200 ${className}`}
+		className={`group flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-gray-50/80 to-white hover:from-white hover:to-gray-50/50 border border-gray-100/50 hover:border-primary/20 hover:shadow-sm transition-all duration-300 ${className}`}
+		style={{
+			transform: "translateZ(0)",
+			backfaceVisibility: "hidden",
+		}}
 	>
-		{Icon && <Icon className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />}
+		{Icon && (
+			<div className="flex-shrink-0 p-2 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10 group-hover:from-primary/20 group-hover:to-secondary/20 transition-all duration-300">
+				<Icon
+					className="w-4 h-4 text-primary group-hover:text-primary/80 transition-colors duration-300"
+					aria-hidden="true"
+				/>
+			</div>
+		)}
 		<div className="min-w-0 flex-1">
-			<dt className="text-sm font-medium text-gray-600 mb-1">{label}</dt>
-			<dd className="text-sm text-gray-900 font-medium break-words">
-				{value || <span className="text-gray-400 italic">Not provided</span>}
+			<dt className="text-sm font-medium text-gray-600 mb-1 group-hover:text-gray-700 transition-colors duration-300">
+				{label}
+			</dt>
+			<dd className="text-sm text-gray-900 font-semibold break-words group-hover:text-gray-950 transition-colors duration-300">
+				{value || <span className="text-gray-400 italic font-normal">Not provided</span>}
 			</dd>
 		</div>
 	</div>
@@ -104,38 +117,43 @@ const StatusBadge = ({ status }: StatusBadgeProps) => {
 		text: string;
 		border: string;
 		icon: React.ComponentType<{ className?: string }>;
+		glow: string;
 	};
 
 	const getStatusConfig = (status: string | undefined): StatusConfig => {
 		switch (status?.toLowerCase()) {
 			case "active":
 				return {
-					bg: "bg-emerald-50",
+					bg: "bg-gradient-to-r from-emerald-50 to-green-50",
 					text: "text-emerald-700",
-					border: "border-emerald-200",
+					border: "border-emerald-200/60",
 					icon: CircleCheck,
+					glow: "shadow-emerald-100",
 				};
 			case "pending":
 				return {
-					bg: "bg-amber-50",
+					bg: "bg-gradient-to-r from-amber-50 to-yellow-50",
 					text: "text-amber-700",
-					border: "border-amber-200",
+					border: "border-amber-200/60",
 					icon: Clock,
+					glow: "shadow-amber-100",
 				};
 			case "inactive":
 			case "deactivated":
 				return {
-					bg: "bg-red-50",
+					bg: "bg-gradient-to-r from-red-50 to-rose-50",
 					text: "text-red-700",
-					border: "border-red-200",
+					border: "border-red-200/60",
 					icon: CircleX,
+					glow: "shadow-red-100",
 				};
 			default:
 				return {
-					bg: "bg-gray-50",
+					bg: "bg-gradient-to-r from-gray-50 to-slate-50",
 					text: "text-gray-700",
-					border: "border-gray-200",
+					border: "border-gray-200/60",
 					icon: AlertCircle,
+					glow: "shadow-gray-100",
 				};
 		}
 	};
@@ -145,9 +163,9 @@ const StatusBadge = ({ status }: StatusBadgeProps) => {
 
 	return (
 		<span
-			className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border ${config.bg} ${config.text} ${config.border}`}
+			className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border ${config.bg} ${config.text} ${config.border} ${config.glow} shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 transform`}
 		>
-			<StatusIcon className="w-3.5 h-3.5" aria-hidden="true" />
+			<StatusIcon className="w-4 h-4 animate-pulse" aria-hidden="true" />
 			{status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"}
 		</span>
 	);
@@ -161,19 +179,22 @@ const ActionButton = ({
 	...props
 }: ActionButtonProps) => {
 	const baseClasses =
-		"inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+		"inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transform active:scale-95 shadow-sm hover:shadow-md";
 
 	const variants: Record<string, string> = {
-		primary: "bg-primary hover:bg-primary/90 text-white focus:ring-primary/50",
-		success: "bg-emerald-600 hover:bg-emerald-700 text-white focus:ring-emerald-500",
-		danger: "bg-red-600 hover:bg-red-700 text-white focus:ring-red-500",
-		secondary: "bg-secondary hover:bg-secondary/90 text-white focus:ring-secondary/50",
+		primary:
+			"bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white focus:ring-primary/50 shadow-primary/20",
+		success:
+			"bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white focus:ring-emerald-500/50 shadow-emerald-200/50",
+		danger: "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white focus:ring-red-500/50 shadow-red-200/50",
+		secondary:
+			"bg-gradient-to-r from-secondary to-secondary/90 hover:from-secondary/90 hover:to-secondary/80 text-white focus:ring-secondary/50 shadow-secondary/20",
 	};
 
 	const sizes: Record<string, string> = {
-		sm: "px-3 py-2 text-sm h-9",
-		md: "px-4 py-2.5 text-sm h-10",
-		lg: "px-6 py-3 text-base h-11",
+		sm: "px-4 py-2.5 text-sm h-10",
+		md: "px-5 py-3 text-sm h-11",
+		lg: "px-6 py-3.5 text-base h-12",
 	};
 
 	const variantClass = variants[variant] || variants.primary;
@@ -192,16 +213,20 @@ const ActionButton = ({
 
 const Section = ({ title, icon: Icon, children, className = "" }: SectionProps) => (
 	<section
-		className={`bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden ${className}`}
+		className={`bg-white rounded-2xl shadow-sm border border-gray-100/50 overflow-hidden hover:shadow-lg transition-all duration-500 hover:border-gray-200/60 ${className}`}
 		role="region"
 		aria-labelledby={`section-${title.replace(/\s+/g, "-").toLowerCase()}`}
 	>
-		<header className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-gray-50/50">
+		<header className="px-6 py-5 border-b border-gray-100/50 bg-gradient-to-r from-gray-50/50 via-white to-gray-50/50">
 			<h2
 				id={`section-${title.replace(/\s+/g, "-").toLowerCase()}`}
-				className="text-lg font-semibold text-gray-900 flex items-center gap-2"
+				className="text-lg font-bold text-gray-900 flex items-center gap-3"
 			>
-				{Icon && <Icon className="w-5 h-5 text-primary" aria-hidden="true" />}
+				{Icon && (
+					<div className="p-2 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10">
+						<Icon className="w-5 h-5 text-primary" aria-hidden="true" />
+					</div>
+				)}
 				{title}
 			</h2>
 		</header>
@@ -225,23 +250,32 @@ const DocumentPreview = ({ file, onView, onDownload, downloading }: DocumentPrev
 	const label = getFileTypeLabel(file.fileType);
 
 	return (
-		<div className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-all duration-200 group">
-			<div className="aspect-video bg-gray-50 flex items-center justify-center relative overflow-hidden">
+		<div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 group hover:border-primary/20 hover:scale-105 transform">
+			<div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
 				{isImage ? (
 					<Image
 						src={file.fileUrl}
 						alt={label}
-						className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+						className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
 					/>
 				) : (
-					<div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-gray-500 transition-colors">
-						<FileText className="w-12 h-12 mb-2" aria-hidden="true" />
-						<span className="text-xs font-medium">PDF Document</span>
+					<div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-primary transition-all duration-300">
+						<div className="p-4 rounded-full bg-white shadow-sm group-hover:shadow-md group-hover:bg-primary/5 transition-all duration-300">
+							<FileText
+								className="w-12 h-12 group-hover:scale-110 transition-transform duration-300"
+								aria-hidden="true"
+							/>
+						</div>
+						<span className="text-xs font-semibold mt-2 group-hover:text-primary">
+							PDF Document
+						</span>
 					</div>
 				)}
 			</div>
-			<div className="p-4">
-				<h3 className="font-medium text-gray-900 mb-3 text-sm">{label}</h3>
+			<div className="p-5">
+				<h3 className="font-bold text-gray-900 mb-4 text-sm group-hover:text-primary transition-colors duration-300">
+					{label}
+				</h3>
 				<div className="flex gap-2">
 					<Tooltip>
 						<TooltipTrigger asChild>
@@ -261,11 +295,15 @@ const DocumentPreview = ({ file, onView, onDownload, downloading }: DocumentPrev
 							<TooltipTrigger asChild>
 								<ActionButton
 									size="sm"
+									variant="secondary"
 									onClick={() => onDownload(file.fileUrl)}
 									disabled={downloading}
 									aria-label={`Download ${label}`}
 								>
-									<Download className="w-4 h-4" aria-hidden="true" />
+									<Download
+										className={`w-4 h-4 ${downloading ? "animate-bounce" : ""}`}
+										aria-hidden="true"
+									/>
 									{downloading ? "..." : "Download"}
 								</ActionButton>
 							</TooltipTrigger>
@@ -295,41 +333,39 @@ export default function SubscriberDetails() {
 
 	if (isLoadingSubscribers) {
 		return (
-			<div className="max-w-7xl mx-auto p-6 space-y-6">
+			<div className="space-y-6 animate-pulse">
 				<div className="flex justify-between items-center">
-					<Skeleton className="h-8 w-64" />
+					<Skeleton className="h-8 w-64 rounded-xl" />
 					<div className="flex gap-3">
-						<Skeleton className="h-9 w-32" />
-						<Skeleton className="h-9 w-24" />
-						<Skeleton className="h-9 w-28" />
+						<Skeleton className="h-10 w-32 rounded-xl" />
+						<Skeleton className="h-10 w-24 rounded-xl" />
+						<Skeleton className="h-10 w-28 rounded-xl" />
 					</div>
 				</div>
 				<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 					<div className="lg:col-span-2">
-						<Skeleton className="h-96 w-full rounded-xl" />
+						<Skeleton className="h-96 w-full rounded-2xl" />
 					</div>
 					<div>
-						<Skeleton className="h-64 w-full rounded-xl" />
+						<Skeleton className="h-64 w-full rounded-2xl" />
 					</div>
 				</div>
-				<Skeleton className="h-48 w-full rounded-xl" />
+				<Skeleton className="h-48 w-full rounded-2xl" />
 			</div>
 		);
 	}
 
 	if (!isLoadingSubscribers && !subscriber) {
 		return (
-			<div className="max-w-7xl mx-auto p-6">
-				<div className="flex items-center justify-center h-96">
-					<div className="text-center">
-						<AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-						<h2 className="text-xl font-semibold text-gray-900 mb-2">
-							Subscriber Not Found
-						</h2>
-						<p className="text-gray-600">
-							The subscriber you're looking for doesn't exist or has been removed.
-						</p>
+			<div className="flex items-center justify-center h-96">
+				<div className="text-center animate-fade-in">
+					<div className="p-6 rounded-full bg-red-50 w-fit mx-auto mb-6">
+						<AlertCircle className="w-16 h-16 text-red-500" />
 					</div>
+					<h2 className="text-2xl font-bold text-gray-900 mb-3">Subscriber Not Found</h2>
+					<p className="text-gray-600 max-w-md">
+						The subscriber you're looking for doesn't exist or has been removed.
+					</p>
 				</div>
 			</div>
 		);
@@ -349,17 +385,17 @@ export default function SubscriberDetails() {
 	};
 
 	return (
-		<div className="space-y-8">
+		<div className="space-y-8 animate-fade-in">
 			{/* Header */}
-			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-				<div>
-					<h1 className="text-3xl font-bold text-gray-900 mb-2">
+			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
+				<div className="space-y-4">
+					<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
 						{subscriber?.givenName} {subscriber?.surname}
 					</h1>
-					<div className="flex items-center gap-3">
+					<div className="flex items-center gap-4 flex-wrap">
 						<StatusBadge status={subscriber?.status} />
-						<span className="text-sm text-gray-500 flex items-center gap-1">
-							<Phone className="w-3.5 h-3.5" aria-hidden="true" />
+						<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
+							<Phone className="w-4 h-4 text-primary" aria-hidden="true" />
 							{subscriber?.subscriberMsisdn}
 						</span>
 					</div>
@@ -371,7 +407,10 @@ export default function SubscriberDetails() {
 						disabled={isRegisteringOnPaxSente}
 						aria-label="Register subscriber on Pax Sente"
 					>
-						<Wallet className="w-4 h-4" aria-hidden="true" />
+						<Wallet
+							className={`w-4 h-4 ${isRegisteringOnPaxSente ? "animate-spin" : ""}`}
+							aria-hidden="true"
+						/>
 						{isRegisteringOnPaxSente ? "Registering..." : "Register Pax Sente"}
 					</ActionButton>
 					<ActionButton
@@ -540,18 +579,18 @@ export default function SubscriberDetails() {
 
 			{/* File Viewer Modal */}
 			<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
-				<DialogContent className="max-w-5xl h-[85vh] p-0">
-					<DialogHeader className="px-6 py-4 border-b">
-						<DialogTitle className="flex items-center justify-between text-lg">
-							<span>Document Preview</span>
+				<DialogContent className="max-w-5xl h-[85vh] p-0 rounded-2xl border-0 shadow-2xl">
+					<DialogHeader className="px-6 py-5 border-b border-gray-100/50 bg-gradient-to-r from-gray-50/50 to-white">
+						<DialogTitle className="flex items-center justify-between text-xl font-bold">
+							<span className="text-gray-900">Document Preview</span>
 							<Button
 								variant="ghost"
 								size="sm"
 								onClick={() => setSelectedFile(null)}
-								className="h-8 w-8 p-0"
+								className="h-9 w-9 p-0 rounded-full hover:bg-gray-100 transition-colors duration-200"
 								aria-label="Close preview"
 							>
-								<X className="h-4 w-4" />
+								<X className="h-5 w-5" />
 							</Button>
 						</DialogTitle>
 					</DialogHeader>
@@ -564,13 +603,30 @@ export default function SubscriberDetails() {
 									<Image
 										src={selectedFile}
 										alt="Document preview"
-										className="max-h-full max-w-full object-contain rounded-lg shadow-lg"
+										className="max-h-full max-w-full object-contain rounded-2xl shadow-xl"
 									/>
 								</div>
 							))}
 					</div>
 				</DialogContent>
 			</Dialog>
+
+			<style>{`
+				@keyframes fade-in {
+					from {
+						opacity: 0;
+						transform: translateY(20px);
+					}
+					to {
+						opacity: 1;
+						transform: translateY(0);
+					}
+				}
+
+				.animate-fade-in {
+					animation: fade-in 0.6s ease-out;
+				}
+			`}</style>
 		</div>
 	);
 }
