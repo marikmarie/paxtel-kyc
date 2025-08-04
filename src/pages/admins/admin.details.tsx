@@ -10,117 +10,61 @@ import {
 	User,
 	UserCheck,
 	Calendar,
-	Clock,
-	AlertCircle,
+	Settings,
+	Activity,
+	CheckCircle,
+	XCircle,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
 
-interface InfoItemProps {
+// InfoItem component definition
+const InfoItem = ({
+	label,
+	value,
+	icon: Icon,
+}: {
 	label: string;
-	value: string | undefined | null;
-	icon?: React.ComponentType<{ className?: string }>;
-	className?: string;
-}
-
-interface StatusBadgeProps {
-	status: string | undefined;
-}
-
-interface SectionProps {
-	title: string;
-	icon?: React.ComponentType<{ className?: string }>;
-	children: React.ReactNode;
-	className?: string;
-}
-
-const InfoItem = ({ label, value, icon: Icon, className = "" }: InfoItemProps) => (
-	<div
-		className={`group flex items-start gap-3 p-4 rounded-xl bg-gradient-to-br from-gray-50/80 to-white hover:from-white hover:to-gray-50/50 border border-gray-100/50 hover:border-primary/20 hover:shadow-sm transition-all duration-300 ${className}`}
-		style={{
-			transform: "translateZ(0)",
-			backfaceVisibility: "hidden",
-		}}
-	>
-		{Icon && (
-			<div className="flex-shrink-0 p-2 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10 group-hover:from-primary/20 group-hover:to-secondary/20 transition-all duration-300">
-				<Icon
-					className="w-4 h-4 text-primary group-hover:text-primary/80 transition-colors duration-300"
-					aria-hidden="true"
-				/>
-			</div>
-		)}
-		<div className="min-w-0 flex-1">
-			<dt className="text-sm font-medium text-gray-600 mb-1 group-hover:text-gray-700 transition-colors duration-300">
-				{label}
-			</dt>
-			<dd className="text-sm text-gray-900 font-semibold break-words group-hover:text-gray-950 transition-colors duration-300">
-				{value || <span className="text-gray-400 italic font-normal">Not provided</span>}
-			</dd>
+	value: string | number | null | undefined;
+	icon?: any;
+}) => (
+	<div className="flex items-center space-x-3 p-4 bg-white/50 backdrop-blur-sm rounded-xl border border-gray-200/60">
+		{Icon && <Icon className="h-5 w-5 text-primary/60" />}
+		<div className="flex-1 min-w-0">
+			<p className="text-sm font-medium text-gray-600 mb-1">{label}</p>
+			<p className="text-base font-semibold text-gray-900 truncate">{value || "N/A"}</p>
 		</div>
 	</div>
-);
-
-const StatusBadge = ({ status }: StatusBadgeProps) => {
-	const isActive = status === "ACTIVE";
-
-	return (
-		<span
-			className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-300 hover:scale-105 transform ${
-				isActive
-					? "bg-gradient-to-r from-emerald-50 to-green-50 text-emerald-700 border-emerald-200/60 shadow-emerald-100"
-					: "bg-gradient-to-r from-red-50 to-rose-50 text-red-700 border-red-200/60 shadow-red-100"
-			} shadow-sm hover:shadow-md`}
-		>
-			<Shield className="w-4 h-4 animate-pulse" aria-hidden="true" />
-			{status || "Unknown"}
-		</span>
-	);
-};
-
-const Section = ({ title, icon: Icon, children, className = "" }: SectionProps) => (
-	<section
-		className={`bg-white rounded-2xl shadow-sm border border-gray-100/50 overflow-hidden hover:shadow-lg transition-all duration-500 hover:border-gray-200/60 ${className}`}
-		role="region"
-		aria-labelledby={`section-${title.replace(/\s+/g, "-").toLowerCase()}`}
-	>
-		<header className="px-6 py-5 border-b border-gray-100/50 bg-gradient-to-r from-gray-50/50 via-white to-gray-50/50">
-			<h2
-				id={`section-${title.replace(/\s+/g, "-").toLowerCase()}`}
-				className="text-lg font-bold text-gray-900 flex items-center gap-3"
-			>
-				{Icon && (
-					<div className="p-2 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10">
-						<Icon className="w-5 h-5 text-primary" aria-hidden="true" />
-					</div>
-				)}
-				{title}
-			</h2>
-		</header>
-		<div className="p-6">{children}</div>
-	</section>
 );
 
 export default function AdminDetails() {
 	const { id } = useParams();
 	const { admin, isLoadingAdmin } = useAdmins(Number(id));
 
+	function getStatusColor(status: string) {
+		switch (status?.toLowerCase()) {
+			case "active":
+				return "bg-green-100 text-green-800";
+			case "pending":
+				return "bg-yellow-100 text-yellow-800";
+			case "inactive":
+			case "deactivated":
+				return "bg-red-100 text-red-800";
+			default:
+				return "bg-gray-100 text-gray-800";
+		}
+	}
+
 	if (isLoadingAdmin) {
 		return (
-			<div className="space-y-6 animate-pulse">
-				<div className="flex justify-between items-center">
-					<Skeleton className="h-8 w-64 rounded-xl" />
-					<Skeleton className="h-10 w-32 rounded-xl" />
-				</div>
-				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-					{Array(4)
-						.fill(0)
-						.map((_, index) => (
-							<Skeleton key={index} className="h-24 w-full rounded-xl" />
-						))}
+			<div className="space-y-8 animate-fade-in">
+				<div className="flex items-center gap-4">
+					<Skeleton className="h-8 w-8 rounded-full" />
+					<Skeleton className="h-8 w-32" />
 				</div>
 				<div className="grid gap-6 md:grid-cols-2">
-					<Skeleton className="h-64 w-full rounded-2xl" />
-					<Skeleton className="h-64 w-full rounded-2xl" />
+					<Skeleton className="h-32" />
+					<Skeleton className="h-32" />
 				</div>
 			</div>
 		);
@@ -128,110 +72,246 @@ export default function AdminDetails() {
 
 	if (!admin) {
 		return (
-			<div className="flex items-center justify-center h-96">
-				<div className="text-center animate-fade-in">
-					<div className="p-6 rounded-full bg-red-50 w-fit mx-auto mb-6">
-						<AlertCircle className="w-16 h-16 text-red-500" />
-					</div>
-					<h2 className="text-2xl font-bold text-gray-900 mb-3">Admin Not Found</h2>
-					<p className="text-gray-600 max-w-md">
-						The admin you're looking for doesn't exist or has been removed.
-					</p>
-					<Button asChild className="mt-6 bg-primary hover:bg-primary/90">
-						<Link to="/admins">
-							<ArrowLeft className="h-4 w-4 mr-2" />
-							Back to Admins
-						</Link>
-					</Button>
-				</div>
-			</div>
-		);
-	}
-
-	return (
-		<div className="space-y-8 animate-fade-in">
-			{/* Header */}
-			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
-				<div className="space-y-4">
-					<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
-						{admin.firstName} {admin.lastName}
-					</h1>
-					<div className="flex items-center gap-4 flex-wrap">
-						<StatusBadge status={admin.status} />
-						<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
-							<Shield className="w-4 h-4 text-primary" aria-hidden="true" />
-							Admin ID: {admin.id}
-						</span>
-					</div>
-				</div>
-				<Button
-					asChild
-					variant="outline"
-					className="border-primary/20 text-primary hover:bg-primary/5"
-				>
+			<div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
+				<h2 className="text-2xl font-bold">Admin not found</h2>
+				<p className="text-gray-500">The admin you're looking for doesn't exist.</p>
+				<Button asChild className="rounded-xl">
 					<Link to="/admins">
 						<ArrowLeft className="h-4 w-4 mr-2" />
 						Back to Admins
 					</Link>
 				</Button>
+			</div>
+		);
+	}
+
+	// Statistics cards configuration
+	const statCards = [
+		{
+			title: "Account Status",
+			value: admin.status || "Unknown",
+			description: "Current status",
+			gradient: "from-blue-500/10 to-blue-600/10",
+			iconBg: "from-blue-100 to-blue-200",
+			textColor: "text-blue-600",
+			icon: Shield,
+		},
+		{
+			title: "Admin ID",
+			value: admin.id || "N/A",
+			description: "Unique identifier",
+			gradient: "from-purple-500/10 to-purple-600/10",
+			iconBg: "from-purple-100 to-purple-200",
+			textColor: "text-purple-600",
+			icon: UserCheck,
+		},
+		{
+			title: "Created",
+			value: admin.createdAt ? new Date(admin.createdAt).toLocaleDateString() : "N/A",
+			description: "Account creation date",
+			gradient: "from-emerald-500/10 to-emerald-600/10",
+			iconBg: "from-emerald-100 to-emerald-200",
+			textColor: "text-emerald-600",
+			icon: Calendar,
+		},
+		{
+			title: "Last Activity",
+			value: "Active",
+			description: "Recent activity",
+			gradient: "from-orange-500/10 to-orange-600/10",
+			iconBg: "from-orange-100 to-orange-200",
+			textColor: "text-orange-600",
+			icon: Activity,
+		},
+	];
+
+	return (
+		<div className="space-y-8 animate-fade-in">
+			{/* Header Section */}
+			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
+				<div className="flex items-center gap-4">
+					<Button variant="ghost" size="icon" asChild className="rounded-xl">
+						<Link to="/admins">
+							<ArrowLeft className="h-4 w-4" />
+						</Link>
+					</Button>
+					<div className="space-y-2">
+						<div className="flex items-center gap-3">
+							<div className="p-2 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10">
+								<Shield className="h-6 w-6 text-primary" />
+							</div>
+							<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+								{admin.firstName} {admin.lastName}
+							</h1>
+							<Badge className={`${getStatusColor(admin.status)} rounded-full`}>
+								{admin.status}
+							</Badge>
+						</div>
+						<div className="flex items-center gap-4 flex-wrap">
+							<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
+								<Mail className="w-4 h-4 text-primary" />
+								{admin.emailAddress}
+							</span>
+							<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
+								<Phone className="w-4 h-4 text-primary" />
+								{admin.msisdn}
+							</span>
+							<span className="text-sm font-medium text-gray-600 flex items-center gap-2 px-3 py-1.5 bg-white rounded-full border border-gray-200/60 shadow-sm">
+								<Calendar className="w-4 h-4 text-primary" />
+								Joined{" "}
+								{admin.createdAt
+									? new Date(admin.createdAt).toLocaleDateString()
+									: "N/A"}
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div className="flex flex-wrap gap-3">
+					<Button
+						variant="outline"
+						className="rounded-xl border-gray-200/60 hover:border-green-300 hover:bg-green-50 transition-all duration-300"
+					>
+						<CheckCircle className="h-4 w-4 mr-2" />
+						Activate
+					</Button>
+					<Button
+						variant="outline"
+						className="rounded-xl border-gray-200/60 hover:border-red-300 hover:bg-red-50 transition-all duration-300"
+					>
+						<XCircle className="h-4 w-4 mr-2" />
+						Deactivate
+					</Button>
+				</div>
 			</header>
 
-			{/* Stats Cards */}
-			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-				<Card className="bg-white border border-gray-100/50 hover:border-primary/20 hover:shadow-lg transition-all duration-300">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium text-gray-600">Status</CardTitle>
-						<Shield className="h-4 w-4 text-primary" />
-					</CardHeader>
-					<CardContent>
-						<StatusBadge status={admin.status} />
-					</CardContent>
-				</Card>
+			{/* Statistics Cards */}
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+				{statCards.map((card, index) => (
+					<Card
+						key={index}
+						className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group"
+					>
+						<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-100/50">
+							<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
+								{card.title}
+							</CardTitle>
+							<div
+								className={`p-2 rounded-lg bg-gradient-to-br ${card.iconBg} group-hover:scale-110 transition-transform duration-300`}
+							>
+								<card.icon className={`h-5 w-5 ${card.textColor}`} />
+							</div>
+						</CardHeader>
+						<CardContent className="pt-4 pb-4">
+							<div className="space-y-1">
+								<p
+									className={`text-2xl font-bold ${card.textColor} group-hover:scale-105 transition-transform duration-300`}
+								>
+									{card.value}
+								</p>
+								<p className="text-xs text-gray-500">{card.description}</p>
+							</div>
+						</CardContent>
+					</Card>
+				))}
 			</div>
 
 			{/* Admin Information */}
 			<div className="grid gap-6 md:grid-cols-2">
-				<Section title="Personal Information" icon={User}>
-					<div className="space-y-4">
-						<InfoItem
-							label="Full Name"
-							value={`${admin.firstName} ${admin.lastName}`}
-							icon={User}
-						/>
-						<InfoItem label="Email Address" value={admin.emailAddress} icon={Mail} />
-						<InfoItem label="Phone Number" value={admin.msisdn} icon={Phone} />
-					</div>
-				</Section>
+				{/* Personal Information */}
+				<Card className="overflow-hidden border-gray-200/60 rounded-2xl shadow-sm">
+					<CardHeader className="pb-4 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-100/50">
+						<CardTitle className="text-lg font-semibold text-gray-700 flex items-center">
+							<User className="w-5 h-5 mr-2 text-primary" />
+							Personal Information
+						</CardTitle>
+					</CardHeader>
+					<CardContent className="p-6">
+						<div className="grid grid-cols-1 gap-4">
+							<InfoItem
+								label="Full Name"
+								value={`${admin.firstName} ${admin.lastName}`}
+								icon={User}
+							/>
+							<InfoItem
+								label="Email Address"
+								value={admin.emailAddress}
+								icon={Mail}
+							/>
+							<InfoItem label="Phone Number" value={admin.msisdn} icon={Phone} />
+						</div>
+					</CardContent>
+				</Card>
 
-				<Section title="Account Information" icon={UserCheck}>
-					<div className="space-y-4">
-						<InfoItem label="Admin ID" value={admin.id?.toString()} icon={Shield} />
-						<InfoItem
-							label="Created At"
-							value={new Date(admin.createdAt).toLocaleDateString()}
-							icon={Calendar}
-						/>
-						<InfoItem label="Account Status" value={admin.status} icon={Clock} />
-					</div>
-				</Section>
+				{/* Account Information */}
+				<Card className="overflow-hidden border-gray-200/60 rounded-2xl shadow-sm">
+					<CardHeader className="pb-4 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-100/50">
+						<CardTitle className="text-lg font-semibold text-gray-700 flex items-center">
+							<Settings className="w-5 h-5 mr-2 text-primary" />
+							Account Information
+						</CardTitle>
+					</CardHeader>
+					<CardContent className="p-6">
+						<div className="grid grid-cols-1 gap-4">
+							<InfoItem label="Admin ID" value={admin.id?.toString()} icon={Shield} />
+							<InfoItem
+								label="Account Status"
+								value={admin.status}
+								icon={UserCheck}
+							/>
+							<InfoItem
+								label="Created At"
+								value={
+									admin.createdAt
+										? new Date(admin.createdAt).toLocaleDateString()
+										: "N/A"
+								}
+								icon={Calendar}
+							/>
+						</div>
+					</CardContent>
+				</Card>
 			</div>
-
-			<style>{`
-				@keyframes fade-in {
-					from {
-						opacity: 0;
-						transform: translateY(20px);
-					}
-					to {
-						opacity: 1;
-						transform: translateY(0);
-					}
-				}
-
-				.animate-fade-in {
-					animation: fade-in 0.6s ease-out;
-				}
-			`}</style>
 		</div>
 	);
+}
+
+// CSS animations
+const styles = `
+@keyframes fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes slide-down {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-in {
+	animation: fade-in 0.5s ease-out;
+}
+
+.animate-slide-down {
+	animation: slide-down 0.3s ease-out;
+}
+`;
+
+// Inject styles
+if (typeof document !== "undefined") {
+	const styleSheet = document.createElement("style");
+	styleSheet.textContent = styles;
+	document.head.appendChild(styleSheet);
 }
