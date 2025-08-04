@@ -1,3 +1,5 @@
+import { MsisdnSearchFilter } from "@/components/MsisdnSearchFilter";
+import { SimSearchFilter } from "@/components/SimSearchFilter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
@@ -15,10 +17,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMsisdnReport, useSimInformation } from "@/hooks/useSims";
 import { msisdnReportColumns } from "@/pages/companies/company-msisdn.columns";
 import { simColumns } from "@/pages/sims/sims.columns";
-import { SimSearchFilter } from "@/components/SimSearchFilter";
-import { MsisdnSearchFilter } from "@/components/MsisdnSearchFilter";
-import { SimFilterState, MsisdnFilterState } from "@/types/filter";
-import { CheckCircle, Smartphone, Filter } from "lucide-react";
+import { MsisdnFilterState, SimFilterState } from "@/types/filter";
+import { CheckCircle, Filter, Smartphone } from "lucide-react";
 import { useState } from "react";
 
 export default function SimsList() {
@@ -147,7 +147,6 @@ export default function SimsList() {
 	const simStats = getSimStats();
 	const msisdnStats = getMsisdnStats();
 
-	// Generate pagination items
 	const generatePaginationItems = () => {
 		const items = [];
 		const maxVisiblePages = 5;
