@@ -491,7 +491,7 @@ export default function AddNewAgent() {
 						<Button
 							type="submit"
 							disabled={createAgent.isPending}
-							className="min-w-[120px] rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+							className="min-w-[120px] rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300  shadow-sm hover:shadow-md"
 						>
 							{createAgent.isPending ? (
 								<>

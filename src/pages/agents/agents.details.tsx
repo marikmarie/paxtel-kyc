@@ -270,7 +270,7 @@ const StatusBadge = ({ status }: StatusBadgeProps) => {
 
 	return (
 		<span
-			className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border ${config.bg} ${config.text} ${config.border} ${config.glow} shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 transform`}
+			className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border ${config.bg} ${config.text} ${config.border} ${config.glow} shadow-sm hover:shadow-md transition-all duration-300  transform`}
 		>
 			<StatusIcon className="w-4 h-4 animate-pulse" aria-hidden="true" />
 			{status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"}
@@ -286,7 +286,7 @@ const ActionButton = ({
 	...props
 }: ActionButtonProps) => {
 	const baseClasses =
-		"inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transform active:scale-95 shadow-sm hover:shadow-md";
+		"inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed  transform active:scale-95 shadow-sm hover:shadow-md";
 
 	const variants: Record<string, string> = {
 		primary:
@@ -434,7 +434,7 @@ export default function AgentDetailsPage() {
 		const isPdf = file.fileUrl.endsWith(".pdf");
 
 		return (
-			<div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 group hover:border-primary/20 hover:scale-105 transform">
+			<div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 group hover:border-primary/20  transform">
 				<div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
 					{isPdf ? (
 						<div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-primary transition-all duration-300">
@@ -565,7 +565,7 @@ export default function AgentDetailsPage() {
 						))
 				) : (
 					<>
-						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 							<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-primary/10 to-secondary/10 border-b border-gray-100/50">
 								<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 									Registered Today
@@ -575,14 +575,14 @@ export default function AgentDetailsPage() {
 								</div>
 							</CardHeader>
 							<CardContent className="pt-4 pb-4">
-								<div className="text-3xl font-bold text-primary group-hover:scale-105 transition-transform duration-300">
+								<div className="text-3xl font-bold text-primary group- transition-transform duration-300">
 									{agentPerformance?.data?.registeredToday || 0}
 								</div>
 								<p className="text-xs mt-1 text-gray-500">New Subscribers</p>
 							</CardContent>
 						</Card>
 
-						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 							<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-secondary/10 to-secondary/5 border-b border-gray-100/50">
 								<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 									Registered This Week
@@ -592,14 +592,14 @@ export default function AgentDetailsPage() {
 								</div>
 							</CardHeader>
 							<CardContent className="pt-4 pb-4">
-								<div className="text-3xl font-bold text-secondary group-hover:scale-105 transition-transform duration-300">
+								<div className="text-3xl font-bold text-secondary group- transition-transform duration-300">
 									{agentPerformance?.data?.registeredThisWeek || 0}
 								</div>
 								<p className="text-xs mt-1 text-gray-500">New Subscribers</p>
 							</CardContent>
 						</Card>
 
-						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 							<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-primary/5 to-primary/10 border-b border-gray-100/50">
 								<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 									Registered This Month
@@ -609,14 +609,14 @@ export default function AgentDetailsPage() {
 								</div>
 							</CardHeader>
 							<CardContent className="pt-4 pb-4">
-								<div className="text-3xl font-bold text-primary/80 group-hover:scale-105 transition-transform duration-300">
+								<div className="text-3xl font-bold text-primary/80 group- transition-transform duration-300">
 									{agentPerformance?.data?.registeredThisMonth || 0}
 								</div>
 								<p className="text-xs mt-1 text-gray-500">New Subscribers</p>
 							</CardContent>
 						</Card>
 
-						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+						<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 							<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-gray-50 to-slate-50 border-b border-gray-100/50">
 								<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 									Total
@@ -626,7 +626,7 @@ export default function AgentDetailsPage() {
 								</div>
 							</CardHeader>
 							<CardContent className="pt-4 pb-4">
-								<div className="text-3xl font-bold text-gray-700 group-hover:scale-105 transition-transform duration-300">
+								<div className="text-3xl font-bold text-gray-700 group- transition-transform duration-300">
 									{agentPerformance?.data?.totalSold || 0}
 								</div>
 								<p className="text-xs mt-1 text-gray-500">Total Subscribers</p>

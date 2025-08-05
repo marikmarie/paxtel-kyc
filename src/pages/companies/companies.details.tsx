@@ -210,7 +210,7 @@ export default function CompanyDetails() {
 
 			{/* Stats Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-primary/10 to-secondary/10 border-b border-gray-100/50">
 						<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 							Total Numbers
@@ -220,14 +220,14 @@ export default function CompanyDetails() {
 						</div>
 					</CardHeader>
 					<CardContent className="pt-4 pb-4">
-						<div className="text-3xl font-bold text-primary group-hover:scale-105 transition-transform duration-300">
+						<div className="text-3xl font-bold text-primary group- transition-transform duration-300">
 							{company.Msisdns.totalNumbers.toLocaleString()}
 						</div>
 						<p className="text-xs mt-1 text-gray-500">All assigned numbers</p>
 					</CardContent>
 				</Card>
 
-				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-secondary/10 to-secondary/5 border-b border-gray-100/50">
 						<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 							Active Numbers
@@ -237,7 +237,7 @@ export default function CompanyDetails() {
 						</div>
 					</CardHeader>
 					<CardContent className="pt-4 pb-4">
-						<div className="text-3xl font-bold text-secondary group-hover:scale-105 transition-transform duration-300">
+						<div className="text-3xl font-bold text-secondary group- transition-transform duration-300">
 							{company.Msisdns.activeNumbers.toLocaleString()}
 						</div>
 						<div className="flex items-center gap-2 mt-1">
@@ -256,7 +256,7 @@ export default function CompanyDetails() {
 					</CardContent>
 				</Card>
 
-				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group">
+				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group">
 					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-primary/5 to-primary/10 border-b border-gray-100/50">
 						<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
 							Inactive Numbers
@@ -266,7 +266,7 @@ export default function CompanyDetails() {
 						</div>
 					</CardHeader>
 					<CardContent className="pt-4 pb-4">
-						<div className="text-3xl font-bold text-primary/80 group-hover:scale-105 transition-transform duration-300">
+						<div className="text-3xl font-bold text-primary/80 group- transition-transform duration-300">
 							{company.Msisdns.inActiveNumbers.toLocaleString()}
 						</div>
 						<p className="text-sm text-red-600 mt-1">
@@ -303,32 +303,19 @@ export default function CompanyDetails() {
 			</div>
 
 			{/* Main Content Tabs */}
-			<div className="bg-white rounded-lg border shadow-sm">
-				<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-					<div className="border-b px-6">
-						<TabsList className="grid w-full grid-cols-3 bg-transparent h-12">
-							<TabsTrigger
-								value="overview"
-								className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:border-b-2 data-[state=active]:border-blue-700"
-							>
-								Company Overview
-							</TabsTrigger>
-							<TabsTrigger
-								value="numbers"
-								className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:border-b-2 data-[state=active]:border-blue-700"
-							>
-								Company Numbers ({company.Msisdns.totalNumbers})
-							</TabsTrigger>
-							<TabsTrigger
-								value="documents"
-								className="data-[state=active]:bg-blue-50 data-[state=active]:text-blue-700 data-[state=active]:border-b-2 data-[state=active]:border-blue-700"
-							>
-								Documents ({company.files?.length || 0})
-							</TabsTrigger>
-						</TabsList>
-					</div>
+			<div className="bg-white rounded-lg">
+				<Tabs value={activeTab} onValueChange={setActiveTab}>
+					<TabsList>
+						<TabsTrigger value="overview">Company Overview</TabsTrigger>
+						<TabsTrigger value="numbers">
+							Company Numbers ({company.Msisdns.totalNumbers})
+						</TabsTrigger>
+						<TabsTrigger value="documents">
+							Documents ({company.files?.length || 0})
+						</TabsTrigger>
+					</TabsList>
 
-					<TabsContent value="overview" className="p-6 space-y-6">
+					<TabsContent value="overview" className="space-y-6">
 						<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
 							{/* Company Information */}
 							<Card className="lg:col-span-1">
@@ -517,7 +504,7 @@ export default function CompanyDetails() {
 					</TabsContent>
 
 					<TabsContent value="numbers" className="p-0">
-						<div className="p-6 border-b bg-gray-50/50">
+						<div className="border-b">
 							<div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
 								<div>
 									<h3 className="text-lg font-semibold text-gray-900">
@@ -534,14 +521,12 @@ export default function CompanyDetails() {
 							</div>
 						</div>
 
-						<div className="p-6">
+						<div>
 							{companyMsisdns && companyMsisdns.length > 0 ? (
-								<div className="border rounded-lg overflow-hidden">
-									<DataTable
-										columns={companyMsisdnColumns}
-										data={companyMsisdns || []}
-									/>
-								</div>
+								<DataTable
+									columns={companyMsisdnColumns}
+									data={companyMsisdns || []}
+								/>
 							) : (
 								<Card className="py-16">
 									<div className="text-center">
@@ -559,7 +544,7 @@ export default function CompanyDetails() {
 						</div>
 					</TabsContent>
 
-					<TabsContent value="documents" className="p-6">
+					<TabsContent value="documents">
 						{company.files && company.files.length > 0 ? (
 							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 								{company.files.map((file, index) => {

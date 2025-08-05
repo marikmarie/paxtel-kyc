@@ -163,7 +163,7 @@ const StatusBadge = ({ status }: StatusBadgeProps) => {
 
 	return (
 		<span
-			className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border ${config.bg} ${config.text} ${config.border} ${config.glow} shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105 transform`}
+			className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border ${config.bg} ${config.text} ${config.border} ${config.glow} shadow-sm hover:shadow-md transition-all duration-300  transform`}
 		>
 			<StatusIcon className="w-4 h-4 animate-pulse" aria-hidden="true" />
 			{status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown"}
@@ -179,7 +179,7 @@ const ActionButton = ({
 	...props
 }: ActionButtonProps) => {
 	const baseClasses =
-		"inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 transform active:scale-95 shadow-sm hover:shadow-md";
+		"inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed  transform active:scale-95 shadow-sm hover:shadow-md";
 
 	const variants: Record<string, string> = {
 		primary:
@@ -250,7 +250,7 @@ const DocumentPreview = ({ file, onView, onDownload, downloading }: DocumentPrev
 	const label = getFileTypeLabel(file.fileType);
 
 	return (
-		<div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 group hover:border-primary/20 hover:scale-105 transform">
+		<div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-500 group hover:border-primary/20  transform">
 			<div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center relative overflow-hidden">
 				{isImage ? (
 					<Image

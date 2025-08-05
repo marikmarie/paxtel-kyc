@@ -516,7 +516,7 @@ export function FilterControls({
 				<Button
 					variant="outline"
 					onClick={onReset}
-					className="border-slate-300 text-slate-700 hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all duration-200 transform hover:scale-105 active:scale-95"
+					className="border-slate-300 text-slate-700 hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all duration-200 transform  active:scale-95"
 				>
 					<X className="h-4 w-4 mr-2" />
 					Clear All Filters

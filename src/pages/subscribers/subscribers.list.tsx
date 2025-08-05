@@ -219,7 +219,7 @@ export default function SubscribersList() {
 				<div className="flex gap-3">
 					<Button
 						variant="outline"
-						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300  shadow-sm hover:shadow-md"
 						onClick={() => setIsFilterExpanded(!isFilterExpanded)}
 					>
 						{activeFilterCount > 0 && (
@@ -239,7 +239,7 @@ export default function SubscribersList() {
 
 					<Button
 						variant="outline"
-						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-secondary/30 hover:bg-secondary/5 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-secondary/30 hover:bg-secondary/5 transition-all duration-300  shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
 						onClick={handleExport}
 						disabled={downloadFiltered.isPending}
 					>
@@ -319,7 +319,7 @@ export default function SubscribersList() {
 					  ].map((stat, index) => (
 							<Card
 								key={index}
-								className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group"
+								className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group"
 							>
 								<CardHeader
 									className={`pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r ${stat.gradient} border-b border-gray-100/50`}
@@ -335,7 +335,7 @@ export default function SubscribersList() {
 								</CardHeader>
 								<CardContent className="pt-4 pb-4">
 									<div
-										className={`text-3xl font-bold ${stat.textColor} group-hover:scale-105 transition-transform duration-300`}
+										className={`text-3xl font-bold ${stat.textColor} group- transition-transform duration-300`}
 									>
 										{stat.value.toLocaleString()}
 									</div>
@@ -382,7 +382,7 @@ export default function SubscribersList() {
 									<PaginationItem>
 										<PaginationPrevious
 											onClick={previousPage}
-											className={`rounded-xl transition-all duration-300 hover:scale-105 ${
+											className={`rounded-xl transition-all duration-300  ${
 												pageNumber === 1
 													? "pointer-events-none opacity-50"
 													: "cursor-pointer hover:bg-primary/5 hover:border-primary/20"
@@ -397,7 +397,7 @@ export default function SubscribersList() {
 												<PaginationLink
 													onClick={() => goToPage(item as number)}
 													isActive={pageNumber === item}
-													className={`cursor-pointer rounded-xl transition-all duration-300 hover:scale-105 ${
+													className={`cursor-pointer rounded-xl transition-all duration-300  ${
 														pageNumber === item
 															? "bg-gradient-to-r from-primary to-primary/90 text-white shadow-md hover:shadow-lg"
 															: "hover:bg-primary/5 hover:border-primary/20"
@@ -411,7 +411,7 @@ export default function SubscribersList() {
 									<PaginationItem>
 										<PaginationNext
 											onClick={nextPage}
-											className={`rounded-xl transition-all duration-300 hover:scale-105 ${
+											className={`rounded-xl transition-all duration-300  ${
 												pageNumber === totalPages
 													? "pointer-events-none opacity-50"
 													: "cursor-pointer hover:bg-primary/5 hover:border-primary/20"

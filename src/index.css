@@ -70,3 +70,41 @@
 		--chart-5: 340 75% 55%;
 	}
 }
+
+@layer components {
+	/* Responsive table styles */
+	.table-responsive {
+		@apply overflow-x-auto;
+		scrollbar-width: thin;
+		scrollbar-color: rgb(156 163 175) transparent;
+	}
+
+	.table-responsive::-webkit-scrollbar {
+		@apply h-2;
+	}
+
+	.table-responsive::-webkit-scrollbar-track {
+		@apply bg-gray-100 rounded-full;
+	}
+
+	.table-responsive::-webkit-scrollbar-thumb {
+		@apply bg-gray-300 rounded-full hover:bg-gray-400 transition-colors;
+	}
+
+	/* Mobile table optimizations */
+	@media (max-width: 768px) {
+		.table-mobile-optimized {
+			@apply text-xs;
+		}
+
+		.table-mobile-optimized th,
+		.table-mobile-optimized td {
+			@apply px-2 py-2;
+		}
+	}
+
+	/* Smooth scrolling for table containers */
+	.table-smooth-scroll {
+		scroll-behavior: smooth;
+	}
+}

@@ -65,7 +65,7 @@ export default function DistributorsList() {
 				<div className="flex gap-3">
 					<Button
 						variant="outline"
-						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300  shadow-sm hover:shadow-md"
 						onClick={() => setIsFilterExpanded(!isFilterExpanded)}
 					>
 						{activeFilterCount > 0 && (
@@ -85,7 +85,7 @@ export default function DistributorsList() {
 
 					<Button
 						asChild
-						className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300  shadow-sm hover:shadow-md"
 					>
 						<Link to="/distributors/new">
 							<PlusCircle className="h-4 w-4" />
@@ -167,38 +167,36 @@ export default function DistributorsList() {
 				)}
 
 				{/* Data Table */}
-				<div className="p-6">
-					{filteredDistributors && filteredDistributors.length > 0 ? (
-						<DataTable
-							data={filteredDistributors}
-							columns={columns}
-							isLoading={isLoadingDistributors}
-						/>
-					) : (
-						<div className="text-center py-16">
-							<Users className="h-16 w-16 mx-auto text-gray-300 mb-4" />
-							<h3 className="text-xl font-semibold text-gray-900 mb-2">
-								{searchQuery ? "No matching distributors" : "No distributors found"}
-							</h3>
-							<p className="text-gray-600 max-w-md mx-auto mb-6">
-								{searchQuery
-									? "Try adjusting your search criteria or clear the filters"
-									: "Start by adding a new distributor to your network"}
-							</p>
-							{!searchQuery && (
-								<Button
-									asChild
-									className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
-								>
-									<Link to="/distributors/new">
-										<PlusCircle className="h-4 w-4 mr-2" />
-										Add New Distributor
-									</Link>
-								</Button>
-							)}
-						</div>
-					)}
-				</div>
+				{filteredDistributors && filteredDistributors.length > 0 ? (
+					<DataTable
+						data={filteredDistributors}
+						columns={columns}
+						isLoading={isLoadingDistributors}
+					/>
+				) : (
+					<div className="text-center py-16">
+						<Users className="h-16 w-16 mx-auto text-gray-300 mb-4" />
+						<h3 className="text-xl font-semibold text-gray-900 mb-2">
+							{searchQuery ? "No matching distributors" : "No distributors found"}
+						</h3>
+						<p className="text-gray-600 max-w-md mx-auto mb-6">
+							{searchQuery
+								? "Try adjusting your search criteria or clear the filters"
+								: "Start by adding a new distributor to your network"}
+						</p>
+						{!searchQuery && (
+							<Button
+								asChild
+								className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300  shadow-sm hover:shadow-md"
+							>
+								<Link to="/distributors/new">
+									<PlusCircle className="h-4 w-4 mr-2" />
+									Add New Distributor
+								</Link>
+							</Button>
+						)}
+					</div>
+				)}
 			</div>
 		</div>
 	);

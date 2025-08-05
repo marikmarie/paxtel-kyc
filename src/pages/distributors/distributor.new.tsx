@@ -459,7 +459,7 @@ export default function AddNewDistributor() {
 					<Button
 						type="submit"
 						disabled={isCreatingDistributor}
-						className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md"
+						className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white transition-all duration-300  shadow-sm hover:shadow-md"
 					>
 						{isCreatingDistributor ? "Creating..." : "Create Distributor"}
 					</Button>

@@ -190,7 +190,7 @@ export default function AdminDetails() {
 				{statCards.map((card, index) => (
 					<Card
 						key={index}
-						className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500 hover:scale-105 group"
+						className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-500  group"
 					>
 						<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-100/50">
 							<CardTitle className="text-sm font-semibold text-gray-600 group-hover:text-gray-700 transition-colors duration-300">
@@ -205,7 +205,7 @@ export default function AdminDetails() {
 						<CardContent className="pt-4 pb-4">
 							<div className="space-y-1">
 								<p
-									className={`text-2xl font-bold ${card.textColor} group-hover:scale-105 transition-transform duration-300`}
+									className={`text-2xl font-bold ${card.textColor} group- transition-transform duration-300`}
 								>
 									{card.value}
 								</p>
