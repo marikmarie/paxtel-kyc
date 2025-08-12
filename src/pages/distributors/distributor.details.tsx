@@ -1,4 +1,5 @@
 import { PDFViewer } from "@/components/pdf-viewer";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,6 @@ import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useDistributors } from "@/hooks/useDistributors";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { agentsColumns } from "@/pages/agents/agents.columns";
@@ -37,7 +37,6 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
-// InfoItem component definition
 const InfoItem = ({
 	label,
 	value,
@@ -111,10 +110,10 @@ export default function DistributorDetails() {
 	const distributor = distributorDetails?.data;
 
 	const handleToggleStatus = (action: "activate" | "deactivate") => {
-		if (!distributor?.id) return;
+		if (!distributor?.distributorId) return;
 
 		toggleDistributorStatus(
-			{ id: distributor.id, action },
+			{ id: distributor.distributorId, action },
 			{
 				onSuccess: () => {
 					toast.success(
@@ -231,7 +230,6 @@ export default function DistributorDetails() {
 		return typeMap[fileType] || fileType;
 	};
 
-	// Handler columns for DataTable
 	const handlersColumns: ColumnDef<any>[] = [
 		{
 			accessorKey: "fullName",
@@ -311,7 +309,6 @@ export default function DistributorDetails() {
 
 	return (
 		<div className="space-y-8 animate-fade-in">
-			{/* Header Section */}
 			<header className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
 				<div className="flex items-center gap-4">
 					<Button variant="ghost" size="icon" asChild className="rounded-xl">
@@ -363,9 +360,7 @@ export default function DistributorDetails() {
 				</div>
 			</header>
 
-			{/* Performance Stats Cards */}
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-				{/* Agents Summary */}
 				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg">
 					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-blue-500/10 to-blue-600/10 border-b border-gray-100/50">
 						<CardTitle className="text-sm font-semibold text-gray-600">
@@ -414,7 +409,6 @@ export default function DistributorDetails() {
 					</CardContent>
 				</Card>
 
-				{/* Subscribers Summary */}
 				<Card className="overflow-hidden border-gray-200/60 hover:border-gray-300/60 rounded-2xl shadow-sm hover:shadow-lg">
 					<CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0 bg-gradient-to-r from-green-500/10 to-green-600/10 border-b border-gray-100/50">
 						<CardTitle className="text-sm font-semibold text-gray-600">
@@ -461,7 +455,6 @@ export default function DistributorDetails() {
 				</Card>
 			</div>
 
-			{/* Main Content Tabs */}
 			<div className="bg-white rounded-lg shadow-sm">
 				<Tabs value={activeTab} onValueChange={setActiveTab}>
 					<TabsList>
@@ -476,7 +469,6 @@ export default function DistributorDetails() {
 
 					<TabsContent value="overview" className="space-y-6">
 						<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-							{/* Personal Information */}
 							<Card className="lg:col-span-1">
 								<CardHeader>
 									<CardTitle className="text-lg font-semibold flex items-center">
@@ -505,7 +497,6 @@ export default function DistributorDetails() {
 								</CardContent>
 							</Card>
 
-							{/* Business Information */}
 							<Card className="lg:col-span-1">
 								<CardHeader>
 									<CardTitle className="text-lg font-semibold flex items-center">
@@ -543,7 +534,6 @@ export default function DistributorDetails() {
 								</CardContent>
 							</Card>
 
-							{/* Location Information */}
 							<Card className="lg:col-span-2">
 								<CardHeader>
 									<CardTitle className="text-lg font-semibold flex items-center">
@@ -651,7 +641,6 @@ export default function DistributorDetails() {
 					</TabsContent>
 				</Tabs>
 
-				{/* File Viewer Modal */}
 				<Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
 					<DialogContent className="max-w-4xl h-[80vh]">
 						<DialogHeader>

@@ -12,6 +12,11 @@ interface FilterOptions {
 	sex: "F" | "M" | null;
 	idType: "National Id" | "Refugee Id" | "Passport" | null;
 	registrationType: string;
+	searchId?: number;
+	searchSurname?: string;
+	searchGivenName?: string;
+	searchIdNumber?: string;
+	searchMsisdn?: string;
 }
 
 const DOWNLOAD_CONFIG = {
@@ -62,6 +67,25 @@ export function useDownloadReport() {
 			if (value) {
 				if (key === "UserId") {
 					params.append("UserId", value);
+				} else if (
+					key === "searchId" ||
+					key === "searchSurname" ||
+					key === "searchGivenName" ||
+					key === "searchIdNumber" ||
+					key === "searchMsisdn"
+				) {
+					// Handle search parameters
+					const paramKey =
+						key === "searchId"
+							? "SearchId"
+							: key === "searchSurname"
+							? "SearchSurname"
+							: key === "searchGivenName"
+							? "SearchGivenName"
+							: key === "searchIdNumber"
+							? "SearchIdNumber"
+							: "SearchMsisdn";
+					params.append(paramKey, value.toString());
 				} else {
 					const paramKey = key === "registrationType" ? "RegistrationType" : key;
 					params.append(paramKey, value);

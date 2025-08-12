@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -12,14 +12,14 @@ import {
 } from "@/components/ui/select";
 import { FilterState, IdType, Sex } from "@/types/filter";
 import { ID_TYPE_OPTIONS, REGISTRATION_TYPES, SEX_OPTIONS } from "@/utils/filter-utils";
-import { X, Search, Loader2, Filter, Calendar, User, Building } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Building, Calendar, Filter, Loader2, Search, User, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface FilterControlsProps {
 	state: FilterState;
 	onChange: (key: keyof FilterState, value: any) => void;
 	agentNames: Array<{ value: string; label: string; id: string }>;
-	distributorNames: Array<{ value: string; label: string; id: string }>;
+	distributorNames: Array<{ value: string; label: string; distributorId: string }>;
 	nationalities: string[];
 	onReset: () => void;
 }
@@ -77,7 +77,7 @@ export function FilterControls({
 	const handleDistributorChange = (value: string) => {
 		const selectedDistributor = distributorNames.find((d) => d.value === value);
 		onChange("distributorName", value);
-		onChange("distributorId", selectedDistributor?.id || "");
+		onChange("distributorId", selectedDistributor?.distributorId || "");
 	};
 
 	const activeFilterCount =
@@ -416,7 +416,7 @@ export function FilterControls({
 								<SelectContent>
 									{distributorNames.map((distributor) => (
 										<SelectItem
-											key={distributor.id}
+											key={distributor.distributorId}
 											value={distributor.value}
 											className="hover:bg-primary/10"
 										>
