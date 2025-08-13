@@ -9,24 +9,24 @@ import axios from "axios";
 import { format } from "date-fns";
 import {
 	Activity,
+	AlertCircle,
 	Calendar,
 	CircleCheck,
 	CircleX,
+	Clock,
 	CreditCard,
 	Download,
 	Eye,
 	FileText,
 	Flag,
+	MapPin,
 	Phone,
+	Shield,
+	Smartphone,
 	User,
 	UserCheck,
 	Wallet,
 	X,
-	MapPin,
-	Clock,
-	Shield,
-	Smartphone,
-	AlertCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
@@ -468,6 +468,11 @@ export default function SubscriberDetails() {
 								label="ID Number"
 								value={subscriber?.idNumber}
 								icon={Shield}
+							/>
+							<InfoItem
+								label="Alternative Number"
+								value={subscriber?.alternativeNumber}
+								icon={Phone}
 							/>
 						</div>
 					</Section>

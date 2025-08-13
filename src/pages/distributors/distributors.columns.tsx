@@ -1,14 +1,27 @@
-import { ColumnDef } from "@tanstack/react-table";
-import { Distributor } from "@/hooks/useDistributors";
-import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Distributor } from "@/hooks/useDistributors";
+import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { Building2, Mail, Phone, Calendar, Hash } from "lucide-react";
+import { Building2, Calendar, Hash, Mail, Phone } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const columns: ColumnDef<Distributor>[] = [
 	{
-		accessorKey: "firstName",
+		accessorKey: "businessName",
 		header: "Distributor",
+		cell: ({ row }) => {
+			const businessName = row.getValue("businessName") as string;
+			return (
+				<div className="flex items-center space-x-2 text-sm">
+					<Building2 className="h-4 w-4 text-gray-400" />
+					<span>{businessName || "N/A"}</span>
+				</div>
+			);
+		},
+	},
+	{
+		accessorKey: "firstName",
+		header: "Contact Name for the Business",
 		cell: ({ row }) => {
 			const firstName = row.original.firstName || "";
 			const lastName = row.original.lastName || "";
@@ -49,19 +62,6 @@ export const columns: ColumnDef<Distributor>[] = [
 				<span>{row.original.emailAddress || "N/A"}</span>
 			</div>
 		),
-	},
-	{
-		accessorKey: "businessName",
-		header: "Business Name",
-		cell: ({ row }) => {
-			const businessName = row.getValue("businessName") as string;
-			return (
-				<div className="flex items-center space-x-2 text-sm">
-					<Building2 className="h-4 w-4 text-gray-400" />
-					<span>{businessName || "N/A"}</span>
-				</div>
-			);
-		},
 	},
 	{
 		accessorKey: "tinNumber",

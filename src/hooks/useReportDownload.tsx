@@ -64,7 +64,6 @@ export function useDownloadReport() {
 		const filterEntries = Object.entries(filterOptions);
 
 		filterEntries.forEach(([key, value]) => {
-			// Always include UserId if it exists, regardless of other filters
 			if (value) {
 				if (key === "UserId") {
 					params.append("UserId", value);
@@ -75,7 +74,6 @@ export function useDownloadReport() {
 					key === "searchIdNumber" ||
 					key === "searchMsisdn"
 				) {
-					// Handle search parameters
 					const paramKey =
 						key === "searchId"
 							? "SearchId"
@@ -98,7 +96,6 @@ export function useDownloadReport() {
 			}
 		});
 
-		// Ensure UserId is included in the URL even if no other filters are active
 		if (filterOptions.UserId && !params.has("UserId")) {
 			params.append("UserId", filterOptions.UserId);
 		}

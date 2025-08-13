@@ -132,7 +132,6 @@ export default function SubscribersList() {
 			sex: filters.sex,
 			idType: filters.idType,
 			registrationType: filters.status[0] || "",
-			// Add search parameters
 			searchId: filters.searchId,
 			searchSurname: filters.searchSurname || undefined,
 			searchGivenName: filters.searchGivenName || undefined,

@@ -1,17 +1,17 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { PlusCircle, Search, Building2, Filter, X } from "lucide-react";
-import { DataTable } from "@/components/ui/data-table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCompanies } from "@/hooks/useCompanies";
 import { companyColumns } from "@/pages/companies/companies.columns";
+import { Building2, Download, Filter, PlusCircle, Search, X } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function CompanyList() {
-	const { companies, isLoadingCompanies } = useCompanies();
+	const { companies, isLoadingCompanies, exportAllCompanyNumbers } = useCompanies();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [isFilterExpanded, setIsFilterExpanded] = useState(false);
 
@@ -120,6 +120,17 @@ export default function CompanyList() {
 						<span className="font-medium">
 							{isFilterExpanded ? "Hide Filters" : "Show Filters"}
 						</span>
+					</Button>
+
+					<Button
+						variant="outline"
+						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300  shadow-sm hover:shadow-md"
+						onClick={() => {
+							exportAllCompanyNumbers();
+						}}
+					>
+						<Download className="h-4 w-4 text-gray-600" />
+						<span className="font-medium">Download</span>
 					</Button>
 
 					<Button
