@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import useRequest from "./useRequest";
 
@@ -86,6 +87,10 @@ export function useDownloadReport() {
 							? "SearchIdNumber"
 							: "SearchMsisdn";
 					params.append(paramKey, value.toString());
+				} else if (key === "startDate") {
+					params.append("StartDate", format(value, "yyyy-MM-dd"));
+				} else if (key === "endDate") {
+					params.append("EndDate", format(value, "yyyy-MM-dd"));
 				} else {
 					const paramKey = key === "registrationType" ? "RegistrationType" : key;
 					params.append(paramKey, value);
