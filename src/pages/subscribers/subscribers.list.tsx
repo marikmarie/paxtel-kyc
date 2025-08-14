@@ -129,6 +129,7 @@ export default function SubscribersList() {
 			AgentName: filters.agentName || null,
 			UserId: filters.agentId || filters.userId,
 			Nationality: filters.nationality || null,
+			DistributorId: filters.distributorId || null,
 			sex: filters.sex,
 			idType: filters.idType,
 			registrationType: filters.status[0] || "",

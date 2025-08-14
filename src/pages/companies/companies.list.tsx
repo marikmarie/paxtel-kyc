@@ -6,12 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCompanies } from "@/hooks/useCompanies";
 import { companyColumns } from "@/pages/companies/companies.columns";
-import { Building2, Download, Filter, PlusCircle, Search, X } from "lucide-react";
+import { Building2, Download, Filter, Loader2, PlusCircle, Search, X } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function CompanyList() {
-	const { companies, isLoadingCompanies, exportAllCompanyNumbers } = useCompanies();
+	const { companies, isLoadingCompanies, isExportingAllCompanyNumbers, exportAllCompanyNumbers } =
+		useCompanies();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [isFilterExpanded, setIsFilterExpanded] = useState(false);
 
@@ -90,7 +91,6 @@ export default function CompanyList() {
 
 	return (
 		<div className="space-y-8 animate-fade-in">
-			{/* Header Section */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
 				<div className="space-y-2">
 					<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
@@ -122,16 +122,27 @@ export default function CompanyList() {
 						</span>
 					</Button>
 
-					<Button
-						variant="outline"
-						className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300  shadow-sm hover:shadow-md"
-						onClick={() => {
-							exportAllCompanyNumbers();
-						}}
-					>
-						<Download className="h-4 w-4 text-gray-600" />
-						<span className="font-medium">Download</span>
-					</Button>
+					{!isExportingAllCompanyNumbers ? (
+						<Button
+							variant="outline"
+							className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300  shadow-sm hover:shadow-md"
+							onClick={() => {
+								exportAllCompanyNumbers();
+							}}
+						>
+							<Download className="h-4 w-4 text-gray-600" />
+							<span className="font-medium">Download</span>
+						</Button>
+					) : (
+						<Button
+							variant="outline"
+							className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-gray-200/60 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300  shadow-sm hover:shadow-md"
+							disabled={isExportingAllCompanyNumbers}
+						>
+							<Loader2 className="h-4 w-4 text-gray-600 animate-spin" />
+							<span className="font-medium">Downloading...</span>
+						</Button>
+					)}
 
 					<Button
 						asChild
@@ -145,7 +156,6 @@ export default function CompanyList() {
 				</div>
 			</div>
 
-			{/* Statistics Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
 				{isLoadingCompanies
 					? Array(4)

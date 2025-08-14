@@ -1,10 +1,10 @@
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { MsisdnFilterState } from "@/types/filter";
-import { X, Search, Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Loader2, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface MsisdnSearchFilterProps {
 	state: MsisdnFilterState;
@@ -48,7 +48,7 @@ export function MsisdnSearchFilter({ state, onChange, onReset }: MsisdnSearchFil
 	const activeFilterCount = (state.searchId ? 1 : 0) + (state.searchMsisdn ? 1 : 0);
 
 	return (
-		<div className="space-y-4 w-full bg-white border border-gray-200 rounded-lg shadow-sm p-4 flex flex-col gap-4">
+		<div className="space-y-4 w-full bg-white border border-gray-200 rounded-lg shadow-sm p-2 flex flex-col">
 			{activeFilterCount > 0 && (
 				<div className="flex flex-wrap gap-2">
 					{state.searchId && (
@@ -72,54 +72,48 @@ export function MsisdnSearchFilter({ state, onChange, onReset }: MsisdnSearchFil
 				</div>
 			)}
 
-			{/* Search Section */}
-			<div className="border-b border-gray-200 pb-4">
-				<div className="flex items-center gap-2 mb-4">
-					<Search className="h-4 w-4 text-gray-500" />
-					<h3 className="text-sm font-medium text-gray-700">Search MSISDN</h3>
-					{(state.searchId || state.searchMsisdn) && (
-						<Badge variant="secondary" className="ml-2">
-							Search Active
-						</Badge>
-					)}
-					{isTyping && (
-						<Badge variant="outline" className="ml-2 flex items-center gap-1">
-							<Loader2 className="h-3 w-3 animate-spin" />
-							Typing...
-						</Badge>
-					)}
-				</div>
-				<div className="grid gap-4 md:grid-cols-2">
-					<div className="space-y-2">
-						<Label>MSISDN ID</Label>
-						<Input
-							type="number"
-							placeholder="Enter MSISDN ID"
-							value={state.searchId || ""}
-							onChange={(e) =>
-								handleSearchChange(
-									"searchId",
-									e.target.value ? Number(e.target.value) : undefined
-								)
-							}
-						/>
-					</div>
-
-					<div className="space-y-2">
-						<Label>MSISDN</Label>
-						<Input
-							placeholder="Enter MSISDN"
-							value={state.searchMsisdn}
-							onChange={(e) => handleSearchChange("searchMsisdn", e.target.value)}
-						/>
-					</div>
-				</div>
-			</div>
-
-			<div className="flex justify-end">
-				<Button variant="outline" onClick={onReset}>
+			<div className="flex items-center gap-2 justify-between">
+				<Search className="h-4 w-4 text-gray-500" />
+				<h3 className="text-sm font-medium text-gray-700">Search MSISDN</h3>
+				{(state.searchId || state.searchMsisdn) && (
+					<Badge variant="secondary" className="ml-2">
+						Search Active
+					</Badge>
+				)}
+				{isTyping && (
+					<Badge variant="outline" className="ml-2 flex items-center gap-1">
+						<Loader2 className="h-3 w-3 animate-spin" />
+						Typing...
+					</Badge>
+				)}
+				<Button variant="outline" onClick={onReset} className="ml-auto">
 					Clear All Filters
 				</Button>
+			</div>
+			<div className="grid gap-4 md:grid-cols-2">
+				<div className="space-y-2">
+					<Label>MSISDN ID</Label>
+					<Input
+						type="number"
+						placeholder="Enter MSISDN ID"
+						value={state.searchId || ""}
+						onChange={(e) =>
+							handleSearchChange(
+								"searchId",
+								e.target.value ? Number(e.target.value) : undefined
+							)
+						}
+					/>
+				</div>
+
+				<div className="space-y-2">
+					<Label>MSISDN</Label>
+					<Input
+						placeholder="Enter MSISDN"
+						value={state.searchMsisdn}
+						onChange={(e) => handleSearchChange("searchMsisdn", e.target.value)}
+					/>
+				</div>
 			</div>
 		</div>
 	);
