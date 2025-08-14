@@ -1,10 +1,10 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { SalesAgentsData } from "@/hooks/types";
-import { ColumnDef } from "@tanstack/react-table";
-import { Link } from "react-router-dom";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { changeCase } from "@/utils/change-case";
 import { format_date } from "@/utils/date";
+import { ColumnDef } from "@tanstack/react-table";
+import { Link } from "react-router-dom";
 
 export const agentsColumns: ColumnDef<SalesAgentsData>[] = [
 	{
