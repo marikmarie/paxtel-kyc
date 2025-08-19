@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useDistributors } from "@/hooks/useDistributors";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { agentsColumns } from "@/pages/agents/agents.columns";
@@ -171,33 +171,35 @@ export default function DistributorDetails() {
 				<div className="flex items-center justify-between mb-2">
 					<h3 className="font-medium">{formatFileType(fileType)}</h3>
 					<div className="flex gap-2">
-						<Tooltip>
-							<TooltipTrigger>
-								<Button
-									variant="ghost"
-									size="icon"
-									onClick={() => handleFileClick(fileUrl)}
-								>
-									<Eye className="h-4 w-4" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>{isPdf ? "View PDF" : "View Image"}</TooltipContent>
-						</Tooltip>
-						{isPdf && (
+						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger>
 									<Button
 										variant="ghost"
 										size="icon"
-										onClick={() => handleDownload(fileUrl)}
-										disabled={downloading}
+										onClick={() => handleFileClick(fileUrl)}
 									>
-										<Download className="h-4 w-4" />
+										<Eye className="h-4 w-4" />
 									</Button>
 								</TooltipTrigger>
-								<TooltipContent>Download PDF</TooltipContent>
+								<TooltipContent>{isPdf ? "View PDF" : "View Image"}</TooltipContent>
 							</Tooltip>
-						)}
+							{isPdf && (
+								<Tooltip>
+									<TooltipTrigger>
+										<Button
+											variant="ghost"
+											size="icon"
+											onClick={() => handleDownload(fileUrl)}
+											disabled={downloading}
+										>
+											<Download className="h-4 w-4" />
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>Download PDF</TooltipContent>
+								</Tooltip>
+							)}
+						</TooltipProvider>
 					</div>
 				</div>
 				<div className="relative aspect-video">

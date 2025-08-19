@@ -12,9 +12,12 @@ export const columns: ColumnDef<Distributor>[] = [
 		cell: ({ row }) => {
 			const businessName = row.getValue("businessName") as string;
 			return (
-				<div className="flex items-center space-x-2 text-sm">
+				<div className="flex items-center space-x-2 text-sm hover:underline hover:text-primary transition-colors duration-200">
 					<Building2 className="h-4 w-4 text-gray-400" />
-					<span>{businessName || "N/A"}</span>
+
+					<Link to={`/distributors/${row.original.distributorId}`}>
+						<span>{businessName || "N/A"}</span>
+					</Link>
 				</div>
 			);
 		},
@@ -29,16 +32,11 @@ export const columns: ColumnDef<Distributor>[] = [
 			const initials = (firstName[0] || "") + (lastName[0] || "");
 
 			return (
-				<div className="flex items-center space-x-3 hover:text-primary transition-colors duration-200">
+				<div className="flex items-center space-x-2">
 					<Avatar className="h-8 w-8">
 						<AvatarFallback>{initials.toUpperCase() || "NA"}</AvatarFallback>
 					</Avatar>
-					<Link
-						to={`/distributors/${row.original.distributorId}`}
-						className="hover:underline"
-					>
-						<span className="text-sm font-medium">{fullName || "N/A"}</span>
-					</Link>
+					<span className="text-sm font-medium">{fullName || "N/A"}</span>
 				</div>
 			);
 		},
