@@ -40,6 +40,7 @@ export interface SubscriberDetails {
 	oldImsi: string | null;
 	oldIccid: string | null;
 	oldMsisdn: string | null;
+	alternativeNumber: string | null;
 }
 
 export interface SubscriberDataDto {

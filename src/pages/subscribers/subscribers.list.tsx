@@ -3,19 +3,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useAgents } from "@/hooks/useAgents";
-import { useDistributors } from "@/hooks/useDistributors";
-import { useSubscribers } from "@/hooks/useSubscribers";
-import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
-import { FilterState } from "@/types/filter";
-import {
-	getUniqueAgentNames,
-	getUniqueDistributors,
-	getUniqueNationalities,
-} from "@/utils/filter-utils";
-import { Download, Users, Filter, X } from "lucide-react";
-import { useState } from "react";
 import {
 	Pagination,
 	PaginationContent,
@@ -25,7 +12,20 @@ import {
 	PaginationNext,
 	PaginationPrevious,
 } from "@/components/ui/pagination";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAgents } from "@/hooks/useAgents";
+import { useDistributors } from "@/hooks/useDistributors";
 import { useDownloadReport } from "@/hooks/useReportDownload";
+import { useSubscribers } from "@/hooks/useSubscribers";
+import { subscriberColumns } from "@/pages/subscribers/subscribers.columns";
+import { FilterState } from "@/types/filter";
+import {
+	getUniqueAgentNames,
+	getUniqueDistributors,
+	getUniqueNationalities,
+} from "@/utils/filter-utils";
+import { Download, Filter, Users, X } from "lucide-react";
+import { useState } from "react";
 
 const formatDateForApi = (date: Date): string => {
 	return date.toISOString();
@@ -55,7 +55,6 @@ export default function SubscribersList() {
 		sex: null,
 		idType: null,
 		status: [],
-		// Search parameters
 		searchId: undefined,
 		searchSurname: "",
 		searchGivenName: "",
@@ -72,7 +71,7 @@ export default function SubscribersList() {
 	const agentNames = getUniqueAgentNames(agents?.data?.salesAgentsData || []);
 	const distributorNames = getUniqueDistributors(distributors?.data || []);
 
-	const nationalities = getUniqueNationalities([]); // Optionally fetch from backend if needed
+	const nationalities = getUniqueNationalities([]);
 
 	const {
 		allSubscribers,
@@ -84,9 +83,9 @@ export default function SubscribersList() {
 		isSearching,
 	} = useSubscribers(undefined, undefined, {
 		...filters,
+		distributorId: filters.distributorId,
 		pageNumber: 1,
 		pageSize: 10,
-		// Pass search parameters
 		searchId: filters.searchId,
 		searchSurname: filters.searchSurname,
 		searchGivenName: filters.searchGivenName,
@@ -96,7 +95,7 @@ export default function SubscribersList() {
 
 	const handleStateChange = (key: keyof FilterState, value: any) => {
 		setFilters((prev) => ({ ...prev, [key]: value }));
-		setPagination(1, pageSize); // Reset to first page on filter change
+		setPagination(1, pageSize);
 	};
 
 	const resetFilters = () => {
@@ -111,7 +110,6 @@ export default function SubscribersList() {
 			sex: null,
 			idType: null,
 			status: [],
-			// Reset search parameters
 			searchId: undefined,
 			searchSurname: "",
 			searchGivenName: "",
@@ -131,9 +129,15 @@ export default function SubscribersList() {
 			AgentName: filters.agentName || null,
 			UserId: filters.agentId || filters.userId,
 			Nationality: filters.nationality || null,
+			DistributorId: filters.distributorId || null,
 			sex: filters.sex,
 			idType: filters.idType,
 			registrationType: filters.status[0] || "",
+			searchId: filters.searchId,
+			searchSurname: filters.searchSurname || undefined,
+			searchGivenName: filters.searchGivenName || undefined,
+			searchIdNumber: filters.searchIdNumber || undefined,
+			searchMsisdn: filters.searchMsisdn || undefined,
 		};
 
 		downloadFiltered.mutate(exportFilters);
@@ -205,7 +209,6 @@ export default function SubscribersList() {
 
 	return (
 		<div className="space-y-8 animate-fade-in">
-			{/* Header */}
 			<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 p-6 bg-gradient-to-r from-primary/5 via-white to-secondary/5 rounded-2xl border border-primary/10 shadow-sm">
 				<div className="space-y-2">
 					<h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
@@ -255,7 +258,6 @@ export default function SubscribersList() {
 				</div>
 			</div>
 
-			{/* Statistics Cards */}
 			<div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
 				{isLoadingSubscribers
 					? Array(4)
@@ -365,10 +367,10 @@ export default function SubscribersList() {
 						isSearching
 							? Array.isArray(allSubscribers?.data)
 								? allSubscribers.data
-								: [] // Search results are directly in data array
+								: []
 							: allSubscribers?.data && !Array.isArray(allSubscribers.data)
 							? allSubscribers.data.subscriberDataDto || []
-							: [] // Regular results are in subscriberDataDto
+							: []
 					}
 					columns={subscriberColumns}
 					isLoading={isLoadingSubscribers}

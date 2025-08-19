@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAgents } from "@/hooks/useAgents";
 import { useHandlerInformation } from "@/hooks/useHandlers";
 import { BusinessLocation } from "@/types/agent.types";
@@ -15,9 +15,12 @@ import { ColumnDef } from "@tanstack/react-table";
 import axios from "axios";
 import { format } from "date-fns";
 import {
+	AlertCircle,
 	ArrowLeft,
 	Building2,
 	CircleCheckIcon,
+	CircleX,
+	Clock,
 	DotSquareIcon,
 	Download,
 	Eye,
@@ -26,14 +29,11 @@ import {
 	Mail,
 	MapPin,
 	Phone,
+	Shield,
 	TrendingUp,
 	User,
 	Users,
 	X,
-	Clock,
-	Shield,
-	AlertCircle,
-	CircleX,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -461,43 +461,49 @@ export default function AgentDetailsPage() {
 						{getFileTypeLabel(file.fileType)}
 					</h3>
 					<div className="flex gap-2">
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<ActionButton
-									size="sm"
-									onClick={() => handleFileClick(file.fileUrl)}
-									aria-label={`View ${getFileTypeLabel(file.fileType)}`}
-								>
-									<Eye className="w-4 h-4" aria-hidden="true" />
-									View
-								</ActionButton>
-							</TooltipTrigger>
-							<TooltipContent>View {getFileTypeLabel(file.fileType)}</TooltipContent>
-						</Tooltip>
-						{isPdf && (
+						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<ActionButton
 										size="sm"
-										variant="secondary"
-										onClick={() => handleDownload(file.fileUrl)}
-										disabled={downloading}
-										aria-label={`Download ${getFileTypeLabel(file.fileType)}`}
+										onClick={() => handleFileClick(file.fileUrl)}
+										aria-label={`View ${getFileTypeLabel(file.fileType)}`}
 									>
-										<Download
-											className={`w-4 h-4 ${
-												downloading ? "animate-bounce" : ""
-											}`}
-											aria-hidden="true"
-										/>
-										{downloading ? "..." : "Download"}
+										<Eye className="w-4 h-4" aria-hidden="true" />
+										View
 									</ActionButton>
 								</TooltipTrigger>
 								<TooltipContent>
-									Download {getFileTypeLabel(file.fileType)}
+									View {getFileTypeLabel(file.fileType)}
 								</TooltipContent>
 							</Tooltip>
-						)}
+							{isPdf && (
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ActionButton
+											size="sm"
+											variant="secondary"
+											onClick={() => handleDownload(file.fileUrl)}
+											disabled={downloading}
+											aria-label={`Download ${getFileTypeLabel(
+												file.fileType
+											)}`}
+										>
+											<Download
+												className={`w-4 h-4 ${
+													downloading ? "animate-bounce" : ""
+												}`}
+												aria-hidden="true"
+											/>
+											{downloading ? "..." : "Download"}
+										</ActionButton>
+									</TooltipTrigger>
+									<TooltipContent>
+										Download {getFileTypeLabel(file.fileType)}
+									</TooltipContent>
+								</Tooltip>
+							)}
+						</TooltipProvider>
 					</div>
 				</div>
 			</div>

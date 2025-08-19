@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { AxiosError, AxiosResponse } from "axios";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import useRequest from "./useRequest";
 
@@ -12,6 +13,11 @@ interface FilterOptions {
 	sex: "F" | "M" | null;
 	idType: "National Id" | "Refugee Id" | "Passport" | null;
 	registrationType: string;
+	searchId?: number;
+	searchSurname?: string;
+	searchGivenName?: string;
+	searchIdNumber?: string;
+	searchMsisdn?: string;
 }
 
 const DOWNLOAD_CONFIG = {
@@ -58,10 +64,31 @@ export function useDownloadReport() {
 		const filterEntries = Object.entries(filterOptions);
 
 		filterEntries.forEach(([key, value]) => {
-			// Always include UserId if it exists, regardless of other filters
 			if (value) {
 				if (key === "UserId") {
 					params.append("UserId", value);
+				} else if (
+					key === "searchId" ||
+					key === "searchSurname" ||
+					key === "searchGivenName" ||
+					key === "searchIdNumber" ||
+					key === "searchMsisdn"
+				) {
+					const paramKey =
+						key === "searchId"
+							? "SearchId"
+							: key === "searchSurname"
+							? "SearchSurname"
+							: key === "searchGivenName"
+							? "SearchGivenName"
+							: key === "searchIdNumber"
+							? "SearchIdNumber"
+							: "SearchMsisdn";
+					params.append(paramKey, value.toString());
+				} else if (key === "startDate") {
+					params.append("StartDate", format(value, "yyyy-MM-dd"));
+				} else if (key === "endDate") {
+					params.append("EndDate", format(value, "yyyy-MM-dd"));
 				} else {
 					const paramKey = key === "registrationType" ? "RegistrationType" : key;
 					params.append(paramKey, value);
@@ -69,7 +96,6 @@ export function useDownloadReport() {
 			}
 		});
 
-		// Ensure UserId is included in the URL even if no other filters are active
 		if (filterOptions.UserId && !params.has("UserId")) {
 			params.append("UserId", filterOptions.UserId);
 		}

@@ -3,30 +3,30 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSubscribers } from "@/hooks/useSubscribers";
 import axios from "axios";
 import { format } from "date-fns";
 import {
 	Activity,
+	AlertCircle,
 	Calendar,
 	CircleCheck,
 	CircleX,
+	Clock,
 	CreditCard,
 	Download,
 	Eye,
 	FileText,
 	Flag,
+	MapPin,
 	Phone,
+	Shield,
+	Smartphone,
 	User,
 	UserCheck,
 	Wallet,
 	X,
-	MapPin,
-	Clock,
-	Shield,
-	Smartphone,
-	AlertCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
@@ -277,39 +277,43 @@ const DocumentPreview = ({ file, onView, onDownload, downloading }: DocumentPrev
 					{label}
 				</h3>
 				<div className="flex gap-2">
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<ActionButton
-								size="sm"
-								onClick={() => onView(file)}
-								aria-label={`View ${label}`}
-							>
-								<Eye className="w-4 h-4" aria-hidden="true" />
-								View
-							</ActionButton>
-						</TooltipTrigger>
-						<TooltipContent>View {label}</TooltipContent>
-					</Tooltip>
-					{!isImage && (
+					<TooltipProvider>
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<ActionButton
 									size="sm"
-									variant="secondary"
-									onClick={() => onDownload(file.fileUrl)}
-									disabled={downloading}
-									aria-label={`Download ${label}`}
+									onClick={() => onView(file)}
+									aria-label={`View ${label}`}
 								>
-									<Download
-										className={`w-4 h-4 ${downloading ? "animate-bounce" : ""}`}
-										aria-hidden="true"
-									/>
-									{downloading ? "..." : "Download"}
+									<Eye className="w-4 h-4" aria-hidden="true" />
+									View
 								</ActionButton>
 							</TooltipTrigger>
-							<TooltipContent>Download {label}</TooltipContent>
+							<TooltipContent>View {label}</TooltipContent>
 						</Tooltip>
-					)}
+						{!isImage && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<ActionButton
+										size="sm"
+										variant="secondary"
+										onClick={() => onDownload(file.fileUrl)}
+										disabled={downloading}
+										aria-label={`Download ${label}`}
+									>
+										<Download
+											className={`w-4 h-4 ${
+												downloading ? "animate-bounce" : ""
+											}`}
+											aria-hidden="true"
+										/>
+										{downloading ? "..." : "Download"}
+									</ActionButton>
+								</TooltipTrigger>
+								<TooltipContent>Download {label}</TooltipContent>
+							</Tooltip>
+						)}
+					</TooltipProvider>
 				</div>
 			</div>
 		</div>
@@ -468,6 +472,11 @@ export default function SubscriberDetails() {
 								label="ID Number"
 								value={subscriber?.idNumber}
 								icon={Shield}
+							/>
+							<InfoItem
+								label="Alternative Number"
+								value={subscriber?.alternativeNumber}
+								icon={Phone}
 							/>
 						</div>
 					</Section>

@@ -94,7 +94,7 @@ export default function OtpVerification() {
 				<Card className="shadow-none p-4">
 					<div className="text-center">
 						<div className="inline-block">
-							<img src="/logo-light.png" alt="Paxtel Telecom" className="w-22 h-12" />
+							<img src="/logo.png" alt="Paxtel Telecom" className="w-22 h-12" />
 						</div>
 					</div>
 
