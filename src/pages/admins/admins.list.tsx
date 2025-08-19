@@ -108,7 +108,10 @@ export default function AdminsList() {
 					</p>
 				</div>
 
-				<Button asChild className="rounded-xl bg-primary hover:bg-primary/90 shadow-sm">
+				<Button
+					asChild
+					className="rounded-xl bg-primary text-white hover:bg-primary/90 shadow-sm"
+				>
 					<Link to="/admins/new">
 						<PlusCircle className="h-4 w-4 mr-2" />
 						Add Admin
