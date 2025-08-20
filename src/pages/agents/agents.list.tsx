@@ -1,14 +1,8 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { PlusCircle, Search, Users, Filter, X } from "lucide-react";
-import { useAgents } from "@/hooks/useAgents";
-import { DataTable } from "@/components/ui/data-table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { agentsColumns } from "@/pages/agents/agents.columns";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -16,6 +10,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAgents } from "@/hooks/useAgents";
+import { agentsColumns } from "@/pages/agents/agents.columns";
+import { Filter, PlusCircle, Search, Users, X } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function AgentsList() {
 	const { agents, isLoadingAllAgents } = useAgents();
@@ -271,31 +271,11 @@ export default function AgentsList() {
 					</div>
 				)}
 
-				{filteredAgents && filteredAgents.length > 0 ? (
-					<DataTable
-						data={filteredAgents}
-						columns={agentsColumns}
-						isLoading={isLoadingAllAgents}
-					/>
-				) : (
-					<div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-						<Users className="h-12 w-12 mx-auto text-gray-300" />
-						<h3 className="mt-4 text-lg font-medium text-gray-900">No agents found</h3>
-						<p className="mt-2 text-sm text-gray-500">
-							{searchQuery || statusFilter !== "all"
-								? "Try adjusting your search or filter criteria"
-								: "Start by adding a new agent"}
-						</p>
-						{!searchQuery && statusFilter === "all" && (
-							<Button asChild className="mt-4">
-								<Link to="/agents/new">
-									<PlusCircle className="h-4 w-4 mr-2" />
-									Add New Agent
-								</Link>
-							</Button>
-						)}
-					</div>
-				)}
+				<DataTable
+					data={filteredAgents || []}
+					columns={agentsColumns}
+					isLoading={isLoadingAllAgents}
+				/>
 			</div>
 
 			<style>{`
