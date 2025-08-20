@@ -134,7 +134,7 @@ export function AppHeader() {
 										className={cn(
 											"h-9 px-3 text-sm font-medium transition-all duration-200",
 											isItemActive
-												? "bg-primary text-primary-foreground shadow-sm"
+												? "bg-primary text-white shadow-sm"
 												: "hover:bg-accent hover:text-accent-foreground"
 										)}
 									>
