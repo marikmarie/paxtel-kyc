@@ -12,7 +12,6 @@ import {
 	FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
 	Select,
@@ -68,7 +67,6 @@ const requiredDocuments = [
 export default function AddCompanyForm() {
 	const navigate = useNavigate();
 	const { createCompany, isCreatingCompany } = useCompanies();
-	const [date, setDate] = useState<Date | undefined>(undefined);
 	const [open, setOpen] = useState(false);
 	const form = useForm<CompanyFormData>({
 		resolver: zodResolver(companyFormSchema),
@@ -103,12 +101,12 @@ export default function AddCompanyForm() {
 		formData.append("TinNumber", data.tinNumber);
 
 		// Format date as YYYY/MM/DD
-		let date = data.dateOfRegistration;
-		if (date.includes("-")) {
-			const [year, month, day] = date.split("-");
-			date = `${year}/${month}/${day}`;
+		let formattedDate = data.dateOfRegistration;
+		if (formattedDate.includes("-")) {
+			const [year, month, day] = formattedDate.split("-");
+			formattedDate = `${year}/${month}/${day}`;
 		}
-		formData.append("DateOfRegistration", date);
+		formData.append("DateOfRegistration", formattedDate);
 		formData.append("CountryOfIncorporation", data.countryOfIncorporation);
 		formData.append("PhysicalAddress", data.physicalAddress);
 
@@ -272,41 +270,53 @@ export default function AddCompanyForm() {
 									<FormField
 										control={form.control}
 										name="dateOfRegistration"
-										render={() => (
+										render={({ field }) => (
 											<FormItem>
-												<div className="flex flex-col gap-3">
-													<Label htmlFor="date" className="px-1">
-														Date of Registration
-													</Label>
-													<Popover open={open} onOpenChange={setOpen}>
-														<PopoverTrigger asChild>
+												<FormLabel className="flex items-center gap-2">
+													<Hash className="h-4 w-4" />
+													Date of Registration *
+												</FormLabel>
+												<Popover open={open} onOpenChange={setOpen}>
+													<PopoverTrigger asChild>
+														<FormControl>
 															<Button
 																variant="outline"
-																id="date"
 																className="w-48 justify-between font-normal"
 															>
-																{date
-																	? date.toLocaleDateString()
+																{field.value
+																	? new Date(
+																			field.value
+																	  ).toLocaleDateString()
 																	: "Select date"}
 																<ChevronDownIcon />
 															</Button>
-														</PopoverTrigger>
-														<PopoverContent
-															className="w-auto overflow-hidden p-0"
-															align="start"
-														>
-															<Calendar
-																mode="single"
-																selected={date}
-																captionLayout="dropdown"
-																onSelect={(date) => {
-																	setDate(date);
-																	setOpen(false);
-																}}
-															/>
-														</PopoverContent>
-													</Popover>
-												</div>
+														</FormControl>
+													</PopoverTrigger>
+													<PopoverContent
+														className="w-auto overflow-hidden p-0"
+														align="start"
+													>
+														<Calendar
+															mode="single"
+															selected={
+																field.value
+																	? new Date(field.value)
+																	: undefined
+															}
+															captionLayout="dropdown"
+															onSelect={(selectedDate) => {
+																if (selectedDate) {
+																	field.onChange(
+																		selectedDate
+																			.toISOString()
+																			.split("T")[0]
+																	);
+																}
+																setOpen(false);
+															}}
+														/>
+													</PopoverContent>
+												</Popover>
 												<FormMessage />
 											</FormItem>
 										)}
